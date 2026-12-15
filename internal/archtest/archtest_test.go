@@ -24,6 +24,7 @@ var layer = map[string]string{
 	"dev":      "adapter",
 	"testutil": "support",
 	"archtest": "support",
+	"doctest":  "support",
 }
 
 // allowed internal imports of the adapters; testutil is for tests only.
