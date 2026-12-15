@@ -12,8 +12,14 @@ const page = load(process.argv[2]);
 const click = el => { if (!el.disabled) page.click(el); };
 const nameOf = b => b.getAttribute("aria-label") || b.textContent;
 
-const HEADING = /^(Todo|Doing|Done) \((\d+)\)$/;
-const isHeading = n => /^h[1-6]$/.test(n.tagName) && HEADING.test(n.textContent.trim());
+// Headings are found leniently (`Todo (1)`, `Todo 1`, `Todo: 1`) so that a page
+// with a different punctuation is still read; the exact text the task asks for
+// is asserted separately, unless KEEL_LENIENT=1 (a second reading of the same
+// page that ignores the punctuation, to see whether the rest of the behavior is
+// right).
+const LENIENT = process.env.KEEL_LENIENT === "1";
+const HEADING = /^(Todo|Doing|Done)\s*[:(]?\s*(\d+)\s*\)?$/;
+const isHeading = n => /^h[1-6]$/.test(n.tagName) && HEADING.test(n.textContent.trim().replace(/\s+/g, " "));
 const isTitle = n => n.tagName === "input" && n.getAttribute("aria-label") === "Title";
 const leafTexts = () => page.all(n => n.children.length === 0 && n.textContent.trim() !== "").map(n => n.textContent.trim());
 
@@ -23,7 +29,13 @@ function board() {
   const headings = [];
   let cur = null;
   for (const n of page.all(n => isHeading(n) || isTitle(n))) {
-    if (isHeading(n)) { cur = n.textContent.trim().match(HEADING)[1]; headings.push(n.textContent.trim()); } else {
+    if (isHeading(n)) {
+      const m = n.textContent.trim().replace(/\s+/g, " ").match(HEADING);
+      cur = m[1];
+      const exact = `${m[1]} (${m[2]})`;
+      if (!LENIENT) assert.equal(n.textContent.trim(), exact, `the heading must read exactly "${exact}"`);
+      headings.push(exact);
+    } else {
       assert.ok(cur, "a card appears before any column heading");
       cols[cur].push(n.value);
     }

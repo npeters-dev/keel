@@ -16,14 +16,25 @@ const { JSDOM, VirtualConsole } = require("jsdom");
 
 const SKIP = new Set(["script", "style", "template", "head", "meta", "link", "title"]);
 
+// External scripts are inlined so that loading is synchronous. A script with
+// defer (or async) runs after the document is parsed in a browser, and an
+// inline script would ignore the attribute and run at its place in the head,
+// before the elements it needs exist: such scripts are moved to the end of the
+// body, in order, which is when a browser would run them.
 function inlineScripts(html, dir) {
-  return html.replace(/<script\b([^>]*?)\bsrc=["']([^"']+)["']([^>]*)>\s*<\/script>/gi, (all, a, src, b) => {
+  const deferred = [];
+  html = html.replace(/<script\b([^>]*?)\bsrc=["']([^"']+)["']([^>]*)>\s*<\/script>/gi, (all, a, src, b) => {
     if (/^[a-z]+:\/\//i.test(src)) return all; // no network
     const file = path.join(dir, src.replace(/^\.\//, ""));
     if (!fs.existsSync(file)) return all;
     const code = fs.readFileSync(file, "utf8").replace(/<\/script/gi, "<\\/script");
-    return `<script${a}${b}>${code}</script>`;
+    const attrs = (a + " " + b).replace(/\b(defer|async)\b(=["'][^"']*["'])?/gi, "").trim();
+    const tag = `<script${attrs ? " " + attrs : ""}>${code}</script>`;
+    if (/\b(defer|async)\b/i.test(a + " " + b)) { deferred.push(tag); return ""; }
+    return tag;
   });
+  if (!deferred.length) return html;
+  return /<\/body>/i.test(html) ? html.replace(/<\/body>/i, deferred.join("\n") + "\n</body>") : html + deferred.join("\n");
 }
 
 function load(dir) {

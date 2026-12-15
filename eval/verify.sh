@@ -9,7 +9,10 @@ task=$1; run=$(cd "$2" && pwd); mode=${3:-keel}
 ok=1
 if [ "$mode" = web ]; then
   echo "== behavior"
-  KEEL_MODE=web node "$repo/eval/tasks/$task/verify.js" "$run/ws" || ok=0
+  KEEL_MODE=web node "$repo/eval/tasks/$task/verify.js" "$run/ws" || { ok=0
+    # a second reading that ignores punctuation of the Kanban headings, to tell a wrong
+    # format from wrong behavior (only the kanban script has one)
+    if grep -q KEEL_LENIENT "$repo/eval/tasks/$task/verify.js" && KEEL_LENIENT=1 KEEL_MODE=web node "$repo/eval/tasks/$task/verify.js" "$run/ws" >/dev/null 2>&1; then echo "LENIENT: PASS"; fi; }
   echo "== size"
   set -- "$run"/ws/*.html "$run"/ws/*.js "$run"/ws/*.css
   files=0; for f in "$@"; do [ -f "$f" ] && files=$((files+1)); done
