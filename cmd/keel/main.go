@@ -1,0 +1,174 @@
+// Command keel is the Keel compiler CLI. At this stage it offers parsing
+// and canonical formatting; the full command set arrives with the engine
+// layer.
+package main
+
+import (
+	"encoding/json"
+	"flag"
+	"fmt"
+	"io"
+	"os"
+	"path/filepath"
+
+	"github.com/npeters-dev/keel/internal/diag"
+	"github.com/npeters-dev/keel/internal/format"
+	"github.com/npeters-dev/keel/internal/ir"
+	"github.com/npeters-dev/keel/internal/syntax"
+)
+
+// Exit codes: 0 ok, 1 diagnostics with errors, 2 usage or I/O error.
+const (
+	exitOK    = 0
+	exitDiag  = 1
+	exitUsage = 2
+)
+
+func main() {
+	os.Exit(run(os.Args[1:], os.Stdout, os.Stderr))
+}
+
+const usage = `usage: keel <command> [args]
+
+commands:
+  fmt [-w] <file>   print the canonical form of a file (-w rewrites it)
+  parse <file>      dump the parsed tree (debugging aid)
+
+Diagnostics are printed as a JSON array on stdout; the exit code is 1 if
+there are errors.
+`
+
+func run(args []string, stdout, stderr io.Writer) int {
+	if len(args) == 0 {
+		fmt.Fprint(stderr, usage)
+		return exitUsage
+	}
+	switch args[0] {
+	case "fmt":
+		return runFmt(args[1:], stdout, stderr)
+	case "parse":
+		return runParse(args[1:], stdout, stderr)
+	case "help", "-h", "--help":
+		fmt.Fprint(stdout, usage)
+		return exitOK
+	}
+	fmt.Fprintf(stderr, "keel: unknown command %q\n\n%s", args[0], usage)
+	return exitUsage
+}
+
+func load(path string) (*ir.Source, error) {
+	text, err := os.ReadFile(path)
+	if err != nil {
+		return nil, err
+	}
+	return ir.NewSource(path, text), nil
+}
+
+func writeDiagnostics(w io.Writer, ds []diag.Diagnostic) {
+	enc := json.NewEncoder(w)
+	enc.SetIndent("", "  ")
+	_ = enc.Encode(ds)
+}
+
+// blocksFormat reports whether a diagnostic prevents formatting. A prop
+// after a child (E0008) does not: formatting is its fix.
+func blocksFormat(d diag.Diagnostic) bool {
+	return d.Severity == diag.Error && d.Code != "E0008"
+}
+
+func runFmt(args []string, stdout, stderr io.Writer) int {
+	fs := flag.NewFlagSet("fmt", flag.ContinueOnError)
+	fs.SetOutput(stderr)
+	write := fs.Bool("w", false, "rewrite the file in place")
+	if err := fs.Parse(args); err != nil {
+		return exitUsage
+	}
+	if fs.NArg() != 1 {
+		fmt.Fprint(stderr, "usage: keel fmt [-w] <file>\n")
+		return exitUsage
+	}
+	path := fs.Arg(0)
+	src, err := load(path)
+	if err != nil {
+		fmt.Fprintf(stderr, "keel: %v\n", err)
+		return exitUsage
+	}
+	tree, ds := syntax.Parse(src)
+	for _, d := range ds {
+		if blocksFormat(d) {
+			writeDiagnostics(stdout, ds)
+			return exitDiag
+		}
+	}
+	out := format.Format(tree, format.Options{EnsureVersion: true})
+	if !*write {
+		_, _ = stdout.Write(out)
+		return exitOK
+	}
+	if string(out) == string(src.Text) {
+		return exitOK
+	}
+	if err := writeFileAtomic(path, out); err != nil {
+		fmt.Fprintf(stderr, "keel: %v\n", err)
+		return exitUsage
+	}
+	return exitOK
+}
+
+func runParse(args []string, stdout, stderr io.Writer) int {
+	if len(args) != 1 {
+		fmt.Fprint(stderr, "usage: keel parse <file>\n")
+		return exitUsage
+	}
+	src, err := load(args[0])
+	if err != nil {
+		fmt.Fprintf(stderr, "keel: %v\n", err)
+		return exitUsage
+	}
+	tree, ds := syntax.Parse(src)
+	if len(ds) > 0 {
+		writeDiagnostics(stdout, ds)
+		return exitDiag
+	}
+	fmt.Fprint(stdout, ir.Dump(tree))
+	return exitOK
+}
+
+// writeFileAtomic writes data to a temp file in the same directory and
+// renames it over path, keeping the original file mode.
+func writeFileAtomic(path string, data []byte) error {
+	mode := os.FileMode(0o644)
+	if st, err := os.Stat(path); err == nil {
+		mode = st.Mode().Perm()
+	}
+	tmp, err := os.CreateTemp(filepath.Dir(path), ".keel-*.tmp")
+	if err != nil {
+		return err
+	}
+	name := tmp.Name()
+	cleanup := func() { _ = os.Remove(name) }
+	if _, err := tmp.Write(data); err != nil {
+		tmp.Close()
+		cleanup()
+		return err
+	}
+	if err := tmp.Chmod(mode); err != nil {
+		tmp.Close()
+		cleanup()
+		return err
+	}
+	if err := tmp.Sync(); err != nil {
+		tmp.Close()
+		cleanup()
+		return err
+	}
+	if err := tmp.Close(); err != nil {
+		cleanup()
+		return err
+	}
+	if err := os.Rename(name, path); err != nil {
+		cleanup()
+		return err
+	}
+	return nil
+}
