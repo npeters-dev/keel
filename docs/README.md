@@ -24,5 +24,6 @@ Every doc starts with a header line: `Authority` (`spec`, `informational` or `ge
 
 ## Future (design only)
 - [future/components-and-extern.md](future/components-and-extern.md)
+- [future/build-modes.md](future/build-modes.md): dev and prod builds, readable split output, committing artifacts (Tier 1 idea)
 
 Examples live in [../examples](../examples).

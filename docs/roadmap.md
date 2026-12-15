@@ -24,6 +24,7 @@ Order: A2, A3 + A4, A5, B, A6, then C as evidence arrives. See [scope.md](scope.
 - [ ] A4. `keel spec` and generated catalogue
 - [ ] A5. Eval harness (none vs CLI vs MCP)
 - [ ] A6. `keel dev`
+- [ ] A7. Build modes: readable split dev output, prod build, drift check ([future/build-modes.md](future/build-modes.md))
 
 ### Track B: theming
 - [ ] B1. Theme resolution (`:extends`) and contrast check

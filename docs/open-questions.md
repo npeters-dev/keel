@@ -10,6 +10,7 @@
 6. Whether mutating ops ever need `allowPreexistingErrors` (today any error in the resulting file blocks the write).
 7. Hex-only colors in Tier 1: when to allow `rgb()` or named colors, and how contrast is computed for them.
 8. A browser-based baseline for the eval (plain HTML/CSS/JS) and how to run it without third-party dependencies.
+9. Build modes ([future/build-modes.md](future/build-modes.md)): classic scripts or ES modules in the dev build, whether to split `app.js` into model and view, and how a reviewer's comment on generated code reaches the agent.
 
 ## Resolved
 - Schema table format, Tier 0 catalogue and diagnostics catalogue: written ([compiler/schema-table.md](compiler/schema-table.md), [language/catalogue.md](language/catalogue.md), [language/diagnostics.md](language/diagnostics.md)).

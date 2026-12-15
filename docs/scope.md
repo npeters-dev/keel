@@ -24,6 +24,7 @@ Tier 1 is split into three tracks. Order: A (tooling), then B (theming), then C 
 - `keel spec` (compact spec generated from the schema table plus embedded rules text); generated `language/catalogue.md`.
 - Full eval harness driven by the op trace: none vs CLI vs MCP. See [eval-harness.md](eval-harness.md).
 - `keel dev`: live-reload server with an error overlay and the `/api/<op>` endpoint.
+- Build modes (idea, see [future/build-modes.md](future/build-modes.md)): a readable dev build split into several files, a minified prod build, stable generated names, source maps and `keel build --check`. Committing artifacts stays the user's choice.
 
 ### Track B: theming
 - Custom themes and `:extends`; contrast check (an error); scoped and switchable `:theme` on any UI node.

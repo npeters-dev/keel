@@ -68,5 +68,7 @@
 | IME and Enter | `input` is ignored while composing and applied at `compositionend`; `submit` is Enter and ignores composition. | 2026-12-15 |
 | Runtime budget | 3 KB minified (now about 2.5 KB, 1.3 KB gzipped); the old 2 KB line predates the reconciler. | 2026-12-15 |
 | Mutation-checked scenarios | A table of 16 deliberate breakages must each make a scenario fail. | 2026-12-15 |
+| Committing artifacts | Left to the user: Keel neither requires nor forbids it. This repo ignores `dist/`. Keel provides deterministic output, and (planned) a drift check and readable output for teams that commit it. | 2026-12-15 |
+| Dev and prod modes | Direction, not built: a readable multi-file dev build and a minified, tree-shaken prod build from one set of generator chunks. See [future/build-modes.md](future/build-modes.md). | 2026-12-15 |
 | Golden updates | `KEEL_UPDATE_GOLDEN=1 go test ./...` (an environment variable, not a flag). | 2026-12-15 |
 | Concurrency | Optimistic via `ifHash` and `sourceHash`; atomic writes. | 2026-12-15 |
