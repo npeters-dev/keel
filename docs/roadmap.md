@@ -3,13 +3,13 @@
 
 Status of the Tier 0 build order. Step-level implementation detail is kept outside the repo while a step is active and is removed when the step completes; this file tracks status only.
 
-**Current: step 4**
+**Current: step 5**
 
 ## Tier 0
 - [x] 1. Lexer, parser (with error recovery), canonical formatter. Tests: parse -> fmt -> parse equality; golden files.
 - [x] 2. Arena, schema table, structure pass (`keel check`, `keel schema`).
 - [x] 3. Theme loader (embedded default theme as Keel data) behind a single scale interface.
-- [ ] 4. Type checker with diagnostics.
+- [x] 4. Type checker with diagnostics.
 - [ ] 5. Codegen for Counter: HTML, atomic CSS, signal runtime. End-to-end.
 - [ ] 6. `For`, `If`, derived, keyed lists, actions: Todo.
 - [ ] 7. Engine layer (`internal/engine`, op registry, envelope, op trace) then thin CLI adapters; ops `check schema outline inspect patch insert remove move write fmt render build`.

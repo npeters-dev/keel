@@ -69,3 +69,32 @@ Writes go back to the source list by the `For` `:key`, which must be a plain fie
 
 ## Typing approach
 Bidirectional. `state` and `param` carry explicit types; `derived` types are inferred; expected types flow into list/record/sym literals.
+
+## Type rules (as implemented)
+Checking is staged: parse errors stop everything but the structure pass, and the type pass runs only on a structurally valid tree, so one mistake is reported once.
+
+- **Types are nominal when declared and structural when inline.** `(type :name Todo (Record ...))` makes a type named `Todo` that equals only itself; an inline `(Record ...)` or `(Enum ...)` equals any inline type with the same fields or variants. A declared record or enum may refer to itself (for example through a `List`). The basic types are `Int`, `Str`, `Bool`; `Action` is not a value type. The names `Int Str Bool Action List Record Enum` cannot be declared.
+- **Expected types flow inward.** A declared type, a field type, an action parameter or an earlier operand is the expected type of the next expression. `(list)`, `(record ...)` and `(sym ...)` need an expected type (E0208); an item of a non-empty `(list ...)` fixes the element type when none is expected.
+- **Type variables** in the table (such as `T` in `if` or `=`) bind on first use within one node: `(= a b)` takes `b`'s type from `a`.
+- **Records.** A record literal names every field exactly once: unknown fields are E0204 and missing fields E0213. `(field r name)` needs a record (E0203) with that field (E0204).
+- **`match`** scrutinizes an enum, every variant exactly once (E0205, E0215, E0206), and all arms have one type, also when the arms are actions.
+- **`=` and `!=`** compare two values of the same type; actions cannot be compared.
+- **`fmt`** needs one `{}` per argument (E0210) and Int, Str or Bool arguments (E0211).
+- **Derived values** are inferred in dependency order whatever the declaration order; a cycle is E0404 and a derived value cannot be an Action.
+- **State initial values** have the declared type and are constants: literals, `(list ...)`, `(record ...)` and `(sym ...)` of constants (E0207).
+- **Actions** are checked with their parameters in scope. A call checks its argument count (E0212) and types. Calls between actions must not form a cycle (E0405). The call graph is the only thing an action's body adds beyond its own writes.
+- **Writes.** A path is writable if its root is a state, or a field of a `For` row whose rows come from a single state list. A derived value, an action parameter (a copy) and a `where` binder are not (E0401). A row cannot be replaced as a whole, only written field by field, and the field named by the `For :key` cannot be written at all (E0402).
+- **`For`.** `:key` is exactly `(field row name)` for the For's own row (E0403) and the field is an Int or Str field (E0406). The state list the rows come from, `ForSources`, is computed once for each For (see "Writable paths").
+- **`next-id` and `remove`** need records with an Int or Str key field: `id` unless `remove :by` names another (E0406, E0204).
+- **Style props** take literals checked against the theme: an Int step must exist in one of the prop's Int categories, a `(sym x)` in one of its symbol categories (E0301); the wrong form is E0302, including a bare name where `(sym x)` is needed (with a fix); anything computed is E0207 until reactive style props arrive in Tier 1. Closed symbol sets such as `:icon` and `:align` report E0206; `:level` is an Int literal from 1 to 6.
+- **Const props** (`:title`, `:wrap`, `:grow`, `:id`, `:note`) must be literals: a non-literal is E0207 only, without a second type error.
+
+## What the checker produces
+`check.Typed` holds side tables indexed by node, so the tree is never modified:
+- `Types`: the type of every expression node.
+- `Refs`: what each identifier refers to (state, derived, parameter or local) and where it was declared.
+- `Calls`: action call node to action declaration.
+- `Deps`: for each reactive expression root (a UI prop value or a derived value), the states and derived values it reads directly. Handlers have none, since they read state when they run.
+- `DerivedOrder`: derived values with dependencies first, for code generation.
+- `ForSources`: for each `For`, the state list its rows come from and its key field, or the reason there is none.
+

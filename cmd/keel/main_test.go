@@ -211,3 +211,37 @@ func TestExamplesAreCanonical(t *testing.T) {
 		}
 	}
 }
+
+func TestCheckReportsTypeErrors(t *testing.T) {
+	p := tempFile(t, `(App (state :name n :type Int :init "x") (Text :text n))`)
+	code, out, _ := runCLI("check", p)
+	if code != 1 {
+		t.Fatalf("exit %d", code)
+	}
+	var ds []diag.Diagnostic
+	if err := json.Unmarshal([]byte(out), &ds); err != nil {
+		t.Fatal(err)
+	}
+	var got []string
+	for _, d := range ds {
+		got = append(got, d.Code)
+	}
+	if strings.Join(got, " ") != "E0201 E0201" { // the init, and :text n being an Int
+		t.Errorf("codes = %v", got)
+	}
+}
+
+func TestCheckStagesStructureBeforeTypes(t *testing.T) {
+	// a structure error: the type error in the same file is not reported yet
+	p := tempFile(t, `(App (state :name n :type Int :init "x") (Buton :label "x" :on-click (set n 1)))`)
+	_, out, _ := runCLI("check", p)
+	if strings.Contains(out, "E0201") || !strings.Contains(out, "E0101") {
+		t.Errorf("expected only the structure error first:\n%s", out)
+	}
+	// a parse error stops before the type pass as well
+	p = tempFile(t, `(App (state :name n :type Int :init "x") (Text :text "x")`)
+	_, out, _ = runCLI("check", p)
+	if strings.Contains(out, "E0201") || !strings.Contains(out, "E0004") {
+		t.Errorf("expected only the parse error:\n%s", out)
+	}
+}

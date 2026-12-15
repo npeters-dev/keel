@@ -52,20 +52,21 @@ Codes are assigned once and never reused. They live in `internal/diag/catalog.go
 | E0108 | File structure violation | the top level must be an optional `keel`, then `type`/`theme`, then exactly one `App`; stray nodes and wrong order are reported here |
 | E0109 | Duplicate `:id` | |
 | E0110 | Duplicate declaration name | |
-| E0201 | Type mismatch | `expected` / `found`; also covers Action used in a value position |
+| E0201 | Type mismatch | `expected` / `found`; also covers Action used in a value position, a value used where an Action is expected, and Int-range violations |
 | E0202 | Unresolved reference | `legal`: names in scope |
 | E0203 | Field access on a non-record | |
 | E0204 | Unknown field | `legal`: the record's fields |
 | E0205 | Non-exhaustive `match` | lists missing variants |
 | E0206 | Unknown variant in `sym` | `legal`: the enum's variants |
 | E0207 | Literal required | `:init`, `:level`, token keys and values |
-| E0208 | Empty `list`/`record` without expected type | |
+| E0208 | Empty `list`, `record` or `sym` without an expected type | the message says where such a literal can be used |
 | E0210 | `fmt` placeholder count mismatch | |
 | E0211 | Value not displayable by `fmt` | |
 | E0212 | Wrong argument count for an action call | |
 | E0213 | Record literal missing a field | lists the missing fields; extra fields are E0204 |
+| E0215 | Duplicate match case | the variant is already covered |
 | E0301 | Token key not in the theme's scale | `legal`: scale keys |
-| E0302 | Wrong token form | Int given where sym expected, or the reverse |
+| E0302 | Wrong token form | Int given where sym expected, or the reverse; a bare name where `(sym name)` is needed (`fix`: wrap it) |
 | E0311 | Invalid token value | the value cannot be written into a CSS declaration: empty, or contains `;` `{` `}` `<` `>` or a line break |
 | E0401 | Path not writable | message names the reason (e.g. `:each` is not a `where`/`sort-by` chain over a state list) |
 | E0402 | `:bind` on a `For` key field | |
@@ -77,6 +78,8 @@ Codes are assigned once and never reused. They live in `internal/diag/catalog.go
 | A0102 | Interactive element nested inside another | cannot occur in Tier 0 (interactive kinds take no children); reserved |
 
 In Tier 0 every diagnostic is an error.
+
+Diagnostics come in stages: parse errors (E00xx) stop the type pass, and structure errors (E01xx, A01xx) stop it too. Type, token and write diagnostics (E02xx-E04xx) therefore appear only for files that are structurally valid. One mistake yields one diagnostic wherever possible: an expression with an error has the internal type `invalid`, which matches everything, and a rejected child does not also count as a missing one.
 
 ## Warnings (Tier 1)
 - A diagnostic has severity `error` or `warning`. The default severity of each code lives in the catalog.

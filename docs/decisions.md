@@ -48,5 +48,11 @@
 | Scale interface | `theme.Scale` (name, categories, keys, resolve, reserved contract). The checker defines the interface it consumes itself, so `check` never imports `theme`. | 2026-12-15 |
 | Token values | Must be string literals that are safe to write into a CSS declaration (E0311). | 2026-12-15 |
 | Token keys | `schema.TokenKey`: an Int step or a symbol; Int categories `space text radius elevation`, symbol categories `extent weight color font`. | 2026-12-15 |
+| Staged checking | Parse, then structure, then types; each stage runs only if the previous found no errors (after parse errors the structure pass still runs on the partial tree). One mistake, one diagnostic. | 2026-12-15 |
+| Nominal and structural types | Declared records and enums are compared by name (so they may be recursive); inline ones structurally. | 2026-12-15 |
+| Params are copies | An action parameter cannot be written; actions that change a row take the state, not the row. | 2026-12-15 |
+| Key field writes | The `For :key` field cannot be written through a row (E0402); the row itself is only written field by field. | 2026-12-15 |
+| Type pass outputs | `check.Typed`: Types, Refs, Calls, Deps (per reactive root; none for handlers), DerivedOrder, ForSources. | 2026-12-15 |
+| `equality` hook | `=` and `!=` have their own rule so actions cannot be compared. | 2026-12-15 |
 | Golden updates | `KEEL_UPDATE_GOLDEN=1 go test ./...` (an environment variable, not a flag). | 2026-12-15 |
 | Concurrency | Optimistic via `ifHash` and `sourceHash`; atomic writes. | 2026-12-15 |

@@ -17,6 +17,7 @@ import (
 	"github.com/npeters-dev/keel/internal/ir"
 	"github.com/npeters-dev/keel/internal/schema"
 	"github.com/npeters-dev/keel/internal/syntax"
+	"github.com/npeters-dev/keel/internal/theme"
 )
 
 // Exit codes: 0 ok, 1 diagnostics with errors, 2 usage or I/O error.
@@ -134,9 +135,7 @@ func runCheck(args []string, stdout, stderr io.Writer) int {
 		fmt.Fprintf(stderr, "keel: %v\n", err)
 		return exitUsage
 	}
-	tree, ds := syntax.Parse(src)
-	ds = append(ds, check.Structure(tree)...)
-	diag.Sort(ds)
+	ds := checkSource(src)
 	if len(ds) > diag.Limit {
 		ds = ds[:diag.Limit]
 	}
@@ -148,6 +147,22 @@ func runCheck(args []string, stdout, stderr io.Writer) int {
 		return exitDiag
 	}
 	return exitOK
+}
+
+// checkSource runs the front end in stages: parse, then structure, then
+// types. A later stage runs only if the earlier ones found no errors, so a
+// mistake is reported once and not as a cascade. After parse errors the
+// structure pass still runs on the partial tree, which helps with typos.
+func checkSource(src *ir.Source) []diag.Diagnostic {
+	tree, ds := syntax.Parse(src)
+	if diag.HasErrors(ds) {
+		ds = append(ds, check.Structure(tree)...)
+	} else {
+		_, more := check.Check(tree, theme.Default())
+		ds = append(ds, more...)
+	}
+	diag.Sort(ds)
+	return ds
 }
 
 func runSchema(args []string, stdout, stderr io.Writer) int {
