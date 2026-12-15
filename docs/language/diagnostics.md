@@ -40,7 +40,7 @@ Codes are assigned once and never reused. They live in `internal/diag/catalog.go
 | E0005 | Unexpected `)` | |
 | E0006 | Expected a head identifier after `(` | covers `()` and `((` |
 | E0007 | Keyword without a value | |
-| E0008 | Prop after child | props must precede children; `fix`: reorder |
+| E0008 | Prop after child | props must precede children; `fix`: reorder (`keel fmt` does it and is not blocked by this error) |
 | E0009 | Duplicate prop | |
 | E0101 | Unknown kind | `legal`: heads allowed in this slot |
 | E0102 | Unknown prop | `legal`: the kind's props |

@@ -6,7 +6,7 @@ Every doc starts with a header line: `Authority` (`spec`, `informational` or `ge
 ## Reading order
 1. [vision.md](vision.md): what Keel is, the founding rule (no sugar), why it helps agents.
 2. [scope.md](scope.md): what is in Tier 0 (PoC), Tier 1 and Tier 2.
-3. [language/rules.md](language/rules.md): the language contract, lexer, examples.
+3. [language/rules.md](language/rules.md): the language contract, lexer, examples. [language/formatting.md](language/formatting.md): the one canonical layout.
 4. [language/expressions.md](language/expressions.md): types, built-ins, mutations, actions, writable paths.
 5. [language/catalogue.md](language/catalogue.md): every Tier 0 kind with props, children and HTML mapping.
 6. [language/styles-and-themes.md](language/styles-and-themes.md): tokens, scales, the default theme, CSS generation.

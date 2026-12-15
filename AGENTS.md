@@ -2,7 +2,7 @@
 
 Keel is an AI-first, strictly typed UI intermediate representation. `.keel` source (S-expression nodes, no syntactic sugar) compiles to vanilla HTML, atomic CSS and reactive JS. It is a proof of concept: the goal is to show that an agent can read, write and patch UIs more reliably through one uniform, strictly typed representation with structured diagnostics.
 
-Status: concept phase, nothing implemented yet (design docs only). Update this line as the roadmap advances.
+Status: Tier 0 step 1 done (lexer, parser, canonical formatter, `keel fmt` and `keel parse`); step 2 (schema table, structure pass) is next. Update this line as the roadmap advances.
 
 ## Read first
 1. [docs/README.md](docs/README.md) (index and reading order)
@@ -29,12 +29,13 @@ Founding rule: no sugar. The language is written for agents, not humans; it need
 - `examples/`: `counter.keel`, `todo.keel` (the milestones; also golden-test inputs).
 - Planned Go layout (module `github.com/npeters-dev/keel`): `cmd/keel`, `cmd/keel-eval` (Tier 1), `internal/{diag,syntax,ir,format,schema,check,theme,gen,runtime,engine,archtest,cli}` plus `mcp`, `dev`, `spec` (Tier 1), and `eval/` for eval tasks. Pipeline packages never import `engine`; `cli`, `mcp` and `dev` import only `engine`. See [docs/compiler/architecture.md](docs/compiler/architecture.md).
 
-## Commands (once code exists)
+## Commands
 ```
 go build ./...
 go test ./...
 go vet ./...
 gofmt -l .
+KEEL_UPDATE_GOLDEN=1 go test ./...   # regenerate goldens; review the diff
 ```
 
 ## Workflow

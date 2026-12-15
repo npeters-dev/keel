@@ -37,4 +37,7 @@
 | Contrast levels | `(contrast :fg :bg :level (sym aa))` with symbols `aa` `aaa` `ui`, not a numeric minimum (no Float before Track C). Violations are errors. | 2026-12-15 |
 | Colors in Tier 1 | Hex literals only, so contrast can be computed. | 2026-12-15 |
 | Mutations print the whole file | Edits apply to the tree and the whole file is re-printed canonically, re-parsed and fully checked; nothing is written if errors remain. | 2026-12-15 |
+| Formatter layout | 80 columns, flat when it fits, leading atom children stay on the head line, props always before children, blank lines only between different top-level heads. See [language/formatting.md](language/formatting.md). | 2026-12-15 |
+| `keel fmt` and E0008 | Formatting is the fix for a prop after a child, so `keel fmt` formats files whose only error is E0008. | 2026-12-15 |
+| Golden updates | `KEEL_UPDATE_GOLDEN=1 go test ./...` (an environment variable, not a flag). | 2026-12-15 |
 | Concurrency | Optimistic via `ifHash` and `sourceHash`; atomic writes. | 2026-12-15 |
