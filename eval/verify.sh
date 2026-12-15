@@ -15,7 +15,7 @@ if [ "$mode" = web ]; then
   files=0; for f in "$@"; do [ -f "$f" ] && files=$((files+1)); done
   echo "SIZE files=$files lines=$(cat "$@" 2>/dev/null | wc -l | tr -d ' ') bytes=$(cat "$@" 2>/dev/null | wc -c | tr -d ' ')"
   echo "== commands"
-  echo "commands: $(grep -c '^\$ ' "$run/commands.log" 2>/dev/null || echo 0), failed: $(grep -c '^exit [1-9]' "$run/commands.log" 2>/dev/null || echo 0)"
+  echo "commands: $(grep -c '^\$ ' "$run/commands.log" 2>/dev/null; true), failed: $(grep -c '^exit [1-9]' "$run/commands.log" 2>/dev/null; true)"
 else
   echo "== check"
   "$run/keel-bin" check --format text --root "$run/ws" app.keel || ok=0

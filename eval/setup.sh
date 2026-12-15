@@ -65,6 +65,11 @@ chmod +x "$run/bin/keel"
 # allows, so that it cannot find the answer in the repository.
 rm -rf "$run/kit" && mkdir -p "$run/kit/examples"
 cp -R "$repo/docs" "$run/kit/docs"
+# The project's own process documents quote the eval tasks and what they found
+# (an agent read the pressure log and found its task in it), so they are not
+# part of the kit.
+rm -f "$run/kit/docs/pressure-log.md" "$run/kit/docs/decisions.md" "$run/kit/docs/open-questions.md" \
+      "$run/kit/docs/roadmap.md" "$run/kit/docs/eval-harness.md" "$run/kit/docs/growth-policy.md"
 [ -e "$dir/no-examples" ] || cp "$repo/examples/counter.keel" "$run/kit/examples/"
 render "$repo/eval/prompt-template.md" "$dir/task.md"
 echo "$run/prompt.md"

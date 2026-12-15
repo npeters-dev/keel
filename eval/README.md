@@ -22,7 +22,7 @@ eval/verify.sh <task> <run-dir>     # keel check, build, behavior under Node, tr
 ```
 The wrapper sets `KEEL_TRACE` and logs every call (including ones that fail before reaching an op) to `commands.log`. `summarize-trace.js` reports ops by name, diagnostic codes, rejected mutations, op errors, ops until the first clean result, edits made outside `keel` (a break in the hash chain) and dry runs. Use a fresh agent session for each trial; the agent should not know the language beforehand.
 
-Results: [run-1.md](run-1.md) (five small tasks), [run-2.md](run-2.md) (the Kanban board).
+Results: [run-1.md](run-1.md) (five small tasks), [run-2.md](run-2.md) (the Kanban board), [run-3.md](run-3.md) (the baseline experiment: the Keel arm; the web arm is pending).
 
 ## Limits
 - One trial per task and one agent; there is no noise estimate. Read the results as observations.
