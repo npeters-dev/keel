@@ -1,5 +1,5 @@
 # Diagnostics
-> Authority: spec    Tier: 0    Status: draft
+> Authority: spec    Tier: mixed    Status: draft
 
 ## Diagnostic format (agent contract)
 
@@ -75,4 +75,32 @@ Codes are assigned once and never reused. They live in `internal/diag/catalog.go
 | A0101 | Missing accessible name | interactive kind lacks `:label` |
 | A0102 | Interactive element nested inside another | |
 
-Warnings are a Tier 1 concept. In Tier 0 every diagnostic is an error.
+In Tier 0 every diagnostic is an error.
+
+## Warnings (Tier 1)
+- A diagnostic has severity `error` or `warning`. The default severity of each code lives in the catalog.
+- `check --strict` (input `strict: true`) treats warnings as failures: `ok` is false if any warning exists.
+- Warnings never block a mutating op; only errors do.
+
+## Explain data
+Every catalog entry carries `Explain{Meaning, Causes, FixExample}`. It is served by the `explain` op and the `keel://diagnostic/<code>` MCP resource, and a test requires it for every code.
+
+## Planned (Tier 1)
+Not part of the Tier 0 catalogue; codes are assigned now and never reused.
+
+| Code | Meaning | Notes |
+|---|---|---|
+| W0101 | Heading level skips | e.g. `h1` then `h3` |
+| W0102 | Page has no `h1` | |
+| W0103 | Page has more than one `h1` | |
+| W0201 | Unused declaration | `state`, `derived` or `action` never referenced; parameters excluded |
+| E0214 | `event` used outside a handler | Track C (event payloads) |
+| E0303 | Unknown theme | `:extends` target or `:theme` value; `legal`: declared themes |
+| E0304 | `:extends` cycle | lists the cycle |
+| E0305 | Color token is not a hex literal | `#rgb` or `#rrggbb` only in Tier 1 |
+| E0306 | Contrast pair references an undefined color role | |
+| E0310 | Contrast below the required level | message carries the measured ratio and the level |
+| E0320 | Style value not statically enumerable | names the offending sub-expression |
+
+## Op errors (not diagnostics)
+Failures of the operation itself (stale source, path outside the project root, no node at a path, invalid input) are not diagnostics. They use the `K` codes in [../agent-interface.md](../agent-interface.md).

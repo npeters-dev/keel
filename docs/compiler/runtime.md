@@ -11,4 +11,4 @@ The compiler knows all dependency edges statically, so there is no dynamic depen
 - Granularity is per state variable, not per field: toggling one todo replaces `todos`, so `visible`/`remaining` recompute and the reconciler walks all keys; rows themselves are not rebuilt. Do not promise per-field granularity.
 - Events: one delegated listener per event type on the root (`click input change submit`); elements carry `data-h="<handlerId>"`; row scope via `WeakMap<Element, Scope>`.
 - `:bind` on inputs: write `el.value` only if it differs (cursor stability); skip while IME composition is active.
-- Output: `index.html`, `app.css`, `app.js` (runtime inlined, target <2KB min). Templates are `<template>` elements cloned at mount. HTML carries `data-node-id` / path attributes.
+- Output: `index.html`, `app.css`, `app.js` (runtime inlined, target <2KB min in Tier 0; relaxed to <3KB when Tier 1 adds `bindClass` for reactive style props). Templates are `<template>` elements cloned at mount. HTML carries `data-node-id` / path attributes.

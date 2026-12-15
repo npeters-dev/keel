@@ -27,3 +27,14 @@
 | IR nodes | Generic: `Head`, ordered `Props`, `Children`. No per-kind Go structs; typed access is derived from the schema table. This is what makes "adding a form = one table entry" true. | 2026-12-15 |
 | Parser vs structure | The parser is schema-agnostic and enforces grammar-level rules only. Unknown heads/props, slot arity and order are a separate structure pass driven by the schema table (E01xx). | 2026-12-15 |
 | Documentation harness | Design lives in the repo under `docs/` (agent-agnostic markdown, `AGENTS.md` entry point). Step-level implementation detail is kept outside the repo and deleted as steps complete. | 2026-12-15 |
+| Engine layer | `internal/engine` sits between the pure compile pipeline and all interfaces: Project, op registry, envelope, op trace, atomic writes. CLI, MCP and dev server are thin adapters; one registry entry yields a CLI command, an MCP tool and an HTTP endpoint. See [compiler/architecture.md](compiler/architecture.md). | 2026-12-15 |
+| MCP implementation | Hand-rolled stdio JSON-RPC, no dependencies; protocol revision pinned at implementation time. | 2026-12-15 |
+| Tier 1 order | Tooling (Track A), then theming (B), then language growth (C) gated by the pressure log. | 2026-12-15 |
+| Spec generation | `keel spec` and MCP resources are generated from the schema table plus a short embedded rules text; `catalogue.md` becomes generated. | 2026-12-15 |
+| Dev server feedback | No runtime-error beacon in Tier 1; verification stays static. | 2026-12-15 |
+| `write` op | Transactional whole-file create or replace, available from Tier 0 step 7. | 2026-12-15 |
+| Int range | -(2^53-1) to 2^53-1, so Go and generated JS agree. | 2026-12-15 |
+| Contrast levels | `(contrast :fg :bg :level (sym aa))` with symbols `aa` `aaa` `ui`, not a numeric minimum (no Float before Track C). Violations are errors. | 2026-12-15 |
+| Colors in Tier 1 | Hex literals only, so contrast can be computed. | 2026-12-15 |
+| Mutations print the whole file | Edits apply to the tree and the whole file is re-printed canonically, re-parsed and fully checked; nothing is written if errors remain. | 2026-12-15 |
+| Concurrency | Optimistic via `ifHash` and `sourceHash`; atomic writes. | 2026-12-15 |

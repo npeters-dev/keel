@@ -12,7 +12,8 @@ Every doc starts with a header line: `Authority` (`spec`, `informational` or `ge
 6. [language/styles-and-themes.md](language/styles-and-themes.md): tokens, scales, the default theme, CSS generation.
 7. [language/diagnostics.md](language/diagnostics.md) and [language/invariants.md](language/invariants.md): the structured feedback agents get.
 8. [compiler/architecture.md](compiler/architecture.md), [compiler/schema-table.md](compiler/schema-table.md), [compiler/runtime.md](compiler/runtime.md): how the compiler is organized.
-9. [agent-interface.md](agent-interface.md): CLI/MCP commands and path addressing.
+9. [agent-interface.md](agent-interface.md): envelope, operations, CLI/MCP/HTTP, path addressing, op trace.
+10. [eval-harness.md](eval-harness.md): how the thesis is measured (Tier 1).
 
 ## Process
 - [roadmap.md](roadmap.md): build-order status (start here to resume work).
@@ -23,6 +24,5 @@ Every doc starts with a header line: `Authority` (`spec`, `informational` or `ge
 
 ## Future (design only)
 - [future/components-and-extern.md](future/components-and-extern.md)
-- [future/eval-harness.md](future/eval-harness.md)
 
 Examples live in [../examples](../examples).

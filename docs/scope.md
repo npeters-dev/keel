@@ -10,19 +10,29 @@
 - Style tokens (static, literal only) against ONE built-in default theme. Scales live in theme data, not in Go constants.
 - A11y errors that are objective (`:label`, `:alt`) and structure/semantic invariants.
 - `build` to HTML + CSS + JS.
-- CLI commands with JSON output: `check`, `schema`, `outline`, `inspect`, `patch`, `insert`, `remove`, `move`, `fmt`, `render`, `build`.
+- The engine layer (`internal/engine`: Project, op registry, envelope, op trace) with thin CLI adapters and JSON/text output. Ops: `check`, `schema`, `outline`, `inspect`, `patch`, `insert`, `remove`, `move`, `write` (transactional whole-file create/replace), `fmt`, `render`, `build`.
 - Two example apps: Counter and Todo.
 - A tiny manual eval (3-5 tasks) to see whether agents adapt.
 
 ## Tier 1: right after the PoC works
-- Float, `empty?`, `sort-by`, `any`, `all`, string extras, handler event payloads (`:on-input`, `:on-change`).
-- MCP server (thin wrapper over the CLI's JSON; the agent-understanding layer comes here).
-- Custom themes, `:extends`, scoped/switchable `:theme`, contrast check.
-- Reactive style props (enumerable expressions).
-- Warning severity and heuristic a11y rules; `check --strict`.
-- `touched` path reporting from mutating tools.
-- `dev` live-reload server.
-- Full eval harness, `keel spec` (compact spec for agents).
+
+Tier 1 is split into three tracks. Order: A (tooling), then B (theming), then C (language growth, gated).
+
+### Track A: tooling (not gated by the pressure log)
+- Warning severity and heuristic a11y rules (`W` codes); `check --strict`; `touched` path reporting from mutating tools.
+- MCP server (hand-rolled stdio JSON-RPC): tools from the op registry, `explain`, resources, server instructions.
+- `keel spec` (compact spec generated from the schema table plus embedded rules text); generated `language/catalogue.md`.
+- Full eval harness driven by the op trace: none vs CLI vs MCP. See [eval-harness.md](eval-harness.md).
+- `keel dev`: live-reload server with an error overlay and the `/api/<op>` endpoint.
+
+### Track B: theming
+- Custom themes and `:extends`; contrast check (an error); scoped and switchable `:theme` on any UI node.
+- Enumerable value sets (a shared static analysis) and reactive style props built on it.
+
+### Track C: language growth (gated by the pressure log)
+Each item enters only through [growth-policy.md](growth-policy.md), with a recorded need:
+- Float, `empty?`, `sort-by`, `any`, `all`, string extras (`concat len upper lower contains`).
+- Handler event payloads (`:on-input`, `:on-change`).
 - Intrinsic layout extras (`Grid :min-col`).
 
 ## Tier 2: design only

@@ -42,7 +42,7 @@ Design choices:
 | border on surface | 3.7 | 3.0 (UI component boundary) |
 | focus on surface | 5.2 | 3.0 |
 
-Tier 1's contrast check will encode these as pairs in the theme (e.g. `(contrast :fg (sym muted) :bg (sym surface) :min 4.5)`), so a custom theme that breaks one fails with E0310.
+Tier 1's contrast check encodes these as `contrast` pairs in the theme (e.g. `(contrast :fg (sym muted) :bg (sym surface) :level (sym aa))`). Levels are symbols, not numbers: `aa` = 4.5, `aaa` = 7.0, `ui` = 3.0 (non-text UI boundaries). They are symbols because Float does not exist until Track C. A custom theme that breaks a pair fails with E0310. Tier 1 adds the ten pairs from the table above to the default theme file.
 
 - **Extent** has only `full` (100%) and `fit` (fit-content). `screen`, `:min-w`, `:max-w` wait for pressure (growth policy).
 - **Fonts** are system stacks, used by the base stylesheet only (no author-facing prop in Tier 0).
@@ -143,4 +143,18 @@ Style props and `:theme` may take an expression if its value set is statically e
 
 ## Theme invariants
 - Theme defines all required tokens (or extends one that does). Undeclared theme or token references are errors.
-- Tier 1: contrast check for each on-X / X pair, WCAG AA 4.5:1. Diagnostic like `E0310 theme brand: on-primary/primary contrast 3.1, need 4.5`.
+- Tier 1: contrast check for every declared `contrast` pair. A violation is an error (E0310) like `theme brand: on-primary/primary contrast 3.1, need aa (4.5)`.
+
+## Tier 1 theming
+- **Resolution.** `:extends` merges a chain: a child overrides its parent per (category, key); `contrast` pairs accumulate. An unknown parent is E0303 and a cycle is E0304.
+- **Contrast** is a theme declaration, `(contrast :fg (sym x) :bg (sym y) :level (sym aa|aaa|ui))`, checked on the resolved theme. A violation is an error (E0310); a pair naming an undefined role is E0306.
+- **Colors** must be hex literals (`#rgb`, `#rrggbb`) in Tier 1 so contrast can be computed (E0305 otherwise).
+- **Scoped `:theme`.** Any UI node accepts `:theme`, a symbol naming a declared theme (or `default`). The candidate themes at a node come from the nearest ancestor's `:theme` value set (the app default if none). Token props are validated against every candidate theme; a missing key names the theme that lacks it.
+- **Enumerable value sets.** `ValueSet(expr)` is a shared checker analysis that yields the finite set of literals an expression can take, or "not enumerable":
+  - a literal gives itself;
+  - `(if c a b)` gives the union of both branches; `(match ...)` the union of its case bodies;
+  - a reference to a `derived` recurses into its definition (cycle-guarded);
+  - anything else (arithmetic, field access, `fmt`) is not enumerable, which is error E0320.
+- **Reactive style props.** In Tier 1 style props (and `:theme`) accept any expression with an enumerable value set. Every member is validated against the scale(s) in scope. Codegen emits the atomic classes for all candidates and a binding swaps the class: `bindClass(el, "gap-", ["gap-2", "gap-4"], () => idx)`.
+- **CSS.** Each declared or used theme emits a full variable block under `[data-theme="name"]` from the resolved (merged) theme, and `:root` carries `default`. A full block per theme stays correct when a scoped region switches back to a parent theme. The root element gets `data-theme`; scoped nodes get a static or bound `data-theme`. Output order is deterministic (themes by name, variables by category then key).
+- **Not in Tier 1:** the theme contract, `prefers-color-scheme` mode handling, non-hex colors.

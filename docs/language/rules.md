@@ -19,7 +19,7 @@ The founding rule (no sugar) is explained in [../vision.md](../vision.md).
 
 Token kinds only: `(`, `)`, Int, Str, Keyword, Ident. (Float is deferred to Tier 1.)
 - Keyword: `:` followed by identifier chars.
-- Int: digits, or `-` immediately followed by a digit at a token boundary (`-3`). A lone `-` is the operator identifier.
+- Int: digits, or `-` immediately followed by a digit at a token boundary (`-3`). A lone `-` is the operator identifier. The range is -(2^53-1) to 2^53-1 because generated JS uses doubles; a literal outside it is a lexical error.
 - Ident: letters, digits, `-`, `_`, `?`, plus the operator identifiers `+ - * / = != < <= > >=`. Starts with a non-digit. `true` and `false` are reserved atoms.
 - The dot is not legal in Tier 0 source. `t.done` is a lexical error with the suggestion `(field t done)`. (When Float arrives in Tier 1 it will require a leading digit, `0.5`.)
 - Str: double quotes, escapes `\" \\ \n`.

@@ -32,21 +32,23 @@ Every node has the shape `(Head :prop value ... child ...)`. Props come first, t
 
 ## Planned toolchain
 
-A `keel` CLI with JSON output, later wrapped by an MCP server for agents:
+A `keel` CLI with JSON and compact text output, built on an engine layer shared with a later MCP server (`keel mcp`) and dev server (`keel dev`). Every operation is traceable to a JSONL log, which the eval harness uses to measure how agents fare:
 
 | Command | Purpose |
 |---|---|
 | `check` | Parse and check a file; return structured diagnostics |
 | `schema` | Describe the node kinds, props and token keys |
 | `outline`, `inspect` | Query the tree: types, dependencies, resolved styles |
-| `patch`, `insert`, `remove`, `move` | Transactional structural edits |
+| `patch`, `insert`, `remove`, `move` | Transactional structural edits (checked before anything is written) |
+| `write` | Transactional whole-file create or replace |
 | `fmt` | Canonical formatting |
 | `render`, `build` | Static preview and HTML/CSS/JS output |
+| `explain`, `spec` | (Tier 1) Explain a diagnostic code; print the compact language spec for agent context |
 
 ## Scope
 
 - **Tier 0 (the PoC):** parser and formatter, schema table, type checker with diagnostics, one built-in default theme, codegen, the CLI, and two examples (Counter, Todo).
-- **Tier 1:** MCP server, custom themes and contrast checks, reactive style props, warnings, a dev server, a fuller eval.
+- **Tier 1:** tooling (MCP server, warnings, `keel spec`, an eval harness comparing agents with no tools, the CLI and MCP, a dev server), then theming (custom themes, contrast checks, reactive style props), then language growth that is gated by evidence.
 - **Tier 2 (design only):** user-defined components, an `extern` boundary, a standard library.
 
 The language is deliberately small and grows only on evidence, through a [growth policy](docs/growth-policy.md) and a [pressure log](docs/pressure-log.md).
@@ -63,6 +65,7 @@ Start at [`docs/README.md`](docs/README.md). Highlights:
 - [Language rules](docs/language/rules.md), [expressions](docs/language/expressions.md), [catalogue](docs/language/catalogue.md)
 - [Styles and themes](docs/language/styles-and-themes.md), [diagnostics](docs/language/diagnostics.md)
 - [Compiler architecture](docs/compiler/architecture.md), [schema table](docs/compiler/schema-table.md), [runtime](docs/compiler/runtime.md)
+- [Agent interface](docs/agent-interface.md) and [eval harness](docs/eval-harness.md)
 - [Roadmap](docs/roadmap.md), [decisions](docs/decisions.md), [open questions](docs/open-questions.md)
 
 ## Working on Keel (humans and agents)

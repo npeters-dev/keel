@@ -2,13 +2,16 @@
 > Authority: informational    Tier: mixed    Status: draft
 
 ## Open
-1. Contrast check: error or warning; Tier 1 timing.
-2. Whether handlers may read `derived` (on-demand evaluation) or only `state`. Leaning: allow.
-3. Names: UI `If`/`For` vs expression `if` differ only by case. Consider distinct names (`Show`/`Each`) if agents confuse them.
-4. Formal typing rules and equality semantics edge cases.
-5. Language version: optional on input with `fmt` always emitting it (current proposal); revisit if it feels like noise or if strictness argues for mandatory.
-6. `:text` on text-bearing nodes: confirm `Text`, `Heading`, `Button` (label vs text) prop naming in the schema.
+1. Whether handlers may read `derived` (on-demand evaluation) or only `state`. Leaning: allow.
+2. Names: UI `If`/`For` vs expression `if` differ only by case. Consider distinct names (`Show`/`Each`) if agents confuse them.
+3. Formal typing rules and equality semantics edge cases.
+4. Language version: optional on input with `fmt` always emitting it (current proposal); revisit if it feels like noise or if strictness argues for mandatory.
+5. `:text` on text-bearing nodes: confirm `Text`, `Heading`, `Button` (label vs text) prop naming in the schema.
+6. Whether mutating ops ever need `allowPreexistingErrors` (today any error in the resulting file blocks the write).
+7. Hex-only colors in Tier 1: when to allow `rgb()` or named colors, and how contrast is computed for them.
+8. A browser-based baseline for the eval (plain HTML/CSS/JS) and how to run it without third-party dependencies.
 
 ## Resolved
 - Schema table format, Tier 0 catalogue and diagnostics catalogue: written ([compiler/schema-table.md](compiler/schema-table.md), [language/catalogue.md](language/catalogue.md), [language/diagnostics.md](language/diagnostics.md)).
 - Default theme values: drafted ([language/styles-and-themes.md](language/styles-and-themes.md)).
+- Contrast check severity: an error (E0310); levels are symbols ([language/styles-and-themes.md](language/styles-and-themes.md)).

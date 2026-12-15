@@ -6,6 +6,8 @@
 - `gofmt` everything; keep packages small; return errors as values; use table-driven tests.
 - Package layout and the dispatch rule: see [compiler/architecture.md](compiler/architecture.md). Checker, formatter and codegen dispatch on the schema entry through registries, never a growing `switch` over node types.
 - All outputs (formatter, diagnostics JSON, schema JSON, generated code) are deterministic; golden tests compare bytes.
+- Dependency direction is enforced by a test (`internal/archtest`): pipeline packages never import `engine` or adapters; `cli`, `mcp`, `dev` and `eval` import `engine` only. See [compiler/architecture.md](compiler/architecture.md).
+- Adding an op = one registry entry in `internal/engine`, hand-written JSON Schemas for its input and output, and golden tests. Never derive schemas by reflection.
 - Keep Go shapes portable to Rust (sealed interfaces for tagged unions, no reflection, no nondeterministic map iteration in outputs).
 
 ## Golden tests
@@ -22,7 +24,7 @@
   - ```` ```keel fragment ````: a partial snippet, a snippet containing `...`, or a Tier 2 design sketch. Skipped by the test.
   - Go, JSON and other languages use their own fence labels.
 - Docs and code change together. If you change the language, update `docs/` and `examples/` in the same change.
-- `language/catalogue.md` becomes generated (`keel schema --markdown`) once the Go schema table exists; do not hand-edit it after that.
+- `language/catalogue.md` becomes generated (`keel schema --markdown`) once the Go schema table exists; do not hand-edit it after that. Generated files are compared against the committed copy by a test; regenerate with `go test ./... -update` and review the diff.
 
 ## How to add a language form
 Follow [growth-policy.md](growth-policy.md). Checklist:

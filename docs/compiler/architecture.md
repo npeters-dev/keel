@@ -1,5 +1,5 @@
 # Compiler architecture
-> Authority: spec    Tier: 0    Status: draft
+> Authority: spec    Tier: mixed    Status: draft
 
 ## Pipeline
 
@@ -7,6 +7,33 @@
 2. **Structure pass** (`internal/check`): conformance to the schema table (heads, props, slots, file shape). E01xx.
 3. **Type and reference pass** (`internal/check`): scopes, types, tokens, writable paths, cycles, accessibility. Produces side tables. E02xx-E04xx, A01xx.
 4. **Codegen** (`internal/gen`): HTML, atomic CSS and JS from the typed tree. See [runtime.md](runtime.md).
+
+The pipeline is pure: it takes source text and embedded data and returns trees, side tables and diagnostics. All file access, caching, JSON envelopes and interfaces live in the engine layer below.
+
+## Layering and dependency rule
+
+```
+syntax  ir  schema  theme  check  gen  format  diag     pure compile pipeline
+    ^
+engine                                                    Project, op registry, envelope, trace, atomic writes
+    ^
+cli     mcp     dev     (cmd/keel)     eval (cmd/keel-eval)
+```
+
+Rules, enforced by an import-direction test (`internal/archtest`):
+- Pipeline packages never import `engine`, `cli`, `mcp` or `dev`.
+- `cli`, `mcp`, `dev` and `eval` import `engine` (and `diag` types) only, never `check`, `gen` or `syntax` directly.
+- `schema` and `ir` import nothing from the pipeline.
+- No package imports `cmd/*`.
+
+## Engine
+
+The engine is the one place that touches the file system and shapes responses for agents.
+- A **Project** is a root directory (all paths are confined under it). Loading a file reads it, hashes it, parses and checks it; results are memoized by content hash.
+- **Operations are data**, like the schema table: an op registry lists name, doc, whether it mutates, hand-written JSON Schemas for input and output, and the handler. One registry entry yields the CLI subcommand, the MCP tool and the HTTP endpoint, so the interfaces cannot drift apart. Adding an op is one entry. Schemas are hand-written, never derived by reflection.
+- Every response uses a common envelope with a `sourceHash`; mutating ops accept `ifHash` for optimistic concurrency, write atomically (temp file and rename), and never write a file that would contain errors.
+- Ops can be traced to a JSONL file for evals and debugging (`KEEL_TRACE`).
+- The envelope, op table, error codes and mutation semantics are specified in [../agent-interface.md](../agent-interface.md).
 
 ## Compiler IR (internal)
 
@@ -55,8 +82,13 @@ internal/check/      structure pass, type/ref pass, hook registry
 internal/theme/      default.keel (embedded), loader
 internal/gen/        emitters
 internal/runtime/    embedded JS runtime
-internal/cli/        command implementations and JSON output
-mcp (Tier 1)         MCP server wrapping the CLI functions
+internal/engine/     Project, op registry, envelope, op trace, atomic writes
+internal/archtest/   import-direction test
+internal/cli/        thin adapters: args -> engine op -> json/text
+internal/mcp/        (Tier 1) MCP server: tools from the op registry, resources
+internal/dev/        (Tier 1) dev server: build cache, live reload, /api/<op>
+internal/spec/       (Tier 1) spec generation from the schema table
+cmd/keel-eval/       (Tier 1) eval runner; eval/ holds tasks
 ```
 
 The schema table is described in [schema-table.md](schema-table.md).
