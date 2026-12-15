@@ -85,5 +85,9 @@
 | Kanban example | `examples/kanban.keel` is exactly what an agent produced from `eval/tasks/kanban/task.md` with only the docs and the CLI, including its repetition; its behavior script doubles as its scenario test. | 2026-12-15 |
 | Stores and routing | Tier 2, design only: stores as a named group that owns flat global declarations with one write rule (state written only by its store's actions); routing as the URL bound to an enum state, with typed params, `Link` and a UI `Match`. Placed in Tier 2 because Tier 1 is full and the baseline experiment comes first. | 2026-12-15 |
 | Docs are tested | `internal/doctest` runs every full `keel` block of the docs through the checker and requires the catalogue to name every kind and prop of the schema table; the catalogue stays hand-written until Tier 1 generates it. | 2026-12-15 |
+| CLI output format | Text by default; JSON with `--format json`; `call` defaults to JSON. Op errors are text on stderr in text mode and `{"error": ...}` on stdout in JSON mode. Decided after four of six eval agents were surprised by JSON off a terminal. | 2026-12-15 |
+| `fmt` | Prints source by default; `fmt --check` is a pure exit-code check; `fmt -w` goes through `write`. | 2026-12-15 |
+| `fmt` and enums | `fmt` displays an enum value as its variant name. | 2026-12-15 |
+| One mistake, one diagnostic | A misspelled required prop gives E0102 with the rename fix and no E0103. | 2026-12-15 |
 | Golden updates | `KEEL_UPDATE_GOLDEN=1 go test ./...` (an environment variable, not a flag). | 2026-12-15 |
 | Concurrency | Optimistic via `ifHash` and `sourceHash`; atomic writes. | 2026-12-15 |

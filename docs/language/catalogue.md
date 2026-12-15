@@ -58,7 +58,7 @@ Atoms in type positions: `Int` `Str` `Bool`. Constructors: `(List T)`, `(Record 
 | Arithmetic | `+ - * div mod` | `(Int Int) -> Int` |
 | Compare | `= !=` | `(T T) -> Bool`; `< <= > >=`: `(Int Int) -> Bool` |
 | Logic | `and or` `not` | `(Bool Bool) -> Bool`, `(Bool) -> Bool` |
-| Strings | `fmt` (const Str, then args of Int/Str/Bool; placeholder count must match), `trim` | `fmt`: hook; `trim`: `(Str) -> Str` |
+| Strings | `fmt` (const Str, then args of Int/Str/Bool or an enum, shown as its variant name; placeholder count must match), `trim` | `fmt`: hook; `trim`: `(Str) -> Str` |
 | Lists | `count`, `next-id`, `where` (`in`, `as`, one Bool child) | `count`: `(List T) -> Int`; `next-id`: hook (needs record with Int `id`); `where`: `-> List T` |
 | Control | `if` `(Bool T T) -> T`, `match` (scrutinee then `case` 1..n, enum-only, exhaustive), `case` | `match`: hook |
 | Mutations (`-> Action`) | `set` (writable path, T), `push` (writable `List T` path, T), `remove` (writable `List T` path, T; optional `:by Name`), `toggle` (writable Bool path), `do` (Action 1..n), `when` (Bool, Action) | hook: path writability |

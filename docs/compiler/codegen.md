@@ -33,7 +33,7 @@ The script has these sections in order: runtime, state, derived, actions, handle
 ### Expressions and actions
 Expressions compile through a registry keyed by head, actions through another; every Tier 0 form is covered.
 - Arithmetic and comparison use the JS operators; `div` and `mod` are checked helpers that raise a `RangeError` on a zero divisor. `=` and `!=` use `===` for Int, Str, Bool and enums and structural `eq` for lists and records.
-- `fmt` becomes string concatenation that always starts with a string literal; `where` is `Array.filter`; `match` over an enum is a chain of conditionals (a `switch` in action position); `field` is property access.
+- `fmt` becomes string concatenation that always starts with a string literal (an enum value is already its variant name as a string); `where` is `Array.filter`; `match` over an enum is a chain of conditionals (a `switch` in action position); `field` is property access.
 - `set`, `push`, `remove` and `toggle` write the state at the root of the path; a path through fields is an immutable update (`setIn`). `remove` filters by the key field, `push` appends. Writes are visible to later reads in the same handler.
 
 ## Runtime

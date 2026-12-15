@@ -51,14 +51,14 @@ No language ceiling was hit in run 1: every task was written with the existing f
 - Needed: read the output of `check`, `fmt` and `write` in a shell.
 - Workaround: `--format text`. Off a terminal the default is JSON, so `fmt` printed a JSON object where the agent expected source text, and `write` printed an envelope.
 - Recurrence: 4 (`fix-errors`, `rename-state`, `counter-from-scratch`, `kanban`: "`write` output is a very large JSON blob"); the other three agents were not troubled.
-- Candidate form: default to text for the CLI and keep JSON for `--format json`, `call` and MCP; or make `fmt` print source in both formats. A decision, not built: JSON by default was chosen for programs.
+- Done: the CLI defaults to text (`fmt` prints source); JSON with `--format json`; `call` defaults to JSON.
 
 ### `fmt` cannot be used as a check
 - Date: 2026-12-15
 - Needed: know whether a file is canonical (exit code).
 - Workaround: read `"changed":true` from the JSON.
 - Recurrence: 1 (`rename-state`).
-- Candidate form: `fmt --check`. Not built.
+- Done: `fmt --check` exits 1 if the file is not canonical and prints nothing else.
 
 ### The type pass is hidden behind structure errors
 - Date: 2026-12-15
@@ -72,7 +72,7 @@ No language ceiling was hit in run 1: every task was written with the existing f
 - Needed: `:on-clik` gave E0102 (unknown prop, with the right suggestion) and E0103 (`:on-click` missing); the pair is noisy.
 - Workaround: none needed; the fix hint in E0102 was enough.
 - Recurrence: 1 (`fix-errors`).
-- Candidate form: merge them, or have E0103 point at the near-miss. Not built.
+- Done: when an unknown prop is a near miss of a required prop that is missing, E0103 is not reported; the rename fix of E0102 covers it.
 
 ### Enum variant written as a bare name
 - Date: 2026-12-15
@@ -112,7 +112,7 @@ No language ceiling was hit in run 1: every task was written with the existing f
 - Needed: a label such as `Priority: high` from an enum value.
 - Workaround: a `match` that returns a string for each variant (three arms, written for each use).
 - Recurrence: 1.
-- Candidate form: let `fmt` display an enum variant by name. Small and local; not built because of the single occurrence.
+- Done: `fmt` displays an enum value as its variant name (checker rule and a generator scenario).
 
 ### Counting by a field needs one derived value per value (kanban)
 - Date: 2026-12-15
@@ -144,4 +144,4 @@ No language ceiling was hit in run 1: every task was written with the existing f
 - Needed: an example of filtering a list in place (`set` with `where`); a quick start; (wish) a `keel new` template.
 - Done: the first two (expressions.md, README). `keel new` not built.
 - Recurrence: 1 each.
-- Also from `kanban`: the catalogue does not list the colour keys (`tone (sym muted)` was known only from the Todo; `keel schema` has them), and it describes the `For` key as a field path while the checker wants exactly `(field row name)` on the row variable. Both were fixed in the documentation audit (the catalogue now lists the color roles and the `For` key rule).
+- Also from `kanban`: the catalogue does not list the colour keys (`tone (sym muted)` was known only from the Todo; `keel schema` has them), and it describes the `For` key as a field path while the checker wants exactly `(field row name)` on the row variable. Both were fixed in the documentation audit (the catalogue lists the color roles and the `For` key rule), and `keel schema` now also returns the token keys of the theme in scope (`tokens`), which the docs had promised.

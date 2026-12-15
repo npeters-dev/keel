@@ -51,7 +51,7 @@ Codes are assigned once and never reused. They live in `internal/diag/catalog.go
 | E0008 | Prop after child | props must precede children; `fix`: reorder (`keel fmt` does it and is not blocked by this error) |
 | E0009 | Duplicate prop | |
 | E0101 | Unknown kind | `legal`: heads allowed in this position; `fix`: rename to the closest legal head. Calls of declared actions are known kinds in expression positions |
-| E0102 | Unknown prop | `legal`: the kind's props; `fix`: rename to the closest legal prop |
+| E0102 | Unknown prop | `legal`: the kind's props; `fix`: rename to the closest legal prop. When that prop is a required one that is missing, E0103 is not reported for it: a misspelled prop is one mistake |
 | E0103 | Missing required prop | |
 | E0104 | Node not allowed in this position | a child slot or a prop value; `legal`: what the position accepts (also: a name outside a closed set, such as a token category) |
 | E0105 | Too few children | |
@@ -69,7 +69,7 @@ Codes are assigned once and never reused. They live in `internal/diag/catalog.go
 | E0207 | Literal required | `:init`, `:level`, token keys and values |
 | E0208 | Empty `list`, `record` or `sym` without an expected type | the message says where such a literal can be used |
 | E0210 | `fmt` placeholder count mismatch | |
-| E0211 | Value not displayable by `fmt` | |
+| E0211 | Value not displayable by `fmt` | lists and records; Int, Str, Bool and enum values are displayable |
 | E0212 | Wrong argument count for an action call | |
 | E0213 | Record literal missing a field | lists the missing fields; extra fields are E0204 |
 | E0215 | Duplicate match case | the variant is already covered |

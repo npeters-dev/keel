@@ -46,7 +46,7 @@ END
 ./keel help                       # every command; "keel help <command>" for its flags
 ```
 
-`write` checks and prints the file canonically before it writes, so the file on disk is always formatted and error-free. `--format text` is a compact form for reading; without it the output is JSON when not on a terminal. The language is described in [docs/language/](docs/language/).
+`write` checks and prints the file canonically before it writes, so the file on disk is always formatted and error-free. The output is a compact text form; `--format json` gives JSON, and `keel call <op> <json>` runs any operation with JSON in and out. The language is described in [docs/language/](docs/language/).
 
 ## Toolchain
 

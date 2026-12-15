@@ -3,7 +3,7 @@
 
 Every interface is a thin adapter over the same engine operations (see [compiler/architecture.md](compiler/architecture.md)). The CLI is Tier 0; MCP, `touched` and the dev server's HTTP API are Tier 1.
 
-- **CLI:** `keel <op> ...` (see "Command line" below). `--format text|json` (default `text` on a terminal, `json` otherwise). Exit codes: 0 ok, 1 the file has errors (diagnostics printed), 2 op error or usage.
+- **CLI:** `keel <op> ...` (see "Command line" below). `--format text|json` (default `text`; `call` defaults to `json`, since it takes JSON in). Exit codes: 0 ok, 1 the file has errors (diagnostics printed), 2 op error or usage.
 - **MCP (Tier 1):** `keel mcp --root DIR`, tools generated from the op registry.
 - **HTTP (Tier 1):** `keel dev` serves `/api/<op>`.
 
@@ -41,7 +41,7 @@ Every input is decoded strictly: an unknown field or a wrong type is `K0004`, an
 | `fmt` | `file` or `source` | `source` (canonical), `changed` | no |
 | `render` | `file`, `path?` | `path`, `html`: the generated HTML of the node's element (default: the whole `index.html`), not evaluated | no |
 | `build` | `file`, `outDir?` (default `dist`) | `files [{path, bytes}]` | writes outputs only |
-| `schema` | `kind?` or `diagnostics?` | `schema` (all kinds, or one kind with its example) or `catalogue` (the diagnostic codes) | no |
+| `schema` | `kind?` or `diagnostics?` | `schema` (all kinds, or one kind with its example), with the whole schema also `tokens` (the keys of the default theme per category: `space`, `color`, ...), or `catalogue` (the diagnostic codes) | no |
 | `explain` (Tier 1) | `code` | `{code, meaning, causes[], fixExample}` | no |
 | `spec` (Tier 1) | none | `{text}`: the compact language spec | no |
 
@@ -50,7 +50,7 @@ Notes:
 - `patch` replaces the node at `path` with the form. If `path` names a prop that is not set (`App/VStack[0]/Button[1]/:disabled`), the prop is added, so one op covers both changing and adding props. `remove` also removes a prop. `move` moves children and roots, never props. `insert` adds children.
 - `render` finds the element by its `data-k` path. A node without an element of its own (If and For are comment anchors) is `K0004` and the error lists the paths of elements below it; render one of those.
 - `build` writes nothing if the file has errors (the diagnostics are returned with an empty `files`). An output directory is confined to the project root, except for the command line, where a human chose it.
-- `schema` token keys and kinds come from the schema table. Token keys of a custom theme arrive with Tier 1 themes.
+- `schema` kinds come from the schema table and `tokens` from the theme in scope (today only the embedded default; the keys of a custom theme arrive with Tier 1 themes).
 - `styles` and `a11y` sections of `inspect` are Tier 1.
 
 ## Mutation semantics
@@ -102,7 +102,7 @@ keel <command> [flags] [args]          flags may come before, between or after t
   inspect [file] <path>                render [file] [--path P]
   patch [file] <path> <form|->         insert [file] <parent> <form|-> [--position P]
   remove [file] <path>                 move [file] <path> <to> [--position P]
-  write <file>   (source on stdin)     fmt [-w] [file|-]
+  write <file>   (source on stdin)     fmt [-w | --check] [file|-]
   build [-o dir] [file]                schema [--kind K | --diagnostics]
   call <op> [json|-]                   help [command]
 flags of every command: --root DIR (default .), --format text|json, --trace FILE;
@@ -111,6 +111,7 @@ flags of mutating commands: --dry-run, --if-hash H (write also --overwrite)
 - One command per op, plus `call <op> [json]`, which runs any op with its JSON input exactly as MCP will, and `help`.
 - The file may be left out, as in the ops, when the project has exactly one `.keel` file with an `App` (`write` always names its file). `keel help <command>` and `keel <command> --help` list a command's flags.
 - Paths are relative to `--root`; a file outside it is `K0002` and the message says to use `--root`. `build -o` may write anywhere.
+- `fmt` prints the canonical source (the default format is text). `fmt --check` prints nothing and exits 1 if the file is not canonical.
 - A form of `-` is read from stdin; `write` always reads its source from stdin; `fmt -` formats stdin.
 - `fmt -w` is the `fmt` op followed by a `write` with the hash it read, so it applies the mutation rules: it refuses a file that has errors (the diagnostics are printed). The ops themselves never write in `fmt`.
 - `keel parse` is gone: `outline` with a large `--depth` shows the tree.

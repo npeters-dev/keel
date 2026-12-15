@@ -32,7 +32,7 @@ Mutation forms return `Action`. Only handler props (`:on-click` and `:on-submit`
 | Lists | `count`, `next-id`, `(where :in L :as x pred)` (Tier 1: `empty?`, `sort-by`, `any`, `all`) |
 | Control | `(if c a b)` value; `(match x (case (sym v) expr) ...)` enum-only, exhaustive |
 
-- `fmt` is statically checked: placeholder count equals arg count; args must be Int, Str or Bool (Float arrives in Tier 1). An enum value is not displayable (E0211): use a `match` that returns a string for each variant.
+- `fmt` is statically checked: placeholder count equals arg count; args must be Int, Str, Bool or an enum value, which is shown as its variant name (Float arrives in Tier 1). A list or a record is not displayable (E0211).
 - `next-id list`: max of the `id` field + 1 (or 1) at handler time; element type must be a record with Int `id`.
 - Not in the language yet: `map`, `reduce`, lambdas, user functions, `find`/`first`, Option.
 
@@ -82,7 +82,7 @@ Checking is staged: parse errors stop everything but the structure pass, and the
 - **Records.** A record literal names every field exactly once: unknown fields are E0204 and missing fields E0213. `(field r name)` needs a record (E0203) with that field (E0204).
 - **`match`** scrutinizes an enum, every variant exactly once (E0205, E0215, E0206), and all arms have one type, also when the arms are actions.
 - **`=` and `!=`** compare two values of the same type; actions cannot be compared.
-- **`fmt`** needs one `{}` per argument (E0210) and Int, Str or Bool arguments (E0211).
+- **`fmt`** needs one `{}` per argument (E0210) and Int, Str, Bool or enum arguments (E0211); an enum value is shown as its variant name.
 - **Derived values** are inferred in dependency order whatever the declaration order; a cycle is E0404 and a derived value cannot be an Action.
 - **State initial values** have the declared type and are constants: literals, `(list ...)`, `(record ...)` and `(sym ...)` of constants (E0207).
 - **Actions** are checked with their parameters in scope. A call checks its argument count (E0212) and types. Calls between actions must not form a cycle (E0405). The call graph is the only thing an action's body adds beyond its own writes.
