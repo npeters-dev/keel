@@ -80,10 +80,10 @@ func TestTodoAddresses(t *testing.T) {
 		"App/VStack[0]/Heading[0]",
 		"App/VStack[0]/HStack[1]/Button[1]",
 		"App/VStack[0]/HStack[1]/Button[1]/:on-click",
-		"App/VStack[0]/For[2]/HStack[0]/Checkbox[0]/:bind",
-		"App/VStack[0]/For[2]/HStack[0]/IconButton[1]/:icon",
-		"App/VStack[0]/If[3]/then[0]/Text[0]",
-		"App/VStack[0]/If[3]/else[0]/Text[0]/:text/$1",
+		"App/VStack[0]/For[3]/HStack[0]/Checkbox[0]/:bind",
+		"App/VStack[0]/For[3]/HStack[0]/IconButton[1]/:icon",
+		"App/VStack[0]/If[4]/then[0]/Text[0]",
+		"App/VStack[0]/If[4]/else[0]/Text[0]/:text/$1",
 	}
 	for _, p := range want {
 		if _, ok := paths[p]; !ok {

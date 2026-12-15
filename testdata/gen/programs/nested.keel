@@ -1,0 +1,30 @@
+(keel :version 1)
+
+(type :name Tag (Record :id Int :label Str))
+(type :name Group (Record :id Int :name Str :tags (List Tag)))
+
+(App :title "Nested"
+  (state :name groups :type (List Group)
+    :init (list
+      (record :id 1 :name "work"
+        :tags (list
+          (record :id 1 :label "urgent")
+          (record :id 2 :label "later")))
+      (record :id 2 :name "home" :tags (list))))
+  (state :name picked :type Str :init "none")
+  (action :name pick (param :name label :type Str) (set picked label))
+  (VStack :gap 2
+    (Text :text (fmt "picked: {}" picked))
+    (For :each groups :as g :key (field g id)
+      (VStack :gap 1
+        (Heading :level 3 :text (field g name))
+        (If :test (= (count (field g tags)) 0)
+          (then (Text :text "no tags"))
+          (else
+            (For :each (field g tags) :as t :key (field t id)
+              (Button :label (fmt "{}/{}" (field g name) (field t label))
+                :on-click (pick (fmt "{}:{}" (field g id) (field t id)))))))
+        (Button :label "add tag"
+          :on-click (push
+            (field g tags)
+            (record :id (next-id (field g tags)) :label "new")))))))

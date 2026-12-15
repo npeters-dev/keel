@@ -1,0 +1,36 @@
+(keel :version 1)
+
+(type :name Item (Record :id Int :name Str))
+
+(App :title "Dynamic regions"
+  (state :name tick :type Int :init 0)
+  (state :name rev :type Bool :init false)
+  (state :name on :type Bool :init true)
+  (state :name fwd :type (List Item)
+    :init (list
+      (record :id 1 :name "a")
+      (record :id 2 :name "b")
+      (record :id 3 :name "c")))
+  (state :name back :type (List Item)
+    :init (list
+      (record :id 3 :name "c")
+      (record :id 2 :name "b")
+      (record :id 1 :name "a")))
+  (derived :name order (if rev back fwd))
+  (action :name bump (set tick (+ tick 1)))
+  (action :name flip (toggle rev))
+  (action :name swap (toggle on))
+  (action :name drop-b
+    (do
+      (set fwd (where :in fwd :as i (!= (field i id) 2)))
+      (set back (where :in back :as i (!= (field i id) 2)))))
+  (VStack
+    (Button :label "tick" :on-click (bump))
+    (Button :label "flip" :on-click (flip))
+    (Button :label "swap" :on-click (swap))
+    (Button :label "drop b" :on-click (drop-b))
+    (If :test on
+      (then (Text :text (fmt "shown {}" tick)))
+      (else (Text :text (fmt "hidden {}" tick))))
+    (For :each order :as i :key (field i id)
+      (Text :text (fmt "{} {}" (field i name) tick)))))

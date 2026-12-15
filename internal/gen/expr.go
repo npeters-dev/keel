@@ -90,12 +90,31 @@ func (g *generator) ref(id ir.NodeID) string {
 	case check.RefParam:
 		return mangle("p_", r.Name)
 	case check.RefLocal:
-		if g.t.Node(r.Decl).Head == "where" {
+		switch g.t.Node(r.Decl).Head {
+		case "where":
 			return mangle("l_", r.Name)
+		case "For":
+			return g.rowValue(r.Decl)
 		}
 	}
-	g.unsupported(id, "a reference to the row variable "+r.Name+" of a For")
+	g.unsupported(id, "a reference to "+r.Name)
 	return "undefined"
+}
+
+// rowValue is the current value of the row variable of a For. In a binding
+// it is the row's item. In a handler it is read from the source list by
+// key when the rows can be written back, so reads see earlier writes of
+// the same handler.
+func (g *generator) rowValue(forID ir.NodeID) string {
+	row := fmt.Sprintf("row%d", forID)
+	if g.hctx == nil {
+		return row + ".item.v"
+	}
+	g.hctx.rows[forID] = true
+	if src := g.typed.ForSources[forID]; src.State != "" {
+		return fmt.Sprintf("rowNow(%s, %s, %s)", row, mangle("s_", src.State), jsString(src.Key))
+	}
+	return row + ".item.v"
 }
 
 func (g *generator) args(n *ir.Node) []string {
@@ -262,13 +281,18 @@ func (g *generator) pathParts(id ir.NodeID) (ir.NodeID, []string) {
 	return id, nil
 }
 
-// writePath compiles a write of the JavaScript value to a path. Paths are
-// rooted at a state; the rows of a For are written back in a later step.
+// writePath compiles a write of the JavaScript value to a path. A path
+// rooted at a state replaces that state (by an immutable update when it
+// goes through fields); a path rooted at a For row is written back to the
+// list the rows come from, replacing the row with the same key.
 func (g *generator) writePath(pathID ir.NodeID, value string) string {
 	rootID, fields := g.pathParts(pathID)
 	r, ok := g.typed.Refs[rootID]
+	if ok && r.Kind == check.RefLocal && g.t.Node(r.Decl).Head == "For" {
+		return g.writeRow(pathID, r.Decl, fields, value)
+	}
 	if !ok || r.Kind != check.RefState {
-		g.unsupported(pathID, "a write to a row of a For")
+		g.unsupported(pathID, "a write to this path")
 		return ""
 	}
 	s := mangle("s_", r.Name)
@@ -280,6 +304,23 @@ func (g *generator) writePath(pathID ir.NodeID, value string) string {
 		keys[i] = jsString(f)
 	}
 	return "put(" + s + ", setIn(" + s + ".v, [" + strings.Join(keys, ", ") + "], " + value + "));"
+}
+
+// writeRow writes a field of a For row back to its source list.
+func (g *generator) writeRow(at, forID ir.NodeID, fields []string, value string) string {
+	src := g.typed.ForSources[forID]
+	if g.hctx == nil || src.State == "" || len(fields) == 0 {
+		g.unsupported(at, "a write to a For row here")
+		return ""
+	}
+	g.hctx.rows[forID] = true
+	keys := make([]string, len(fields))
+	for i, f := range fields {
+		keys[i] = jsString(f)
+	}
+	s := mangle("s_", src.State)
+	same := jsMember("r", src.Key) + " === " + jsMember(fmt.Sprintf("row%d.item.v", forID), src.Key)
+	return fmt.Sprintf("put(%s, %s.v.map(r => %s ? setIn(r, [%s], %s) : r));", s, s, same, strings.Join(keys, ", "), value)
 }
 
 func emitSet(g *generator, id ir.NodeID, n *ir.Node) string {

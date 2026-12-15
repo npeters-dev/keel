@@ -1,0 +1,17 @@
+<!doctype html>
+<html lang="en" data-theme="default">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Dynamic regions</title>
+<link rel="stylesheet" href="app.css">
+</head>
+<body>
+<div id="app"></div>
+<template id="t0"><div class="v-stack" data-k="App/VStack[0]"><button type="button" data-k="App/VStack[0]/Button[0]" data-h-click="0">tick</button><button type="button" data-k="App/VStack[0]/Button[1]" data-h-click="1">flip</button><button type="button" data-k="App/VStack[0]/Button[2]" data-h-click="2">swap</button><button type="button" data-k="App/VStack[0]/Button[3]" data-h-click="3">drop b</button><!--if--><!--for--></div></template>
+<template id="t1"><p data-k="App/VStack[0]/If[4]/then[0]/Text[0]"></p></template>
+<template id="t2"><p data-k="App/VStack[0]/If[4]/else[0]/Text[0]"></p></template>
+<template id="t3"><p data-k="App/VStack[0]/For[5]/Text[0]"></p></template>
+<script src="app.js"></script>
+</body>
+</html>

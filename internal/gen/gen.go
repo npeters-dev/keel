@@ -48,6 +48,15 @@ type generator struct {
 	handlers []string
 	events   map[string]bool
 	errs     []string
+
+	// hctx is set while a handler body is compiled: references to a For
+	// row there read the row from the DOM (rowOf) instead of a closure.
+	hctx *handlerCtx
+}
+
+// handlerCtx collects the rows a handler body refers to.
+type handlerCtx struct {
+	rows map[ir.NodeID]bool
 }
 
 // Generate compiles a checked program. The tree must have passed
@@ -88,9 +97,49 @@ func (g *generator) unsupported(id ir.NodeID, what string) {
 	g.errs = append(g.errs, what+where)
 }
 
-func (g *generator) addHandler(body string) int {
-	g.handlers = append(g.handlers, body)
+// handler compiles a handler body and registers it. Handlers are
+// delegated: they get the element that carries the attribute, and rows of
+// enclosing Fors are found from it.
+func (g *generator) handler(body func() string) int {
+	saved := g.hctx
+	g.hctx = &handlerCtx{rows: map[ir.NodeID]bool{}}
+	code := body()
+	ids := make([]int, 0, len(g.hctx.rows))
+	for id := range g.hctx.rows {
+		ids = append(ids, int(id))
+	}
+	sort.Ints(ids)
+	var pre strings.Builder
+	for _, id := range ids {
+		fmt.Fprintf(&pre, "const row%d = rowOf(el, %d);\n", id, id)
+	}
+	g.hctx = saved
+	g.handlers = append(g.handlers, pre.String()+code)
 	return len(g.handlers) - 1
+}
+
+// rowDeps lists the row signals an expression reads: bindings inside a row
+// subscribe to the row's item, which changes when the row's data does.
+func (g *generator) rowDeps(root ir.NodeID) []string {
+	seen := map[ir.NodeID]bool{}
+	g.t.Walk(root, func(n *ir.Node) {
+		if n.Kind != ir.Ident {
+			return
+		}
+		if r, ok := g.typed.Refs[n.ID]; ok && r.Kind == check.RefLocal && g.t.Node(r.Decl).Head == "For" {
+			seen[r.Decl] = true
+		}
+	})
+	ids := make([]int, 0, len(seen))
+	for id := range seen {
+		ids = append(ids, int(id))
+	}
+	sort.Ints(ids)
+	out := make([]string, len(ids))
+	for i, id := range ids {
+		out[i] = fmt.Sprintf("row%d.item", id)
+	}
+	return out
 }
 
 // depSignals lists the signals an expression root reads, as JavaScript
@@ -170,8 +219,10 @@ func (g *generator) program(app ir.NodeID) string {
 	}
 
 	// UI: the templates, and with them the handlers and bindings.
+	var top *tmpl
 	if uiRoot != 0 {
-		g.ui(g.newTemplate(), uiRoot, []int{0})
+		top = g.newTemplate()
+		g.ui(top, uiRoot, []int{0})
 	}
 	if len(g.handlers) > 0 {
 		b.WriteString("// ---- handlers ----\nconst H = [\n")
@@ -181,17 +232,9 @@ func (g *generator) program(app ir.NodeID) string {
 		b.WriteString("];\n")
 	}
 	b.WriteString("// ---- view ----\nconst app = document.getElementById(\"app\");\n")
-	for _, t := range g.tmpls {
-		fmt.Fprintf(&b, "const %s = tpl(%s);\n", t.root(), jsString(t.name()))
-		for _, d := range t.decls {
-			b.WriteString(d + "\n")
-		}
-		for _, bd := range t.binds {
-			b.WriteString(bd + "\n")
-		}
-	}
-	if len(g.tmpls) > 0 {
-		b.WriteString("app.appendChild(r0);\n")
+	if top != nil {
+		b.WriteString(top.mount())
+		b.WriteString("app.appendChild(" + top.root() + ");\n")
 	}
 	events := make([]string, 0, len(g.events))
 	for ev := range g.events {

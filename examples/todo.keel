@@ -23,6 +23,10 @@
     (HStack :wrap true :gap 2
       (Input :label "New todo" :bind draft :on-submit (add-todo))
       (Button :label "Add" :disabled (= (trim draft) "") :on-click (add-todo)))
+    (HStack :gap 2
+      (Button :label "All" :on-click (set filter (sym all)))
+      (Button :label "Active" :on-click (set filter (sym active)))
+      (Button :label "Done" :on-click (set filter (sym done))))
     (For :each visible :as t :key (field t id)
       (HStack :gap 2
         (Checkbox :label (field t text) :bind (field t done))

@@ -1,0 +1,6 @@
+(keel :version 1)
+
+(App :title "Duplicate keys"
+  (state :name xs :type (List (Record :id Int))
+    :init (list (record :id 1) (record :id 1)))
+  (VStack (For :each xs :as x :key (field x id) (Text :text "row"))))

@@ -10,6 +10,11 @@ const path = require("path");
 class Node {
   constructor(nodeType) { this.nodeType = nodeType; this.parentNode = null; this.childNodes = []; }
   get firstChild() { return this.childNodes[0] || null; }
+  get nextSibling() {
+    if (!this.parentNode) return null;
+    const sibs = this.parentNode.childNodes;
+    return sibs[sibs.indexOf(this) + 1] || null;
+  }
   get children() { return this.childNodes.filter(n => n.nodeType === 1); }
   appendChild(child) { return this.insertBefore(child, null); }
   insertBefore(child, ref) {
@@ -68,7 +73,7 @@ class Element extends Node {
   get checked() { return !!this._checked; }
   set checked(v) { this._checked = !!v; }
   get value() { return this._value || ""; }
-  set value(v) { this._value = String(v); }
+  set value(v) { this.valueWrites = (this.valueWrites || 0) + 1; this._value = String(v); }
   closest(sel) {
     const m = /^\[([^\]=]+)\]$/.exec(sel);
     if (!m) throw new Error("unsupported selector " + sel);
@@ -102,7 +107,7 @@ function parse(html) {
   const doc = new Fragment();
   const stack = [doc];
   const box = n => (n.tagName === "template" ? n.content : n);
-  const re = /<!--([\s\S]*?)-->|<!doctype[^>]*>|<\/([a-zA-Z0-9]+)>|<([a-zA-Z][a-zA-Z0-9]*)((?:\s+[^\s=>]+(?:="[^"]*")?)*)\s*\/?>|([^<]+)/gi;
+  const re = /<!--([\s\S]*?)-->|<!doctype[^>]*>|<\/([a-zA-Z0-9]+)>|<([a-zA-Z][a-zA-Z0-9]*)((?:\s+[^\s=>\/]+(?:="[^"]*")?)*)\s*(\/?)>|([^<]+)/gi;
   let m;
   while ((m = re.exec(html))) {
     const top = box(stack[stack.length - 1]);
@@ -112,8 +117,8 @@ function parse(html) {
       const el = new Element(m[3]);
       for (const a of m[4].matchAll(/([^\s=>]+)(?:="([^"]*)")?/g)) el.attrs.set(a[1], a[2] === undefined ? "" : unescape(a[2]));
       top.appendChild(el);
-      if (!VOID.has(el.tagName)) stack.push(el);
-    } else if (m[5] !== undefined) top.appendChild(new Text(unescape(m[5])));
+      if (!VOID.has(el.tagName) && !m[5]) stack.push(el);
+    } else if (m[6] !== undefined) top.appendChild(new Text(unescape(m[6])));
   }
   return doc;
 }
@@ -139,6 +144,11 @@ function load(dir) {
     all(pred) { const out = []; walk(page.app, n => { if (n.nodeType === 1 && pred(n)) out.push(n); }); return out; },
     tag(name) { return page.all(n => n.tagName === name); },
     click(el) { el.dispatchEvent({ type: "click", bubbles: true }); },
+    // type into an input: the browser has already changed the value when
+    // the input event fires
+    type(el, value) { el._value = value; el.dispatchEvent({ type: "input", bubbles: true, isComposing: false }); },
+    key(el, key) { el.dispatchEvent({ type: "keydown", bubbles: true, key, isComposing: false }); },
+    check(el, on) { el.checked = on; el.dispatchEvent({ type: "change", bubbles: true }); },
     texts(name) { return page.tag(name).map(n => n.textContent); },
   };
   return page;

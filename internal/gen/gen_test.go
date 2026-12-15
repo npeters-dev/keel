@@ -1,7 +1,7 @@
 package gen_test
 
 import (
-	"errors"
+	"fmt"
 	"os"
 	"os/exec"
 	"path/filepath"
@@ -45,9 +45,15 @@ func buildFile(t testing.TB, file string) *gen.Output {
 	return out
 }
 
+// programs are built, checked against goldens and run under Node with the
+// scenario of the same name in testdata/gen/dom.
 var programs = []struct{ name, file string }{
 	{"counter", "../../examples/counter.keel"},
 	{"exprs", "../../testdata/gen/programs/exprs.keel"},
+	{"todo", "../../examples/todo.keel"},
+	{"nested", "../../testdata/gen/programs/nested.keel"},
+	{"dynamic", "../../testdata/gen/programs/dynamic.keel"},
+	{"dupkey", "../../testdata/gen/programs/dupkey.keel"},
 }
 
 func TestGoldens(t *testing.T) {
@@ -71,26 +77,89 @@ func TestOutputIsDeterministic(t *testing.T) {
 	}
 }
 
-// The generated page is run for real: scenarios click through it in a tiny
-// fake DOM under Node and assert the page after each step.
-func TestRunInNode(t *testing.T) {
+// writePage writes a program's output into a fresh directory.
+func writePage(t testing.TB, out *gen.Output) string {
+	t.Helper()
+	dir := t.TempDir()
+	for name, data := range map[string][]byte{"index.html": out.HTML, "app.css": out.CSS, "app.js": out.JS} {
+		if err := os.WriteFile(filepath.Join(dir, name), data, 0o644); err != nil {
+			t.Fatal(err)
+		}
+	}
+	return dir
+}
+
+func needNode(t testing.TB) string {
+	t.Helper()
 	node, err := exec.LookPath("node")
 	if err != nil {
 		t.Skip("node is not installed")
 	}
+	return node
+}
+
+// runScenario runs testdata/gen/dom/<name>.test.js against a page.
+func runScenario(t testing.TB, node, name, dir string) error {
+	script, _ := filepath.Abs("../../testdata/gen/dom/" + name + ".test.js")
+	b, err := exec.Command(node, script, dir).CombinedOutput()
+	if err != nil {
+		return fmt.Errorf("%v\n%s", err, b)
+	}
+	return nil
+}
+
+// The generated page is run for real: scenarios click through it in a tiny
+// fake DOM under Node and assert the page after each step.
+func TestRunInNode(t *testing.T) {
+	node := needNode(t)
 	for _, p := range programs {
 		t.Run(p.name, func(t *testing.T) {
-			out := buildFile(t, p.file)
-			dir := t.TempDir()
-			for name, data := range map[string][]byte{"index.html": out.HTML, "app.css": out.CSS, "app.js": out.JS} {
-				if err := os.WriteFile(filepath.Join(dir, name), data, 0o644); err != nil {
-					t.Fatal(err)
-				}
+			dir := writePage(t, buildFile(t, p.file))
+			if err := runScenario(t, node, p.name, dir); err != nil {
+				t.Fatalf("scenario failed: %v", err)
 			}
-			script, _ := filepath.Abs("../../testdata/gen/dom/" + p.name + ".test.js")
-			cmd := exec.Command(node, script, dir)
-			if b, err := cmd.CombinedOutput(); err != nil {
-				t.Fatalf("scenario failed: %v\n%s", err, b)
+		})
+	}
+}
+
+// mutants break the generated runtime or code in one specific way. Every
+// mutant must make its scenario fail: this proves the scenarios can detect
+// the bug they are there for.
+var mutants = []struct{ name, program, from, to string }{
+	{"subscriptions are not removed on dispose", "dynamic", `own(() => { ds.forEach(d => d.subs.delete(fn)); pend.delete(fn); });`, ``},
+	{"the reconciler never moves existing rows", "dynamic", `if (el.nextSibling !== ref) anchor.parentNode.insertBefore(el, ref);`, `if (!el.parentNode || el.parentNode.nodeType == 11) anchor.parentNode.insertBefore(el, ref);`},
+	{"rows are rebuilt on every update", "dynamic", `if (row) put(row.item, item); else row = mk(item);`, `row = mk(item);`},
+	{"a removed branch stays in the DOM", "dynamic", `live.nodes.forEach(drop);`, ``},
+	{"unchanged values still notify", "todo", `if (!Object.is(s.v, v)) { s.v = v; mark(s); }`, `if (true) { s.v = v; mark(s); }`},
+	{"a write flushes immediately", "exprs", `if (!Object.is(s.v, v)) { s.v = v; mark(s); }`, `if (!Object.is(s.v, v)) { s.v = v; mark(s); flush(); }`},
+	{"the batch is never flushed", "todo", `const batch = fn => { try { fn(); } finally { flush(); } };`, `const batch = fn => { fn(); };`},
+	{"derived values are never marked dirty", "exprs", `for (const d of s.deps) { d.dirty = true; mark(d); }`, `for (const d of s.deps) { mark(d); }`},
+	{"input during composition is not ignored", "todo", `if (!e.isComposing) run(e);`, `run(e);`},
+	{"Enter during composition submits", "todo", `if (e.key == "Enter" && !e.isComposing) run(e);`, `if (e.key == "Enter") run(e);`},
+	{"the input value is always rewritten", "todo", `if (n0_0.value !== v) n0_0.value = v;`, `n0_0.value = v;`},
+	{"a checkbox always writes true", "todo", `setIn(r, ["done"], el.checked)`, `setIn(r, ["done"], true)`},
+	{"a write goes to every row, not the keyed one", "todo", `r.id === row124.item.v.id ? setIn(`, `true ? setIn(`},
+	{"delete removes the wrong rows", "todo", `x => x.id !== it.id`, `x => x.id === it.id`},
+	{"an inner handler cannot find its row", "nested", `rowOf(el, `, `rowOf(document, `},
+	{"duplicate keys are tolerated", "dupkey", `if (next.has(k)) throw new Error("duplicate key " + k);`, ``},
+}
+
+func TestScenariosCatchBrokenCode(t *testing.T) {
+	node := needNode(t)
+	files := map[string]string{}
+	for _, p := range programs {
+		files[p.name] = p.file
+	}
+	for _, m := range mutants {
+		t.Run(m.name, func(t *testing.T) {
+			out := buildFile(t, files[m.program])
+			js := string(out.JS)
+			if !strings.Contains(js, m.from) {
+				t.Fatalf("the mutation target is not in the generated %s code (update the mutant):\n%s", m.program, m.from)
+			}
+			out.JS = []byte(strings.Replace(js, m.from, m.to, 1))
+			if err := runScenario(t, node, m.program, writePage(t, out)); err == nil {
+				t.Errorf("the %s scenario did not notice: %s", m.program, m.name)
 			}
 		})
 	}
@@ -192,7 +261,7 @@ func TestLiteralsAreBakedAndDynamicValuesAreBound(t *testing.T) {
 	if !strings.Contains(html, `data-h-click="1">on</button>`) {
 		t.Errorf("a literal :disabled false must add nothing:\n%s", html)
 	}
-	if got := strings.Count(js, "bind("); got != 2 { // the fmt text and the dynamic :disabled
+	if got := strings.Count(js, "bind(["); got != 2 { // the fmt text and the dynamic :disabled
 		t.Errorf("expected two bindings, got %d:\n%s", got, js)
 	}
 	if !strings.Contains(js, ".disabled = !!(") {
@@ -200,22 +269,29 @@ func TestLiteralsAreBakedAndDynamicValuesAreBound(t *testing.T) {
 	}
 }
 
-func TestUnsupportedKindsFailLoudly(t *testing.T) {
-	text, err := os.ReadFile("../../examples/todo.keel")
-	if err != nil {
-		t.Fatal(err)
+func TestUnsupportedErrorListsEveryItem(t *testing.T) {
+	err := &gen.UnsupportedError{Items: []string{"X at App/A[0]", "Y at App/B[1]"}}
+	if got := err.Error(); got != "code generation does not support yet: X at App/A[0]; Y at App/B[1]" {
+		t.Errorf("Error() = %q", got)
 	}
-	_, err = build(t, "todo", string(text))
-	var u *gen.UnsupportedError
-	if !errors.As(err, &u) {
-		t.Fatalf("err = %v, want an UnsupportedError", err)
-	}
-	joined := strings.Join(u.Items, "\n")
-	// the top-most unsupported node is reported; its children are not visited
-	for _, want := range []string{"Input", "For", "If"} {
-		if !strings.Contains(joined, want) {
-			t.Errorf("unsupported list lacks %s:\n%s", want, joined)
+}
+
+func TestTodoGeneratesEverything(t *testing.T) {
+	out := buildFile(t, "../../examples/todo.keel")
+	js, html := string(out.JS), string(out.HTML)
+	for _, want := range []string{"each(", "cond(", "rowOf(el,", "rowNow(", "reg(", `on(app, "submit", H)`, `on(app, "input", H)`, `on(app, "change", H)`} {
+		if !strings.Contains(js, want) {
+			t.Errorf("app.js lacks %s", want)
 		}
+	}
+	for _, want := range []string{`<!--for-->`, `<!--if-->`, `type="checkbox"`, `aria-label="Delete"`, `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h18`} {
+		if !strings.Contains(html, want) {
+			t.Errorf("index.html lacks %s", want)
+		}
+	}
+	// every template exists once, and rows and branches are templates too
+	if got := strings.Count(html, "<template id="); got != 4 {
+		t.Errorf("%d templates, want 4 (page, row, then, else)", got)
 	}
 }
 
@@ -236,8 +312,10 @@ func TestRuntimeSizeBudget(t *testing.T) {
 		}
 		b.WriteString(line)
 	}
-	if got := b.Len(); got > 2048 {
-		t.Errorf("runtime is %d bytes without comments and indentation, budget 2048", got)
+	// about 1.4 times the minified size: 3800 bytes here is about 2.7 KB
+	// minified, inside the 3 KB budget of docs/compiler/runtime.md
+	if got := b.Len(); got > 3800 {
+		t.Errorf("runtime is %d bytes without comments and indentation, budget 3800", got)
 	}
 }
 

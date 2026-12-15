@@ -281,14 +281,14 @@ func TestBuildReportsDiagnosticsAndWritesNothing(t *testing.T) {
 	}
 }
 
-func TestBuildSaysWhenCodeGenerationCannotYetDoIt(t *testing.T) {
-	dir := filepath.Join(t.TempDir(), "out")
-	code, _, errs := runCLI("build", "-o", dir, "../../examples/todo.keel")
-	if code != 2 || !strings.Contains(errs, "does not support yet") || !strings.Contains(errs, "For") {
-		t.Errorf("exit %d err %q", code, errs)
+func TestBuildTheTodo(t *testing.T) {
+	dir := t.TempDir()
+	if code, out, errs := runCLI("build", "-o", dir, "../../examples/todo.keel"); code != 0 {
+		t.Fatalf("exit %d out %q err %q", code, out, errs)
 	}
-	if _, err := os.Stat(dir); err == nil {
-		t.Error("nothing may be written when generation fails")
+	html, _ := os.ReadFile(filepath.Join(dir, "index.html"))
+	if !strings.Contains(string(html), "<title>Todos</title>") || strings.Count(string(html), "<template") != 4 {
+		t.Errorf("index.html is wrong:\n%s", html)
 	}
 	if code, _, _ := runCLI("build"); code != 2 {
 		t.Errorf("usage: exit %d", code)
