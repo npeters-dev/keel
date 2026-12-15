@@ -1,0 +1,583 @@
+### 00 check {"file":"counter.keel"}
+{
+  "ok": true,
+  "sourceHash": "c64799a581c0aa2b",
+  "diagnostics": [],
+  "counts": {
+    "error": 0,
+    "warning": 0
+  }
+}
+### 01 check {"file":"broken.keel"}
+{
+  "ok": false,
+  "sourceHash": "fd4579e1f781df86",
+  "diagnostics": [
+    {
+      "code": "E0101",
+      "severity": "error",
+      "path": "App/VStack[0]/Buton[0]",
+      "span": {
+        "start": 13,
+        "end": 19,
+        "line": 1,
+        "col": 14,
+        "endLine": 1,
+        "endCol": 20
+      },
+      "message": "unknown kind \"Buton\" in slot \"child\" of VStack",
+      "found": "Buton",
+      "legal": [
+        "VStack",
+        "HStack",
+        "Text",
+        "Heading",
+        "Button",
+        "IconButton",
+        "Input",
+        "Checkbox",
+        "If",
+        "For"
+      ],
+      "fix": {
+        "kind": "rename",
+        "message": "did you mean Button?",
+        "suggestion": "Button",
+        "edits": [
+          {
+            "start": 14,
+            "end": 19,
+            "text": "Button"
+          }
+        ]
+      }
+    }
+  ],
+  "counts": {
+    "error": 1,
+    "warning": 0
+  }
+}
+### 02 outline {"file":"counter.keel"}
+{
+  "ok": true,
+  "sourceHash": "c64799a581c0aa2b",
+  "diagnostics": [],
+  "entries": [
+    {
+      "path": "keel",
+      "kind": "keel",
+      "summary": ":version 1"
+    },
+    {
+      "path": "App",
+      "kind": "App",
+      "summary": ":title \"Counter\""
+    },
+    {
+      "path": "state:count",
+      "kind": "state",
+      "type": "Int",
+      "summary": ":name count :type Int :init 0"
+    },
+    {
+      "path": "App/VStack[0]",
+      "kind": "VStack",
+      "summary": ":padding 6 :gap 4"
+    },
+    {
+      "path": "App/VStack[0]/Text[0]",
+      "kind": "Text",
+      "summary": ":text (fmt \"Count: {}\" count) :size 5"
+    },
+    {
+      "path": "App/VStack[0]/Button[1]",
+      "kind": "Button",
+      "summary": ":label \"Increment\" :on-click (set count (+ count 1))"
+    }
+  ],
+  "truncated": false
+}
+### 03 outline {"depth":1,"file":"counter.keel","path":"App/VStack[0]"}
+{
+  "ok": true,
+  "sourceHash": "c64799a581c0aa2b",
+  "diagnostics": [],
+  "entries": [
+    {
+      "path": "App/VStack[0]",
+      "kind": "VStack",
+      "summary": ":padding 6 :gap 4"
+    }
+  ],
+  "truncated": false
+}
+### 04 outline {"depth":9,"file":"counter.keel","limit":4}
+{
+  "ok": true,
+  "sourceHash": "c64799a581c0aa2b",
+  "diagnostics": [],
+  "entries": [
+    {
+      "path": "keel",
+      "kind": "keel",
+      "summary": ":version 1"
+    },
+    {
+      "path": "App",
+      "kind": "App",
+      "summary": ":title \"Counter\""
+    },
+    {
+      "path": "state:count",
+      "kind": "state",
+      "type": "Int",
+      "summary": ":name count :type Int :init 0"
+    },
+    {
+      "path": "App/VStack[0]",
+      "kind": "VStack",
+      "summary": ":padding 6 :gap 4"
+    }
+  ],
+  "truncated": true
+}
+### 05 inspect {"file":"counter.keel","path":"App/VStack[0]/Button[1]"}
+{
+  "ok": true,
+  "sourceHash": "c64799a581c0aa2b",
+  "diagnostics": [],
+  "path": "App/VStack[0]/Button[1]",
+  "kind": "Button",
+  "props": {
+    "label": "\"Increment\"",
+    "on-click": "(set count (+ count 1))"
+  },
+  "missing": [
+    {
+      "key": "disabled",
+      "type": "Bool",
+      "required": false
+    }
+  ],
+  "children": [],
+  "span": {
+    "start": 162,
+    "end": 223,
+    "line": 7,
+    "col": 5,
+    "endLine": 7,
+    "endCol": 66
+  },
+  "source": "(Button :label \"Increment\" :on-click (set count (+ count 1)))"
+}
+### 06 inspect {"file":"counter.keel","path":"state:count"}
+{
+  "ok": true,
+  "sourceHash": "c64799a581c0aa2b",
+  "diagnostics": [],
+  "path": "state:count",
+  "kind": "state",
+  "props": {
+    "init": "0",
+    "name": "count",
+    "type": "Int"
+  },
+  "type": "Int",
+  "children": [],
+  "span": {
+    "start": 43,
+    "end": 80,
+    "line": 4,
+    "col": 3,
+    "endLine": 4,
+    "endCol": 40
+  },
+  "source": "(state :name count :type Int :init 0)"
+}
+### 07 inspect {"file":"counter.keel","path":"App/Missing[0]"}
+{
+  "error": {
+    "code": "K0005",
+    "message": "no node at \"App/Missing[0]\"",
+    "detail": {
+      "candidates": [
+        "App/:title",
+        "state:count",
+        "App/VStack[0]"
+      ],
+      "resolved": "App"
+    }
+  }
+}
+### 08 schema {"kind":"Checkbox"}
+{
+  "ok": true,
+  "diagnostics": [],
+  "schema": {
+    "head": "Checkbox",
+    "class": "UI",
+    "doc": "A labelled checkbox bound to a writable Bool path.",
+    "example": "(Checkbox :label \"Done\" :bind done)",
+    "propOrder": [
+      "id",
+      "label",
+      "bind",
+      "padding",
+      "margin",
+      "w",
+      "h",
+      "grow",
+      "bg",
+      "radius",
+      "elevation",
+      "note"
+    ],
+    "props": [
+      {
+        "key": "label",
+        "type": {
+          "kind": "Value",
+          "type": {
+            "kind": "Str"
+          }
+        },
+        "required": true,
+        "a11y": true,
+        "doc": "Visible label and accessible name."
+      },
+      {
+        "key": "bind",
+        "type": {
+          "kind": "Path",
+          "type": {
+            "kind": "Bool"
+          },
+          "writable": true
+        },
+        "required": true,
+        "doc": "The writable state the checkbox edits."
+      }
+    ],
+    "uses": [
+      "box"
+    ],
+    "interactive": true,
+    "emit": "checkbox"
+  }
+}
+### 09 fmt {"source":"(App   (Text :text \"x\"))"}
+{
+  "ok": true,
+  "diagnostics": [],
+  "source": "(keel :version 1)\n\n(App (Text :text \"x\"))\n",
+  "changed": true
+}
+### 10 fmt {"source":"(App (Text"}
+{
+  "ok": false,
+  "diagnostics": [
+    {
+      "code": "E0004",
+      "severity": "error",
+      "span": {
+        "start": 0,
+        "end": 1,
+        "line": 1,
+        "col": 1,
+        "endLine": 1,
+        "endCol": 2
+      },
+      "message": "unclosed ( opened at 1:1: 2 closing ) missing at end of file",
+      "expected": "))",
+      "found": "end of file",
+      "legal": [
+        "App at 1:1",
+        "Text at 1:6"
+      ],
+      "fix": {
+        "kind": "insert",
+        "message": "insert 2 closing parentheses at the end of the file",
+        "suggestion": "))",
+        "edits": [
+          {
+            "start": 10,
+            "end": 10,
+            "text": "))"
+          }
+        ]
+      }
+    }
+  ],
+  "changed": false
+}
+### 11 render {"file":"counter.keel","path":"App/VStack[0]/Button[1]"}
+{
+  "ok": true,
+  "sourceHash": "c64799a581c0aa2b",
+  "diagnostics": [],
+  "path": "App/VStack[0]/Button[1]",
+  "html": "\u003cbutton type=\"button\" data-k=\"App/VStack[0]/Button[1]\" data-h-click=\"0\"\u003eIncrement\u003c/button\u003e"
+}
+### 12 build {"file":"counter.keel","outDir":"out"}
+{
+  "ok": true,
+  "sourceHash": "c64799a581c0aa2b",
+  "diagnostics": [],
+  "files": [
+    {
+      "path": "out/index.html",
+      "bytes": 529
+    },
+    {
+      "path": "out/app.css",
+      "bytes": 2547
+    },
+    {
+      "path": "out/app.js",
+      "bytes": 4874
+    }
+  ]
+}
+### 13 patch {"dryRun":true,"file":"counter.keel","form":"\"Add one\"","path":"App/VStack[0]/Button[1]/:label"}
+{
+  "ok": true,
+  "sourceHash": "c64799a581c0aa2b",
+  "diagnostics": [],
+  "applied": false,
+  "newHash": "bf974cd3a7c4d2cf",
+  "outline": [
+    {
+      "path": "App/VStack[0]/Button[1]",
+      "kind": "Button",
+      "summary": ":label \"Add one\" :on-click (set count (+ count 1))"
+    }
+  ],
+  "source": "(keel :version 1)\n\n(App :title \"Counter\"\n  (state :name count :type Int :init 0)\n  (VStack :padding 6 :gap 4\n    (Text :text (fmt \"Count: {}\" count) :size 5)\n    (Button :label \"Add one\" :on-click (set count (+ count 1)))))\n",
+  "diagnosticsOf": "result"
+}
+### 14 patch {"file":"counter.keel","form":"\"Add one\"","path":"App/VStack[0]/Button[1]/:label"}
+{
+  "ok": true,
+  "sourceHash": "c64799a581c0aa2b",
+  "diagnostics": [],
+  "applied": true,
+  "newHash": "bf974cd3a7c4d2cf",
+  "outline": [
+    {
+      "path": "App/VStack[0]/Button[1]",
+      "kind": "Button",
+      "summary": ":label \"Add one\" :on-click (set count (+ count 1))"
+    }
+  ],
+  "diagnosticsOf": "result"
+}
+### 15 patch {"file":"counter.keel","form":"7","path":"App/VStack[0]/Button[1]/:label"}
+{
+  "ok": false,
+  "sourceHash": "bf974cd3a7c4d2cf",
+  "diagnostics": [
+    {
+      "code": "E0201",
+      "severity": "error",
+      "path": "App/VStack[0]/Button[1]/:label",
+      "span": {
+        "start": 177,
+        "end": 178,
+        "line": 7,
+        "col": 20,
+        "endLine": 7,
+        "endCol": 21
+      },
+      "message": "type mismatch: expected Str, found Int",
+      "expected": "Str",
+      "found": "Int"
+    }
+  ],
+  "applied": false,
+  "outline": [],
+  "diagnosticsOf": "result"
+}
+### 16 patch {"file":"counter.keel","form":"\"x\"","ifHash":"0123456789abcdef","path":"App/VStack[0]/Button[1]/:label"}
+{
+  "error": {
+    "code": "K0001",
+    "message": "the file changed since you read it: ifHash does not match",
+    "detail": {
+      "currentHash": "bf974cd3a7c4d2cf"
+    }
+  }
+}
+### 17 insert {"file":"counter.keel","form":"(Heading :level 2 :text \"Counter\" :id \"title\")","parent":"App/VStack[0]","position":"first"}
+{
+  "ok": true,
+  "sourceHash": "bf974cd3a7c4d2cf",
+  "diagnostics": [],
+  "applied": true,
+  "newHash": "344f7eb0af7e69f1",
+  "outline": [
+    {
+      "path": "App/VStack[0]/#title",
+      "kind": "Heading",
+      "id": "title",
+      "summary": ":level 2 :text \"Counter\""
+    }
+  ],
+  "diagnosticsOf": "result"
+}
+### 18 move {"file":"counter.keel","path":"#title","position":"after:App/VStack[0]/Text[1]","to":"App/VStack[0]"}
+{
+  "ok": true,
+  "sourceHash": "344f7eb0af7e69f1",
+  "diagnostics": [],
+  "applied": true,
+  "newHash": "6932d862630a1f7f",
+  "outline": [
+    {
+      "path": "App/VStack[0]/#title",
+      "kind": "Heading",
+      "id": "title",
+      "summary": ":level 2 :text \"Counter\""
+    }
+  ],
+  "diagnosticsOf": "result"
+}
+### 19 remove {"file":"counter.keel","path":"#title"}
+{
+  "ok": true,
+  "sourceHash": "6932d862630a1f7f",
+  "diagnostics": [],
+  "applied": true,
+  "newHash": "bf974cd3a7c4d2cf",
+  "outline": [
+    {
+      "path": "App/VStack[0]",
+      "kind": "VStack",
+      "summary": ":padding 6 :gap 4"
+    },
+    {
+      "path": "App/VStack[0]/Text[0]",
+      "kind": "Text",
+      "summary": ":text (fmt \"Count: {}\" count) :size 5"
+    },
+    {
+      "path": "App/VStack[0]/Button[1]",
+      "kind": "Button",
+      "summary": ":label \"Add one\" :on-click (set count (+ count 1))"
+    }
+  ],
+  "diagnosticsOf": "result"
+}
+### 20 remove {"file":"counter.keel","path":"state:count"}
+{
+  "ok": false,
+  "sourceHash": "bf974cd3a7c4d2cf",
+  "diagnostics": [
+    {
+      "code": "E0202",
+      "severity": "error",
+      "path": "App/VStack[0]/Text[0]/:text/$1",
+      "span": {
+        "start": 102,
+        "end": 107,
+        "line": 5,
+        "col": 34,
+        "endLine": 5,
+        "endCol": 39
+      },
+      "message": "unknown name \"count\"",
+      "found": "count"
+    },
+    {
+      "code": "E0202",
+      "severity": "error",
+      "path": "App/VStack[0]/Button[1]/:on-click/$0",
+      "span": {
+        "start": 162,
+        "end": 167,
+        "line": 6,
+        "col": 45,
+        "endLine": 6,
+        "endCol": 50
+      },
+      "message": "unknown name \"count\"",
+      "found": "count"
+    },
+    {
+      "code": "E0202",
+      "severity": "error",
+      "path": "App/VStack[0]/Button[1]/:on-click/+[0]/$0",
+      "span": {
+        "start": 171,
+        "end": 176,
+        "line": 6,
+        "col": 54,
+        "endLine": 6,
+        "endCol": 59
+      },
+      "message": "unknown name \"count\"",
+      "found": "count"
+    }
+  ],
+  "applied": false,
+  "outline": [],
+  "diagnosticsOf": "result"
+}
+### 21 write {"file":"extra.keel","source":"(App (Text :text \"extra\"))"}
+{
+  "ok": true,
+  "diagnostics": [],
+  "applied": true,
+  "newHash": "72f7f25472890964",
+  "outline": [
+    {
+      "path": "keel",
+      "kind": "keel",
+      "summary": ":version 1"
+    },
+    {
+      "path": "App",
+      "kind": "App",
+      "summary": ""
+    },
+    {
+      "path": "App/Text[0]",
+      "kind": "Text",
+      "summary": ":text \"extra\""
+    }
+  ],
+  "diagnosticsOf": "result"
+}
+### 22 write {"file":"extra.keel","source":"(App (Text :text \"again\"))"}
+{
+  "error": {
+    "code": "K0004",
+    "message": "\"extra.keel\" exists: pass ifHash (the hash you last read) or overwrite",
+    "detail": {
+      "currentHash": "72f7f25472890964"
+    }
+  }
+}
+### 23 nope {}
+{
+  "error": {
+    "code": "K0006",
+    "message": "unknown op \"nope\"",
+    "detail": {
+      "ops": [
+        "check",
+        "schema",
+        "outline",
+        "inspect",
+        "patch",
+        "insert",
+        "remove",
+        "move",
+        "write",
+        "fmt",
+        "render",
+        "build"
+      ]
+    }
+  }
+}

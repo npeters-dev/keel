@@ -1,0 +1,158 @@
+### 00 check {"file":"counter.keel"}
+ok
+### 01 check {"file":"broken.keel"}
+E0101 error App/VStack[0]/Buton[0] 1:14  unknown kind "Buton" in slot "child" of VStack
+  found: Buton
+  legal: VStack HStack Text Heading Button IconButton Input Checkbox If For
+  fix: did you mean Button?
+1 errors, 0 warnings
+### 02 outline {"file":"counter.keel"}
+keel  :version 1
+App  :title "Counter"
+state:count  : Int  :name count :type Int :init 0
+App/VStack[0]  :padding 6 :gap 4
+App/VStack[0]/Text[0]  :text (fmt "Count: {}" count) :size 5
+App/VStack[0]/Button[1]  :label "Increment" :on-click (set count (+ count 1))
+### 03 outline {"depth":1,"file":"counter.keel","path":"App/VStack[0]"}
+App/VStack[0]  :padding 6 :gap 4
+### 04 outline {"depth":9,"file":"counter.keel","limit":4}
+keel  :version 1
+App  :title "Counter"
+state:count  : Int  :name count :type Int :init 0
+App/VStack[0]  :padding 6 :gap 4
+... truncated: narrow with path or lower depth
+### 05 inspect {"file":"counter.keel","path":"App/VStack[0]/Button[1]"}
+App/VStack[0]/Button[1]  Button  7:5
+  :label "Increment"
+  :on-click (set count (+ count 1))
+  not set (! required): :disabled
+source:
+(Button :label "Increment" :on-click (set count (+ count 1)))
+### 06 inspect {"file":"counter.keel","path":"state:count"}
+state:count  state  : Int  4:3
+  :init 0
+  :name count
+  :type Int
+source:
+(state :name count :type Int :init 0)
+### 07 inspect {"file":"counter.keel","path":"App/Missing[0]"}
+K0005: no node at "App/Missing[0]"
+  detail: {"candidates":["App/:title","state:count","App/VStack[0]"],"resolved":"App"}
+### 08 schema {"kind":"Checkbox"}
+{
+  "head": "Checkbox",
+  "class": "UI",
+  "doc": "A labelled checkbox bound to a writable Bool path.",
+  "example": "(Checkbox :label \"Done\" :bind done)",
+  "propOrder": [
+    "id",
+    "label",
+    "bind",
+    "padding",
+    "margin",
+    "w",
+    "h",
+    "grow",
+    "bg",
+    "radius",
+    "elevation",
+    "note"
+  ],
+  "props": [
+    {
+      "key": "label",
+      "type": {
+        "kind": "Value",
+        "type": {
+          "kind": "Str"
+        }
+      },
+      "required": true,
+      "a11y": true,
+      "doc": "Visible label and accessible name."
+    },
+    {
+      "key": "bind",
+      "type": {
+        "kind": "Path",
+        "type": {
+          "kind": "Bool"
+        },
+        "writable": true
+      },
+      "required": true,
+      "doc": "The writable state the checkbox edits."
+    }
+  ],
+  "uses": [
+    "box"
+  ],
+  "interactive": true,
+  "emit": "checkbox"
+}
+### 09 fmt {"source":"(App   (Text :text \"x\"))"}
+(keel :version 1)
+
+(App (Text :text "x"))
+### 10 fmt {"source":"(App (Text"}
+E0004 error 1:1  unclosed ( opened at 1:1: 2 closing ) missing at end of file
+  expected: ))  found: end of file
+  legal: App at 1:1 Text at 1:6
+  fix: insert 2 closing parentheses at the end of the file
+### 11 render {"file":"counter.keel","path":"App/VStack[0]/Button[1]"}
+<button type="button" data-k="App/VStack[0]/Button[1]" data-h-click="0">Increment</button>
+### 12 build {"file":"counter.keel","outDir":"out"}
+wrote out/index.html (529 bytes)
+wrote out/app.css (2547 bytes)
+wrote out/app.js (4874 bytes)
+### 13 patch {"dryRun":true,"file":"counter.keel","form":"\"Add one\"","path":"App/VStack[0]/Button[1]/:label"}
+dry run, would apply  c64799a581c0aa2b -> bf974cd3a7c4d2cf
+App/VStack[0]/Button[1]  :label "Add one" :on-click (set count (+ count 1))
+source:
+(keel :version 1)
+
+(App :title "Counter"
+  (state :name count :type Int :init 0)
+  (VStack :padding 6 :gap 4
+    (Text :text (fmt "Count: {}" count) :size 5)
+    (Button :label "Add one" :on-click (set count (+ count 1)))))
+### 14 patch {"file":"counter.keel","form":"\"Add one\"","path":"App/VStack[0]/Button[1]/:label"}
+applied  c64799a581c0aa2b -> bf974cd3a7c4d2cf
+App/VStack[0]/Button[1]  :label "Add one" :on-click (set count (+ count 1))
+### 15 patch {"file":"counter.keel","form":"7","path":"App/VStack[0]/Button[1]/:label"}
+rejected, nothing written
+E0201 error App/VStack[0]/Button[1]/:label 7:20  type mismatch: expected Str, found Int
+  expected: Str  found: Int
+### 16 patch {"file":"counter.keel","form":"\"x\"","ifHash":"0123456789abcdef","path":"App/VStack[0]/Button[1]/:label"}
+K0001: the file changed since you read it: ifHash does not match
+  detail: {"currentHash":"bf974cd3a7c4d2cf"}
+### 17 insert {"file":"counter.keel","form":"(Heading :level 2 :text \"Counter\" :id \"title\")","parent":"App/VStack[0]","position":"first"}
+applied  bf974cd3a7c4d2cf -> 344f7eb0af7e69f1
+App/VStack[0]/#title  :level 2 :text "Counter"
+### 18 move {"file":"counter.keel","path":"#title","position":"after:App/VStack[0]/Text[1]","to":"App/VStack[0]"}
+applied  344f7eb0af7e69f1 -> 6932d862630a1f7f
+App/VStack[0]/#title  :level 2 :text "Counter"
+### 19 remove {"file":"counter.keel","path":"#title"}
+applied  6932d862630a1f7f -> bf974cd3a7c4d2cf
+App/VStack[0]  :padding 6 :gap 4
+App/VStack[0]/Text[0]  :text (fmt "Count: {}" count) :size 5
+App/VStack[0]/Button[1]  :label "Add one" :on-click (set count (+ count 1))
+### 20 remove {"file":"counter.keel","path":"state:count"}
+rejected, nothing written
+E0202 error App/VStack[0]/Text[0]/:text/$1 5:34  unknown name "count"
+  found: count
+E0202 error App/VStack[0]/Button[1]/:on-click/$0 6:45  unknown name "count"
+  found: count
+E0202 error App/VStack[0]/Button[1]/:on-click/+[0]/$0 6:54  unknown name "count"
+  found: count
+### 21 write {"file":"extra.keel","source":"(App (Text :text \"extra\"))"}
+created  72f7f25472890964
+keel  :version 1
+App
+App/Text[0]  :text "extra"
+### 22 write {"file":"extra.keel","source":"(App (Text :text \"again\"))"}
+K0004: "extra.keel" exists: pass ifHash (the hash you last read) or overwrite
+  detail: {"currentHash":"72f7f25472890964"}
+### 23 nope {}
+K0006: unknown op "nope"
+  detail: {"ops":["check","schema","outline","inspect","patch","insert","remove","move","write","fmt","render","build"]}
