@@ -1,0 +1,8 @@
+{
+  "name": "keel-eval",
+  "private": true,
+  "description": "Tooling of the eval only: a real DOM (jsdom) so that hand-written web pages can be judged by the same behavior scripts as generated pages. Not part of the Go module.",
+  "devDependencies": {
+    "jsdom": "29.1.1"
+  }
+}

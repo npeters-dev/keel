@@ -4,7 +4,7 @@
 // are found in document order, and a card belongs to the column heading
 // that precedes it.
 const assert = require("node:assert/strict");
-const { load } = require("../../../testdata/gen/dom/minidom.js");
+const { load } = require("../../lib/page.js");
 
 const page = load(process.argv[2]);
 

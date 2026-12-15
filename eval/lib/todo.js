@@ -2,7 +2,7 @@
 // Helpers that drive a Todo-like page by what is on it (button labels,
 // checkbox labels, text), not by its structure, so that any correct way of
 // writing the app passes.
-const { load } = require("../../testdata/gen/dom/minidom.js");
+const { load } = require("./page.js");
 
 function descendants(node, pred, out = []) {
   for (const c of node.children || []) {
@@ -19,18 +19,18 @@ exports.open = function open(dir) {
     input: () => page.tag("input").find(i => i.getAttribute("type") === "text"),
     btn: label => page.tag("button").find(b => b.textContent === label || b.getAttribute("aria-label") === label),
     // the label of every todo, in order
-    rows: () => page.tag("label").map(l => l.textContent),
+    rows: () => page.tag("label").map(l => l.textContent.trim()),
     // leaf elements and their text
     texts: () => page.all(n => n.nodeType === 1 && n.children.length === 0 && n.textContent.trim() !== "").map(n => n.textContent),
     add(text) { page.type(api.input(), text); page.key(api.input(), "Enter"); },
     toggle(text) { page.check(api.box(text), !api.box(text).checked); },
     box(text) {
-      const l = page.tag("label").find(x => x.textContent === text);
+      const l = page.tag("label").find(x => x.textContent.trim() === text);
       if (!l) throw new Error("no todo " + JSON.stringify(text) + " among " + JSON.stringify(api.rows()));
       return descendants(l, n => n.getAttribute("type") === "checkbox")[0];
     },
     del(text) {
-      let n = page.tag("label").find(x => x.textContent === text);
+      let n = page.tag("label").find(x => x.textContent.trim() === text);
       for (; n; n = n.parentNode) {
         const ds = descendants(n, b => b.tagName === "button" && b.getAttribute("aria-label") === "Delete");
         if (ds.length === 1) return page.click(ds[0]);

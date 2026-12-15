@@ -1,0 +1,26 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Todos</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <main>
+    <h1>Todos</h1>
+    <div class="new">
+      <input id="new-todo" type="text" aria-label="New todo">
+      <button id="add" type="button">Add</button>
+    </div>
+    <div class="filters">
+      <button id="filter-all" type="button">All</button>
+      <button id="filter-active" type="button">Active</button>
+      <button id="filter-done" type="button">Done</button>
+    </div>
+    <ul id="list"></ul>
+    <p id="count"></p>
+  </main>
+  <script src="app.js"></script>
+</body>
+</html>

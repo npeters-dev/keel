@@ -1,6 +1,6 @@
 "use strict";
 const assert = require("node:assert/strict");
-const { load } = require("../../../testdata/gen/dom/minidom.js");
+const { load } = require("../../lib/page.js");
 const page = load(process.argv[2]);
 const btn = label => page.tag("button").find(b => b.textContent === label);
 const count = () => {

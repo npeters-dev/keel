@@ -1,0 +1,1 @@
+`index.html` is a todo app. Show how many todos are completed: a line of text in the form `2 done` (so `0 done` when none is). It goes below the filter buttons, above the list, and it always counts all todos, whatever the filter shows. Everything else must keep working.

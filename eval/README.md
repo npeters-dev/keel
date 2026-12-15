@@ -29,3 +29,10 @@ Results: [run-1.md](run-1.md) (five small tasks), [run-2.md](run-2.md) (the Kanb
 - The agent's own report (confusion, wishes) is as important as the pass/fail result.
 - The docs the agent reads are a copy of `docs/`, which contains the full Todo in `language/rules.md`.
 - Agents that run inside this repository may see its project instructions; the prompt tells them to use only the kit.
+
+## Plain-web mode (the baseline)
+`eval/setup.sh <task> <run-dir> web` prepares the same task for an agent that writes plain HTML, CSS and JavaScript: no Keel, no docs, only `node` and `bin/web smoke` (load the page in a DOM and print script errors and the page's text). `eval/verify.sh <task> <run-dir> web` runs the task's behavior script against the workspace.
+
+- **A real DOM.** Hand-written pages need one, so `KEEL_MODE=web` runs the behavior scripts in jsdom (`lib/jsdom-page.js`, a dev dependency of `eval/` only: `cd eval && npm install`). It has the same interface as the fake DOM and behaves like a browser where the scripts can tell (a disabled button does not fire, a checkbox click toggles it, Enter submits a form). The adapter was checked by running every behavior script on the Keel pages agents wrote in both DOMs (all pass in both) and by breaking the Kanban in nine ways (both DOMs fail them all).
+- **Start states.** `web-start/todo` is a hand-written Todo written by an agent from a behavior spec (202 lines in three files, against 34 lines of Keel for the same behavior); `web-start/todo-broken` has four injected errors that mirror the Keel `fix-errors` task (a typo that stops the script, a wrong event name, a wrong value, a wrong field), each one individually necessary to break the behavior check.
+- **Same scripts, same labels.** The web prompts say that a control "labelled exactly" X means its visible text or `aria-label`.
