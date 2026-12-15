@@ -1,0 +1,18 @@
+<!doctype html>
+<html lang="en" data-theme="default">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Kanban</title>
+<link rel="stylesheet" href="app.css">
+</head>
+<body>
+<div id="app"></div>
+<template id="t0"><div class="v-stack gap-4 p-6" data-k="App/VStack[0]"><h1 data-k="App/VStack[0]/Heading[0]">Kanban</h1><div class="h-stack gap-2 wrap" data-k="App/VStack[0]/HStack[1]"><input type="text" aria-label="New card" data-k="App/VStack[0]/HStack[1]/Input[0]" data-h-input="1" data-h-submit="0"><button type="button" data-k="App/VStack[0]/HStack[1]/Button[1]" data-h-click="2">Add</button></div><div class="h-stack gap-2" data-k="App/VStack[0]/HStack[2]"><button type="button" data-k="App/VStack[0]/HStack[2]/Button[0]" data-h-click="3">All</button><button type="button" data-k="App/VStack[0]/HStack[2]/Button[1]" data-h-click="4">High priority</button></div><!--if--><div class="h-stack al-start gap-4" data-k="App/VStack[0]/HStack[4]"><!--for--></div><p data-k="App/VStack[0]/Text[5]"></p></div></template>
+<template id="t1"><p class="tone-muted" data-k="App/VStack[0]/If[3]/then[0]/Text[0]"></p></template>
+<template id="t2"><div class="v-stack gap-2" data-k="App/VStack[0]/HStack[4]/For[0]/VStack[0]"><h2 data-k="App/VStack[0]/HStack[4]/For[0]/VStack[0]/Heading[0]"></h2><!--if--><!--for--></div></template>
+<template id="t3"><p class="tone-muted" data-k="App/VStack[0]/HStack[4]/For[0]/VStack[0]/If[1]/then[0]/Text[0]">Nothing here</p></template>
+<template id="t4"><div class="v-stack e-1 gap-1 p-2 r-2" data-k="App/VStack[0]/HStack[4]/For[0]/VStack[0]/For[2]/VStack[0]"><input type="text" aria-label="Title" data-k="App/VStack[0]/HStack[4]/For[0]/VStack[0]/For[2]/VStack[0]/Input[0]" data-h-input="5"><button type="button" data-k="App/VStack[0]/HStack[4]/For[0]/VStack[0]/For[2]/VStack[0]/Button[1]" data-h-click="6"></button><div class="h-stack gap-1" data-k="App/VStack[0]/HStack[4]/For[0]/VStack[0]/For[2]/VStack[0]/HStack[2]"><button type="button" data-k="App/VStack[0]/HStack[4]/For[0]/VStack[0]/For[2]/VStack[0]/HStack[2]/Button[0]" data-h-click="7">Move left</button><button type="button" data-k="App/VStack[0]/HStack[4]/For[0]/VStack[0]/For[2]/VStack[0]/HStack[2]/Button[1]" data-h-click="8">Move right</button><button type="button" aria-label="Delete" data-k="App/VStack[0]/HStack[4]/For[0]/VStack[0]/For[2]/VStack[0]/HStack[2]/IconButton[2]" data-h-click="9"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h18M8 6V4h8v2M6 6l1 14h10l1-14M10 10v6M14 10v6"/></svg></button></div></div></template>
+<script src="app.js"></script>
+</body>
+</html>

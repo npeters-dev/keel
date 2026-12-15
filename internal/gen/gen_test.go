@@ -51,6 +51,7 @@ var programs = []struct{ name, file string }{
 	{"counter", "../../examples/counter.keel"},
 	{"exprs", "../../testdata/gen/programs/exprs.keel"},
 	{"todo", "../../examples/todo.keel"},
+	{"kanban", "../../examples/kanban.keel"},
 	{"nested", "../../testdata/gen/programs/nested.keel"},
 	{"dynamic", "../../testdata/gen/programs/dynamic.keel"},
 	{"dupkey", "../../testdata/gen/programs/dupkey.keel"},

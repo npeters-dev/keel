@@ -70,7 +70,7 @@ func TestEveryStructureCodeHasAGolden(t *testing.T) {
 }
 
 func TestExamplesAreStructurallyClean(t *testing.T) {
-	for _, f := range []string{"../../examples/counter.keel", "../../examples/todo.keel"} {
+	for _, f := range []string{"../../examples/counter.keel", "../../examples/todo.keel", "../../examples/kanban.keel"} {
 		text, err := os.ReadFile(f)
 		if err != nil {
 			t.Fatal(err)
@@ -190,7 +190,7 @@ func FuzzStructure(f *testing.F) {
 	for _, s := range []string{"", "(App (Text :text \"a\"))", "(If :test true (then (Text :text \"x\")))", "(For :each a :as t :key (field t id) (Text :text \"x\"))", "(action :name a (do (a)))"} {
 		f.Add(s)
 	}
-	for _, p := range []string{"../../examples/counter.keel", "../../examples/todo.keel"} {
+	for _, p := range []string{"../../examples/counter.keel", "../../examples/todo.keel", "../../examples/kanban.keel"} {
 		if b, err := os.ReadFile(p); err == nil {
 			f.Add(string(b))
 		}

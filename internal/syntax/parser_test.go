@@ -28,7 +28,7 @@ func codes(ds []diag.Diagnostic) string {
 
 func TestParseGoldens(t *testing.T) {
 	files := testutil.Glob(t, "../../testdata/parse/*.keel")
-	files = append(files, "../../examples/counter.keel", "../../examples/todo.keel")
+	files = append(files, "../../examples/counter.keel", "../../examples/todo.keel", "../../examples/kanban.keel")
 	for _, f := range files {
 		name := strings.TrimSuffix(filepath.Base(f), ".keel")
 		t.Run(name, func(t *testing.T) {
@@ -276,7 +276,7 @@ func TestDiagnosticsAreSortedAndCapped(t *testing.T) {
 }
 
 func TestExamplesParseClean(t *testing.T) {
-	for _, f := range []string{"../../examples/counter.keel", "../../examples/todo.keel"} {
+	for _, f := range []string{"../../examples/counter.keel", "../../examples/todo.keel", "../../examples/kanban.keel"} {
 		text, err := os.ReadFile(f)
 		if err != nil {
 			t.Fatal(err)
@@ -291,7 +291,7 @@ func FuzzParse(f *testing.F) {
 	for _, s := range []string{"", "(", ")", "(a", "(a :b", "((a))", "(a :b :c)", "t.done", "\"", "(1 2)", "(a (b) :c 1)"} {
 		f.Add(s)
 	}
-	for _, p := range []string{"../../examples/counter.keel", "../../examples/todo.keel"} {
+	for _, p := range []string{"../../examples/counter.keel", "../../examples/todo.keel", "../../examples/kanban.keel"} {
 		if b, err := os.ReadFile(p); err == nil {
 			f.Add(string(b))
 		}

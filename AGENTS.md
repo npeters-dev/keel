@@ -26,7 +26,7 @@ Founding rule: no sugar. The language is written for agents, not humans; it need
 
 ## Repo map
 - `docs/`: design and specs (source of truth; see the index).
-- `examples/`: `counter.keel`, `todo.keel` (the milestones; also golden-test inputs).
+- `examples/`: `counter.keel`, `todo.keel` (the milestones), `kanban.keel` (written by an agent that had only the docs and the CLI; kept as it came, see `eval/tasks/kanban`); all are golden-test inputs.
 - Planned Go layout (module `github.com/npeters-dev/keel`): `cmd/keel`, `cmd/keel-eval` (Tier 1), `internal/{diag,syntax,ir,format,schema,path,check,theme,gen,runtime,engine,archtest,cli}` plus `mcp`, `dev`, `spec` (Tier 1), and `eval/` for eval tasks. Pipeline packages never import `engine`; `cli`, `mcp` and `dev` import only `engine` (enforced by `internal/archtest`). See [docs/compiler/architecture.md](docs/compiler/architecture.md).
 
 ## Commands

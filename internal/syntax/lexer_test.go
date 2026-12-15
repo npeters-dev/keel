@@ -136,7 +136,7 @@ func FuzzLex(f *testing.F) {
 	for _, s := range []string{"", "(a :b \"c\")", "t.done", "\"\\", "-9007199254740992", "(((", ":", "0.5"} {
 		f.Add(s)
 	}
-	for _, p := range []string{"../../examples/counter.keel", "../../examples/todo.keel"} {
+	for _, p := range []string{"../../examples/counter.keel", "../../examples/todo.keel", "../../examples/kanban.keel"} {
 		if b, err := os.ReadFile(p); err == nil {
 			f.Add(string(b))
 		}

@@ -299,8 +299,8 @@ func TestFmtUsesCanonicalPropOrder(t *testing.T) {
 
 // The examples are committed in canonical form: fmt must not change them.
 func TestExamplesAreCanonical(t *testing.T) {
-	p, _ := project(t, map[string]string{"counter.keel": example(t, "counter"), "todo.keel": example(t, "todo")})
-	for _, f := range []string{"counter", "todo"} {
+	p, _ := project(t, map[string]string{"counter.keel": example(t, "counter"), "todo.keel": example(t, "todo"), "kanban.keel": example(t, "kanban")})
+	for _, f := range []string{"counter", "todo", "kanban"} {
 		r := call(t, p, "fmt", map[string]any{"file": f + ".keel"}).(*engine.FmtResult)
 		if !r.OK || r.Changed {
 			t.Errorf("%s is not canonical; run: go run ./cmd/keel fmt -w examples/%s.keel", f, f)

@@ -140,7 +140,7 @@ func TestCSSVars(t *testing.T) {
 // checker reports this as E0301 in step 4; this is the early tripwire.
 func TestExampleTokensExistInTheDefaultTheme(t *testing.T) {
 	d := theme.Default()
-	for _, f := range []string{"../../examples/counter.keel", "../../examples/todo.keel"} {
+	for _, f := range []string{"../../examples/counter.keel", "../../examples/todo.keel", "../../examples/kanban.keel"} {
 		text, err := os.ReadFile(f)
 		if err != nil {
 			t.Fatal(err)

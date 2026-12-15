@@ -1,0 +1,116 @@
+(keel :version 1)
+
+(type :name Status (Enum todo doing done))
+(type :name Priority (Enum low normal high))
+(type :name Filter (Enum all high))
+(type :name Card (Record :id Int :title Str :status Status :priority Priority))
+(type :name Column (Record :name Str :status Status))
+
+(App :title "Kanban"
+  (state :name cards :type (List Card)
+    :init (list
+      (record :id 1 :title "Write docs" :status (sym todo)
+        :priority (sym normal))
+      (record :id 2 :title "Fix bug" :status (sym doing) :priority (sym high))
+      (record :id 3 :title "Release" :status (sym done) :priority (sym low))))
+  (state :name columns :type (List Column)
+    :init (list
+      (record :name "Todo" :status (sym todo))
+      (record :name "Doing" :status (sym doing))
+      (record :name "Done" :status (sym done))))
+  (state :name draft :type Str :init "")
+  (state :name filter :type Filter :init (sym all))
+  (state :name doing-limit :type Int :init 3)
+  (derived :name shown
+    (where :in cards :as c
+      (or (= filter (sym all)) (= (field c priority) (sym high)))))
+  (derived :name doing-count
+    (count (where :in cards :as c (= (field c status) (sym doing)))))
+  (derived :name done-count
+    (count (where :in cards :as c (= (field c status) (sym done)))))
+  (derived :name total (count cards))
+  (derived :name percent-done (if (= total 0) 0 (div (* done-count 100) total)))
+  (derived :name doing-full (>= doing-count doing-limit))
+  (action :name add-card
+    (when
+      (!= (trim draft) "")
+      (do
+        (push cards
+          (record :id (next-id cards) :title (trim draft) :status (sym todo)
+            :priority (sym normal)))
+        (set draft ""))))
+  (VStack :padding 6 :gap 4
+    (Heading :level 1 :text "Kanban")
+    (HStack :wrap true :gap 2
+      (Input :label "New card" :bind draft :on-submit (add-card))
+      (Button :label "Add" :disabled (= (trim draft) "") :on-click (add-card)))
+    (HStack :gap 2
+      (Button :label "All" :on-click (set filter (sym all)))
+      (Button :label "High priority" :on-click (set filter (sym high))))
+    (If :test doing-full
+      (then
+        (Text :text (fmt "Doing is full ({}/{})" doing-count doing-limit)
+          :tone (sym muted))))
+    (HStack :gap 4 :align (sym start)
+      (For :each columns :as col :key (field col name)
+        (VStack :gap 2
+          (Heading :level 2
+            :text (fmt "{} ({})"
+              (field col name)
+              (count
+                (where :in shown :as c (= (field c status) (field col status))))))
+          (If
+            :test (=
+              (count
+                (where :in shown :as c (= (field c status) (field col status))))
+              0)
+            (then (Text :text "Nothing here" :tone (sym muted))))
+          (For
+            :each (where :in shown :as c
+              (= (field c status) (field col status)))
+            :as card :key (field card id)
+            (VStack :padding 2 :radius 2 :elevation 1 :gap 1
+              (Input :label "Title" :bind (field card title))
+              (Button
+                :label (match
+                  (field card priority)
+                  (case (sym low) "Priority: low")
+                  (case (sym normal) "Priority: normal")
+                  (case (sym high) "Priority: high"))
+                :on-click (set
+                  (field card priority)
+                  (match
+                    (field card priority)
+                    (case (sym low) (sym normal))
+                    (case (sym normal) (sym high))
+                    (case (sym high) (sym low)))))
+              (HStack :gap 1
+                (Button :label "Move left"
+                  :disabled (match
+                    (field card status)
+                    (case (sym todo) true)
+                    (case (sym doing) false)
+                    (case (sym done) doing-full))
+                  :on-click (set
+                    (field card status)
+                    (match
+                      (field card status)
+                      (case (sym todo) (sym todo))
+                      (case (sym doing) (sym todo))
+                      (case (sym done) (sym doing)))))
+                (Button :label "Move right"
+                  :disabled (match
+                    (field card status)
+                    (case (sym todo) doing-full)
+                    (case (sym doing) false)
+                    (case (sym done) true))
+                  :on-click (set
+                    (field card status)
+                    (match
+                      (field card status)
+                      (case (sym todo) (sym doing))
+                      (case (sym doing) (sym done))
+                      (case (sym done) (sym done)))))
+                (IconButton :label "Delete" :icon (sym trash)
+                  :on-click (remove cards card))))))))
+    (Text :text (fmt "{} cards, {} done ({}%)" total done-count percent-done))))

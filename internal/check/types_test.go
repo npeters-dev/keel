@@ -49,7 +49,7 @@ func TestTypeGoldens(t *testing.T) {
 }
 
 func TestExamplesTypeCheckClean(t *testing.T) {
-	for _, f := range []string{"../../examples/counter.keel", "../../examples/todo.keel"} {
+	for _, f := range []string{"../../examples/counter.keel", "../../examples/todo.keel", "../../examples/kanban.keel"} {
 		text, err := os.ReadFile(f)
 		if err != nil {
 			t.Fatal(err)
@@ -192,7 +192,7 @@ func TestEverySchemaRuleHasAnImplementation(t *testing.T) {
 }
 
 func FuzzCheck(f *testing.F) {
-	for _, p := range []string{"../../examples/counter.keel", "../../examples/todo.keel"} {
+	for _, p := range []string{"../../examples/counter.keel", "../../examples/todo.keel", "../../examples/kanban.keel"} {
 		if b, err := os.ReadFile(p); err == nil {
 			f.Add(string(b))
 		}

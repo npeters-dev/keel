@@ -49,7 +49,7 @@ func allPaths(t *testing.T, tree *ir.Tree) map[string]ir.NodeID {
 }
 
 func TestRoundTripExamples(t *testing.T) {
-	for _, f := range []string{"../../examples/counter.keel", "../../examples/todo.keel"} {
+	for _, f := range []string{"../../examples/counter.keel", "../../examples/todo.keel", "../../examples/kanban.keel"} {
 		tree := load(t, f)
 		for p, id := range allPaths(t, tree) {
 			got, err := path.Resolve(tree, p)

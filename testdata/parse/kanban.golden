@@ -1,0 +1,427 @@
+#1 List keel @0-17
+  :version #2 Int 1 @15-16
+#3 List type @19-61
+  :name #4 Ident Status @31-37
+  #5 List Enum @38-60
+    #6 Ident todo @44-48
+    #7 Ident doing @49-54
+    #8 Ident done @55-59
+#9 List type @62-106
+  :name #10 Ident Priority @74-82
+  #11 List Enum @83-105
+    #12 Ident low @89-92
+    #13 Ident normal @93-99
+    #14 Ident high @100-104
+#15 List type @107-142
+  :name #16 Ident Filter @119-125
+  #17 List Enum @126-141
+    #18 Ident all @132-135
+    #19 Ident high @136-140
+#20 List type @143-222
+  :name #21 Ident Card @155-159
+  #22 List Record @160-221
+    :id #23 Ident Int @172-175
+    :title #24 Ident Str @183-186
+    :status #25 Ident Status @195-201
+    :priority #26 Ident Priority @212-220
+#27 List type @223-276
+  :name #28 Ident Column @235-241
+  #29 List Record @242-275
+    :name #30 Ident Str @256-259
+    :status #31 Ident Status @268-274
+#32 List App @278-4897
+  :title #33 Str "Kanban" @290-298
+  #34 List state @301-602
+    :name #35 Ident cards @314-319
+    :type #36 List List @326-337
+      #37 Ident Card @332-336
+    :init #38 List list @348-601
+      #39 List record @360-444
+        :id #40 Int 1 @372-373
+        :title #41 Str "Write docs" @381-393
+        :status #42 List sym @402-412
+          #43 Ident todo @407-411
+        :priority #44 List sym @431-443
+          #45 Ident normal @436-442
+      #46 List record @451-523
+        :id #47 Int 2 @463-464
+        :title #48 Str "Fix bug" @472-481
+        :status #49 List sym @490-501
+          #50 Ident doing @495-500
+        :priority #51 List sym @512-522
+          #52 Ident high @517-521
+      #53 List record @530-600
+        :id #54 Int 3 @542-543
+        :title #55 Str "Release" @551-560
+        :status #56 List sym @569-579
+          #57 Ident done @574-578
+        :priority #58 List sym @590-599
+          #59 Ident low @595-598
+  #60 List state @605-806
+    :name #61 Ident columns @618-625
+    :type #62 List List @632-645
+      #63 Ident Column @638-644
+    :init #64 List list @656-805
+      #65 List record @668-708
+        :name #66 Str "Todo" @682-688
+        :status #67 List sym @697-707
+          #68 Ident todo @702-706
+      #69 List record @715-757
+        :name #70 Str "Doing" @729-736
+        :status #71 List sym @745-756
+          #72 Ident doing @750-755
+      #73 List record @764-804
+        :name #74 Str "Done" @778-784
+        :status #75 List sym @793-803
+          #76 Ident done @798-802
+  #77 List state @809-847
+    :name #78 Ident draft @822-827
+    :type #79 Ident Str @834-837
+    :init #80 Str "" @844-846
+  #81 List state @850-899
+    :name #82 Ident filter @863-869
+    :type #83 Ident Filter @876-882
+    :init #84 List sym @889-898
+      #85 Ident all @894-897
+  #86 List state @902-945
+    :name #87 Ident doing-limit @915-926
+    :type #88 Ident Int @933-936
+    :init #89 Int 3 @943-944
+  #90 List derived @948-1063
+    :name #91 Ident shown @963-968
+    #92 List where @973-1062
+      :in #93 Ident cards @984-989
+      :as #94 Ident c @994-995
+      #95 List or @1002-1061
+        #96 List = @1006-1026
+          #97 Ident filter @1009-1015
+          #98 List sym @1016-1025
+            #99 Ident all @1021-1024
+        #100 List = @1027-1060
+          #101 List field @1030-1048
+            #102 Ident c @1037-1038
+            #103 Ident priority @1039-1047
+          #104 List sym @1049-1059
+            #105 Ident high @1054-1058
+  #106 List derived @1066-1162
+    :name #107 Ident doing-count @1081-1092
+    #108 List count @1097-1161
+      #109 List where @1104-1160
+        :in #110 Ident cards @1115-1120
+        :as #111 Ident c @1125-1126
+        #112 List = @1127-1159
+          #113 List field @1130-1146
+            #114 Ident c @1137-1138
+            #115 Ident status @1139-1145
+          #116 List sym @1147-1158
+            #117 Ident doing @1152-1157
+  #118 List derived @1165-1259
+    :name #119 Ident done-count @1180-1190
+    #120 List count @1195-1258
+      #121 List where @1202-1257
+        :in #122 Ident cards @1213-1218
+        :as #123 Ident c @1223-1224
+        #124 List = @1225-1256
+          #125 List field @1228-1244
+            #126 Ident c @1235-1236
+            #127 Ident status @1237-1243
+          #128 List sym @1245-1255
+            #129 Ident done @1250-1254
+  #130 List derived @1262-1297
+    :name #131 Ident total @1277-1282
+    #132 List count @1283-1296
+      #133 Ident cards @1290-1295
+  #134 List derived @1300-1378
+    :name #135 Ident percent-done @1315-1327
+    #136 List if @1328-1377
+      #137 List = @1332-1343
+        #138 Ident total @1335-1340
+        #139 Int 0 @1341-1342
+      #140 Int 0 @1344-1345
+      #141 List div @1346-1376
+        #142 List * @1351-1369
+          #143 Ident done-count @1354-1364
+          #144 Int 100 @1365-1368
+        #145 Ident total @1370-1375
+  #146 List derived @1381-1436
+    :name #147 Ident doing-full @1396-1406
+    #148 List >= @1407-1435
+      #149 Ident doing-count @1411-1422
+      #150 Ident doing-limit @1423-1434
+  #151 List action @1439-1668
+    :name #152 Ident add-card @1453-1461
+    #153 List when @1466-1667
+      #154 List != @1478-1498
+        #155 List trim @1482-1494
+          #156 Ident draft @1488-1493
+        #157 Str "" @1495-1497
+      #158 List do @1505-1666
+        #159 List push @1517-1642
+          #160 Ident cards @1523-1528
+          #161 List record @1539-1641
+            :id #162 List next-id @1551-1566
+              #163 Ident cards @1560-1565
+            :title #164 List trim @1574-1586
+              #165 Ident draft @1580-1585
+            :status #166 List sym @1595-1605
+              #167 Ident todo @1600-1604
+            :priority #168 List sym @1628-1640
+              #169 Ident normal @1633-1639
+        #170 List set @1651-1665
+          #171 Ident draft @1656-1661
+          #172 Str "" @1662-1664
+  #173 List VStack @1671-4896
+    :padding #174 Int 6 @1688-1689
+    :gap #175 Int 4 @1695-1696
+    #176 List Heading @1701-1734
+      :level #177 Int 1 @1717-1718
+      :text #178 Str "Kanban" @1725-1733
+    #179 List HStack @1739-1910
+      :wrap #180 Bool true @1753-1757
+      :gap #181 Int 2 @1763-1764
+      #182 List Input @1771-1830
+        :label #183 Str "New card" @1785-1795
+        :bind #184 Ident draft @1802-1807
+        :on-submit #185 List add-card @1819-1829
+      #186 List Button @1837-1909
+        :label #187 Str "Add" @1852-1857
+        :disabled #188 List = @1868-1887
+          #189 List trim @1871-1883
+            #190 Ident draft @1877-1882
+          #191 Str "" @1884-1886
+        :on-click #192 List add-card @1898-1908
+    #193 List HStack @1915-2063
+      :gap #194 Int 2 @1928-1929
+      #195 List Button @1936-1990
+        :label #196 Str "All" @1951-1956
+        :on-click #197 List set @1967-1989
+          #198 Ident filter @1972-1978
+          #199 List sym @1979-1988
+            #200 Ident all @1984-1987
+      #201 List Button @1997-2062
+        :label #202 Str "High priority" @2012-2027
+        :on-click #203 List set @2038-2061
+          #204 Ident filter @2043-2049
+          #205 List sym @2050-2060
+            #206 Ident high @2055-2059
+    #207 List If @2068-2205
+      :test #208 Ident doing-full @2078-2088
+      #209 List then @2095-2204
+        #210 List Text @2109-2203
+          :text #211 List fmt @2121-2174
+            #212 Str "Doing is full ({}/{})" @2126-2149
+            #213 Ident doing-count @2150-2161
+            #214 Ident doing-limit @2162-2173
+          :tone #215 List sym @2191-2202
+            #216 Ident muted @2196-2201
+    #217 List HStack @2210-4816
+      :gap #218 Int 4 @2223-2224
+      :align #219 List sym @2232-2243
+        #220 Ident start @2237-2242
+      #221 List For @2250-4815
+        :each #222 Ident columns @2261-2268
+        :as #223 Ident col @2273-2276
+        :key #224 List field @2282-2298
+          #225 Ident col @2289-2292
+          #226 Ident name @2293-2297
+        #227 List VStack @2307-4814
+          :gap #228 Int 2 @2320-2321
+          #229 List Heading @2332-2517
+            :level #230 Int 2 @2348-2349
+            :text #231 List fmt @2368-2516
+              #232 Str "{} ({})" @2373-2382
+              #233 List field @2397-2413
+                #234 Ident col @2404-2407
+                #235 Ident name @2408-2412
+              #236 List count @2428-2515
+                #237 List where @2451-2514
+                  :in #238 Ident shown @2462-2467
+                  :as #239 Ident c @2472-2473
+                  #240 List = @2474-2513
+                    #241 List field @2477-2493
+                      #242 Ident c @2484-2485
+                      #243 Ident status @2486-2492
+                    #244 List field @2494-2512
+                      #245 Ident col @2501-2504
+                      #246 Ident status @2505-2511
+          #247 List If @2528-2737
+            :test #248 List = @2550-2671
+              #249 List count @2567-2654
+                #250 List where @2590-2653
+                  :in #251 Ident shown @2601-2606
+                  :as #252 Ident c @2611-2612
+                  #253 List = @2613-2652
+                    #254 List field @2616-2632
+                      #255 Ident c @2623-2624
+                      #256 Ident status @2625-2631
+                    #257 List field @2633-2651
+                      #258 Ident col @2640-2643
+                      #259 Ident status @2644-2650
+              #260 Int 0 @2669-2670
+            #261 List then @2684-2736
+              #262 List Text @2690-2735
+                :text #263 Str "Nothing here" @2702-2716
+                :tone #264 List sym @2723-2734
+                  #265 Ident muted @2728-2733
+          #266 List For @2748-4813
+            :each #267 List where @2771-2848
+              :in #268 Ident shown @2782-2787
+              :as #269 Ident c @2792-2793
+              #270 List = @2808-2847
+                #271 List field @2811-2827
+                  #272 Ident c @2818-2819
+                  #273 Ident status @2820-2826
+                #274 List field @2828-2846
+                  #275 Ident col @2835-2838
+                  #276 Ident status @2839-2845
+            :as #277 Ident card @2865-2869
+            :key #278 List field @2875-2890
+              #279 Ident card @2882-2886
+              #280 Ident id @2887-2889
+            #281 List VStack @2903-4812
+              :padding #282 Int 2 @2920-2921
+              :radius #283 Int 2 @2930-2931
+              :elevation #284 Int 1 @2943-2944
+              :gap #285 Int 1 @2950-2951
+              #286 List Input @2966-3013
+                :label #287 Str "Title" @2980-2987
+                :bind #288 List field @2994-3012
+                  #289 Ident card @3001-3005
+                  #290 Ident title @3006-3011
+              #291 List Button @3028-3557
+                :label #292 List match @3059-3267
+                  #293 List field @3084-3105
+                    #294 Ident card @3091-3095
+                    #295 Ident priority @3096-3104
+                  #296 List case @3124-3156
+                    #297 List sym @3130-3139
+                      #298 Ident low @3135-3138
+                    #299 Str "Priority: low" @3140-3155
+                  #300 List case @3175-3213
+                    #301 List sym @3181-3193
+                      #302 Ident normal @3186-3192
+                    #303 Str "Priority: normal" @3194-3212
+                  #304 List case @3232-3266
+                    #305 List sym @3238-3248
+                      #306 Ident high @3243-3247
+                    #307 Str "Priority: high" @3249-3265
+                :on-click #308 List set @3294-3556
+                  #309 List field @3317-3338
+                    #310 Ident card @3324-3328
+                    #311 Ident priority @3329-3337
+                  #312 List match @3357-3555
+                    #313 List field @3384-3405
+                      #314 Ident card @3391-3395
+                      #315 Ident priority @3396-3404
+                    #316 List case @3426-3455
+                      #317 List sym @3432-3441
+                        #318 Ident low @3437-3440
+                      #319 List sym @3442-3454
+                        #320 Ident normal @3447-3453
+                    #321 List case @3476-3506
+                      #322 List sym @3482-3494
+                        #323 Ident normal @3487-3493
+                      #324 List sym @3495-3505
+                        #325 Ident high @3500-3504
+                    #326 List case @3527-3554
+                      #327 List sym @3533-3543
+                        #328 Ident high @3538-3542
+                      #329 List sym @3544-3553
+                        #330 Ident low @3549-3552
+              #331 List HStack @3572-4811
+                :gap #332 Int 1 @3585-3586
+                #333 List Button @3603-4142
+                  :label #334 Str "Move left" @3618-3629
+                  :disabled #335 List match @3658-3842
+                    #336 List field @3685-3704
+                      #337 Ident card @3692-3696
+                      #338 Ident status @3697-3703
+                    #339 List case @3725-3747
+                      #340 List sym @3731-3741
+                        #341 Ident todo @3736-3740
+                      #342 Bool true @3742-3746
+                    #343 List case @3768-3792
+                      #344 List sym @3774-3785
+                        #345 Ident doing @3779-3784
+                      #346 Bool false @3786-3791
+                    #347 List case @3813-3841
+                      #348 List sym @3819-3829
+                        #349 Ident done @3824-3828
+                      #350 Ident doing-full @3830-3840
+                  :on-click #351 List set @3871-4141
+                    #352 List field @3896-3915
+                      #353 Ident card @3903-3907
+                      #354 Ident status @3908-3914
+                    #355 List match @3936-4140
+                      #356 List field @3965-3984
+                        #357 Ident card @3972-3976
+                        #358 Ident status @3977-3983
+                      #359 List case @4007-4035
+                        #360 List sym @4013-4023
+                          #361 Ident todo @4018-4022
+                        #362 List sym @4024-4034
+                          #363 Ident todo @4029-4033
+                      #364 List case @4058-4087
+                        #365 List sym @4064-4075
+                          #366 Ident doing @4069-4074
+                        #367 List sym @4076-4086
+                          #368 Ident todo @4081-4085
+                      #369 List case @4110-4139
+                        #370 List sym @4116-4126
+                          #371 Ident done @4121-4125
+                        #372 List sym @4127-4138
+                          #373 Ident doing @4132-4137
+                #374 List Button @4159-4699
+                  :label #375 Str "Move right" @4174-4186
+                  :disabled #376 List match @4215-4399
+                    #377 List field @4242-4261
+                      #378 Ident card @4249-4253
+                      #379 Ident status @4254-4260
+                    #380 List case @4282-4310
+                      #381 List sym @4288-4298
+                        #382 Ident todo @4293-4297
+                      #383 Ident doing-full @4299-4309
+                    #384 List case @4331-4355
+                      #385 List sym @4337-4348
+                        #386 Ident doing @4342-4347
+                      #387 Bool false @4349-4354
+                    #388 List case @4376-4398
+                      #389 List sym @4382-4392
+                        #390 Ident done @4387-4391
+                      #391 Bool true @4393-4397
+                  :on-click #392 List set @4428-4698
+                    #393 List field @4453-4472
+                      #394 Ident card @4460-4464
+                      #395 Ident status @4465-4471
+                    #396 List match @4493-4697
+                      #397 List field @4522-4541
+                        #398 Ident card @4529-4533
+                        #399 Ident status @4534-4540
+                      #400 List case @4564-4593
+                        #401 List sym @4570-4580
+                          #402 Ident todo @4575-4579
+                        #403 List sym @4581-4592
+                          #404 Ident doing @4586-4591
+                      #405 List case @4616-4645
+                        #406 List sym @4622-4633
+                          #407 Ident doing @4627-4632
+                        #408 List sym @4634-4644
+                          #409 Ident done @4639-4643
+                      #410 List case @4668-4696
+                        #411 List sym @4674-4684
+                          #412 Ident done @4679-4683
+                        #413 List sym @4685-4695
+                          #414 Ident done @4690-4694
+                #415 List IconButton @4716-4810
+                  :label #416 Str "Delete" @4735-4743
+                  :icon #417 List sym @4750-4761
+                    #418 Ident trash @4755-4760
+                  :on-click #419 List remove @4790-4809
+                    #420 Ident cards @4798-4803
+                    #421 Ident card @4804-4808
+    #422 List Text @4821-4895
+      :text #423 List fmt @4833-4894
+        #424 Str "{} cards, {} done ({}%)" @4838-4863
+        #425 Ident total @4864-4869
+        #426 Ident done-count @4870-4880
+        #427 Ident percent-done @4881-4893
