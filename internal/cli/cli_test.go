@@ -511,3 +511,18 @@ func TestFix(t *testing.T) {
 		t.Errorf("help:\n%s", out)
 	}
 }
+
+// fmt -w composes fmt and write; write has no default file, so fmt -w must
+// pass on the file fmt resolved (found by a mini eval agent: K0004).
+func TestFmtWriteUsesTheDefaultFile(t *testing.T) {
+	dir := project(t, map[string]string{"app.keel": `(App   (Text :text "y"))`})
+	if code, out, errs := runRaw("", "fmt", "-w", "--root", dir); code != 0 {
+		t.Fatalf("exit %d %q %q", code, out, errs)
+	}
+	if b, _ := os.ReadFile(filepath.Join(dir, "app.keel")); string(b) != "(keel :version 1)\n\n(App (Text :text \"y\"))\n" {
+		t.Errorf("file:\n%s", b)
+	}
+	if code, _, _ := runRaw("", "fmt", "--check", "--root", dir); code != 0 {
+		t.Errorf("--check on the default file: exit %d", code)
+	}
+}

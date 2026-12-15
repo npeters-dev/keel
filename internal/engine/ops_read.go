@@ -166,6 +166,9 @@ type FmtInput struct {
 
 type FmtResult struct {
 	Envelope
+	// File is the project-relative file that was formatted (the default file
+	// when none was given); empty for source text.
+	File    string `json:"file,omitempty"`
 	Source  string `json:"source,omitempty"`
 	Changed bool   `json:"changed"`
 }
@@ -212,6 +215,7 @@ func fmtOp() Op {
 				}
 				data = u.Source
 				res.Envelope = Envelope{Diagnostics: []diag.Diagnostic{}, SourceHash: u.Hash, file: u.Path}
+				res.File = u.Path
 			}
 			tree, ds := parseText("source", data)
 			if tree == nil {

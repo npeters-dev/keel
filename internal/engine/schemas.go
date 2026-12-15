@@ -80,7 +80,7 @@ var (
 			`"fixes":{"type":"array","items":{"type":"object","required":["round","code","message"],"properties":{"round":{"type":"integer"},"code":{"type":"string"},"path":{"type":"string"},"message":{"type":"string"}}}}`)
 
 	fmtInputSchema  = input(``, fileProp+`,"source":{"type":"string","description":"source text to format instead of a file"}`)
-	fmtOutputSchema = output(``, `,"changed"`, `,"source":{"type":"string"},"changed":{"type":"boolean"}`)
+	fmtOutputSchema = output(``, `,"changed"`, `,"file":{"type":"string","description":"the file that was formatted"},"source":{"type":"string"},"changed":{"type":"boolean"}`)
 
 	renderInputSchema  = input(``, fileProp+`,"path":{"type":"string"}`)
 	renderOutputSchema = output(``, ``, `,"path":{"type":"string"},"html":{"type":"string"}`)

@@ -39,7 +39,7 @@ Every input is decoded strictly: an unknown field or a wrong type is `K0004`, an
 | `move` | `file`, `path`, `to` (parent path), `position?`, `dryRun?`, `ifHash?` | same | yes |
 | `write` | `file` (required), `source`, `dryRun?`, `ifHash?` (required if the file exists, unless `overwrite: true`), `overwrite?` | same | yes |
 | `fix` | `file`, `codes?`, `path?`, `dryRun?`, `ifHash?` | same as a mutation, plus `fixes [{round, code, path, message}]`; `source` when errors remain | yes |
-| `fmt` | `file` or `source` | `source` (canonical), `changed` | no |
+| `fmt` | `file` or `source` | `file` (the file that was formatted), `source` (canonical), `changed` | no |
 | `render` | `file`, `path?` | `path`, `html`: the generated HTML of the node's element (default: the whole `index.html`), not evaluated | no |
 | `build` | `file`, `outDir?` (default `dist`) | `files [{path, bytes}]` | writes outputs only |
 | `schema` | `kind?` or `diagnostics?` | `schema` (all kinds, or one kind with its example), which for the whole schema includes a `tokens` member (the keys of the default theme per category: `space`, `color`, ...), or `catalogue` (the diagnostic codes) | no |

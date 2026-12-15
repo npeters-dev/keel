@@ -388,7 +388,8 @@ func (s *session) formatInPlace(p *engine.Project, in map[string]any) int {
 		}
 		return exitOK
 	}
-	res, e = callOp(p, "write", map[string]any{"file": in["file"], "source": f.Source, "ifHash": f.SourceHash})
+	// write has no default file: use the one fmt resolved
+	res, e = callOp(p, "write", map[string]any{"file": f.File, "source": f.Source, "ifHash": f.SourceHash})
 	if e != nil {
 		return s.fail(e)
 	}
