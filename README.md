@@ -1,0 +1,70 @@
+# Keel
+
+Keel is an AI-first, strictly typed UI intermediate representation. You write `.keel` source, a uniform tree of nodes, and the compiler turns it into vanilla HTML, atomic CSS and small reactive JavaScript. There is no virtual DOM and no framework runtime beyond a tiny embedded one.
+
+> **Status: concept phase.** The design is written down in [`docs/`](docs/README.md). No code exists yet. This is a proof of concept.
+
+## The idea
+
+When an AI agent builds a web UI today, it juggles three loosely coupled languages (HTML, CSS, JS/TS) plus framework conventions (hooks, utility-class strings, specificity rules). Mistakes are easy to make and hard to diagnose without running a browser.
+
+Keel replaces that with one representation designed for agents to read, write and patch:
+
+- **One grammar.** Everything is a node. Parentheses are the only structure.
+- **No sugar.** No quotes, no `{}` or `[]` literals, no `.field` access, no implicit scope, no comment syntax. Strict, easy rules instead of readability tricks.
+- **Typed and checked.** A schema table says which props and children each kind allows. The compiler returns structured diagnostics (stable codes, paths, spans, legal alternatives, suggested fixes) so an agent can correct itself deterministically.
+- **Inspectable and patchable.** Code is data. An agent can query types, state dependencies, accessibility and styles, and replace a subtree transactionally, without a browser.
+- **No framework magic.** Reactivity and layout are explicit edges in the typed IR, so the compiler emits direct, fine-grained DOM updates.
+
+Keel is not meant to be a nicer framework for humans. The claim it tests is that a strict, uniform representation with structured feedback makes agents more reliable at building UIs.
+
+## What it looks like
+
+```keel
+(App :title "Counter"
+  (state :name count :type Int :init 0)
+  (VStack :gap 4 :padding 6
+    (Text :size 5 :text (fmt "Count: {}" count))
+    (Button :label "Increment" :on-click (set count (+ count 1)))))
+```
+
+Every node has the shape `(Head :prop value ... child ...)`. Props come first, then children. Enum and token values are written `(sym name)`; numeric tokens are plain integers. Styles are design tokens (`:gap 4`, `:tone (sym muted)`) resolved through a theme, never raw CSS. See [`examples/`](examples) for the Counter and a Todo app with derived state, named actions, `If`, `For` and write-through bindings.
+
+## Planned toolchain
+
+A `keel` CLI with JSON output, later wrapped by an MCP server for agents:
+
+| Command | Purpose |
+|---|---|
+| `check` | Parse and check a file; return structured diagnostics |
+| `schema` | Describe the node kinds, props and token keys |
+| `outline`, `inspect` | Query the tree: types, dependencies, resolved styles |
+| `patch`, `insert`, `remove`, `move` | Transactional structural edits |
+| `fmt` | Canonical formatting |
+| `render`, `build` | Static preview and HTML/CSS/JS output |
+
+## Scope
+
+- **Tier 0 (the PoC):** parser and formatter, schema table, type checker with diagnostics, one built-in default theme, codegen, the CLI, and two examples (Counter, Todo).
+- **Tier 1:** MCP server, custom themes and contrast checks, reactive style props, warnings, a dev server, a fuller eval.
+- **Tier 2 (design only):** user-defined components, an `extern` boundary, a standard library.
+
+The language is deliberately small and grows only on evidence, through a [growth policy](docs/growth-policy.md) and a [pressure log](docs/pressure-log.md).
+
+## Implementation
+
+Phase 1 is Go (standard library only), Phase 2 a Rust port of the compiler. The Go design mirrors Rust patterns: an arena of generic nodes, sealed tagged unions, and side tables. The schema table is pure data and exports as JSON, which becomes the interchange contract for the port.
+
+## Documentation
+
+Start at [`docs/README.md`](docs/README.md). Highlights:
+
+- [Vision](docs/vision.md) and [scope](docs/scope.md)
+- [Language rules](docs/language/rules.md), [expressions](docs/language/expressions.md), [catalogue](docs/language/catalogue.md)
+- [Styles and themes](docs/language/styles-and-themes.md), [diagnostics](docs/language/diagnostics.md)
+- [Compiler architecture](docs/compiler/architecture.md), [schema table](docs/compiler/schema-table.md), [runtime](docs/compiler/runtime.md)
+- [Roadmap](docs/roadmap.md), [decisions](docs/decisions.md), [open questions](docs/open-questions.md)
+
+## Working on Keel (humans and agents)
+
+[`AGENTS.md`](AGENTS.md) is the entry point for any coding agent: the language rules, workflow, conventions and the version control rule. The repo uses [jj](https://github.com/jj-vcs/jj); do not commit or push without asking the maintainer.

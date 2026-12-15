@@ -1,0 +1,62 @@
+# Compiler architecture
+> Authority: spec    Tier: 0    Status: draft
+
+## Pipeline
+
+1. **Parse** (`internal/syntax`): text to a generic arena tree. Schema-agnostic; enforces grammar rules only.
+2. **Structure pass** (`internal/check`): conformance to the schema table (heads, props, slots, file shape). E01xx.
+3. **Type and reference pass** (`internal/check`): scopes, types, tokens, writable paths, cycles, accessibility. Produces side tables. E02xx-E04xx, A01xx.
+4. **Codegen** (`internal/gen`): HTML, atomic CSS and JS from the typed tree. See [runtime.md](runtime.md).
+
+## Compiler IR (internal)
+
+```go
+type NodeID int32      // 0 is the invalid sentinel
+type NodeKind uint8    // List, Int, Str, Bool, Ident, Keyword
+type Span struct{ Start, End int }   // byte offsets into the Source
+type Prop struct{ Key string; KeySpan Span; Value NodeID }
+
+type Node struct {
+  ID       NodeID
+  Parent   NodeID
+  Kind     NodeKind
+  Span     Span
+  Head     string     // List only
+  Text     string     // Str value, Ident name, Keyword name (no colon)
+  Int      int64
+  Bool     bool
+  Props    []Prop     // List only, source order
+  Children []NodeID   // List only
+}
+
+type Tree struct { Src *Source; Nodes []Node; Roots []NodeID }
+```
+- Node classes (derived from the schema table, not stored in the node): UI (VStack...), Expr (+, fmt, if...), Decl (state, derived, action, type, theme; Tier 2: component, extern), Type (List, Record, Enum, Int...).
+- Atoms are nodes too (Int, Str, Bool, Ident, Keyword), so the tree is fully uniform.
+- "TypedAST" = AST + side tables indexed by NodeID: `Types`, `Deps`, `Resolved`. The checker does not mutate the tree.
+- `Deps: map[NodeID][]StateRef` drives both `inspect` and codegen.
+- Nodes are generic: there are no per-kind Go structs and no per-kind `Props` union. Typed access (which props exist, their types, which children are allowed) comes from the schema table's `KindDef`. This keeps "adding a form = one table entry" true. See [decisions.md](../decisions.md).
+- Rust mapping stays 1:1: `Vec<Node>` with `u32` ids, enums for `PropType` and `TypeSpec`, side-table Vecs.
+
+## Dispatch rule
+
+The checker, formatter and codegen dispatch on the schema entry for each Kind (a registry), not on a growing `switch` over node types. Adding a form should be one table entry plus its codegen and tests. This also ports cleanly to Rust.
+
+## Package layout (planned)
+
+```
+cmd/keel/            subcommand dispatch
+internal/diag/       Diagnostic type and the code catalogue
+internal/syntax/     tokens, lexer, parser (schema-agnostic)
+internal/ir/         Tree, Node, NodeID, Span, Source
+internal/format/     canonical printer
+internal/schema/     table data, registry, JSON export, self-validation
+internal/check/      structure pass, type/ref pass, hook registry
+internal/theme/      default.keel (embedded), loader
+internal/gen/        emitters
+internal/runtime/    embedded JS runtime
+internal/cli/        command implementations and JSON output
+mcp (Tier 1)         MCP server wrapping the CLI functions
+```
+
+The schema table is described in [schema-table.md](schema-table.md).
