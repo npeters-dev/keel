@@ -1,0 +1,55 @@
+[
+  {
+    "code": "E0107",
+    "severity": "error",
+    "path": "state:a",
+    "span": {
+      "start": 26,
+      "end": 32,
+      "line": 3,
+      "col": 3,
+      "endLine": 3,
+      "endCol": 9
+    },
+    "message": "state is out of order in App: it belongs in slot \"decl\", which comes earlier (order: decl, root)",
+    "found": "state",
+    "legal": [
+      "decl",
+      "root"
+    ]
+  },
+  {
+    "code": "E0106",
+    "severity": "error",
+    "path": "App/If[1]",
+    "span": {
+      "start": 62,
+      "end": 65,
+      "line": 4,
+      "col": 3,
+      "endLine": 4,
+      "endCol": 6
+    },
+    "message": "App allows at most 1 in slot \"root\"",
+    "expected": "at most 1"
+  },
+  {
+    "code": "E0107",
+    "severity": "error",
+    "path": "App/If[1]/then[0]",
+    "span": {
+      "start": 109,
+      "end": 114,
+      "line": 6,
+      "col": 5,
+      "endLine": 6,
+      "endCol": 10
+    },
+    "message": "then is out of order in If: it belongs in slot \"then\", which comes earlier (order: then, else)",
+    "found": "then",
+    "legal": [
+      "then",
+      "else"
+    ]
+  }
+]

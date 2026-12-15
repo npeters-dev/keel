@@ -1,0 +1,5 @@
+(theme :name brand
+  (token :category colour :key (sym primary) :value "#000000")
+  (token :category color :key (sym primary) :value "#000000"))
+
+(App (Text :text "x"))

@@ -1,0 +1,32 @@
+[
+  {
+    "code": "E0109",
+    "severity": "error",
+    "path": "App/#main/#main/:id",
+    "span": {
+      "start": 40,
+      "end": 46,
+      "line": 3,
+      "col": 15,
+      "endLine": 3,
+      "endCol": 21
+    },
+    "message": "duplicate :id \"main\" (first used at 2:15)",
+    "found": "main"
+  },
+  {
+    "code": "E0109",
+    "severity": "error",
+    "path": "App/#main/#other/:id",
+    "span": {
+      "start": 105,
+      "end": 112,
+      "line": 5,
+      "col": 15,
+      "endLine": 5,
+      "endCol": 22
+    },
+    "message": "duplicate :id \"other\" (first used at 4:15)",
+    "found": "other"
+  }
+]

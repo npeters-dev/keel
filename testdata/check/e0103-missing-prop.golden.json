@@ -1,0 +1,62 @@
+[
+  {
+    "code": "E0103",
+    "severity": "error",
+    "path": "state:x",
+    "span": {
+      "start": 7,
+      "end": 13,
+      "line": 2,
+      "col": 3,
+      "endLine": 2,
+      "endCol": 9
+    },
+    "message": "state requires :init (a literal of the type given by :type)",
+    "expected": ":init"
+  },
+  {
+    "code": "E0103",
+    "severity": "error",
+    "path": "App/VStack[0]/Heading[0]",
+    "span": {
+      "start": 47,
+      "end": 55,
+      "line": 4,
+      "col": 5,
+      "endLine": 4,
+      "endCol": 13
+    },
+    "message": "Heading requires :level (an integer from 1 to 6)",
+    "expected": ":level"
+  },
+  {
+    "code": "E0103",
+    "severity": "error",
+    "path": "App/VStack[0]/Text[1]",
+    "span": {
+      "start": 75,
+      "end": 80,
+      "line": 5,
+      "col": 5,
+      "endLine": 5,
+      "endCol": 10
+    },
+    "message": "Text requires :text (Str)",
+    "expected": ":text"
+  },
+  {
+    "code": "E0103",
+    "severity": "error",
+    "path": "App/VStack[0]/For[2]",
+    "span": {
+      "start": 86,
+      "end": 90,
+      "line": 6,
+      "col": 5,
+      "endLine": 6,
+      "endCol": 9
+    },
+    "message": "For requires :key (any value)",
+    "expected": ":key"
+  }
+]

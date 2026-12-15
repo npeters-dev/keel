@@ -1,0 +1,62 @@
+[
+  {
+    "code": "E0106",
+    "severity": "error",
+    "path": "App/Text[1]",
+    "span": {
+      "start": 26,
+      "end": 31,
+      "line": 3,
+      "col": 3,
+      "endLine": 3,
+      "endCol": 8
+    },
+    "message": "App allows at most 1 in slot \"root\"",
+    "expected": "at most 1"
+  },
+  {
+    "code": "E0106",
+    "severity": "error",
+    "path": "App/If[2]",
+    "span": {
+      "start": 45,
+      "end": 48,
+      "line": 4,
+      "col": 3,
+      "endLine": 4,
+      "endCol": 6
+    },
+    "message": "App allows at most 1 in slot \"root\"",
+    "expected": "at most 1"
+  },
+  {
+    "code": "E0106",
+    "severity": "error",
+    "path": "App/If[2]/then[1]",
+    "span": {
+      "start": 92,
+      "end": 97,
+      "line": 6,
+      "col": 5,
+      "endLine": 6,
+      "endCol": 10
+    },
+    "message": "If allows at most 1 in slot \"then\"",
+    "expected": "at most 1"
+  },
+  {
+    "code": "E0106",
+    "severity": "error",
+    "path": "App/If[2]/else[1]",
+    "span": {
+      "start": 148,
+      "end": 153,
+      "line": 8,
+      "col": 5,
+      "endLine": 8,
+      "endCol": 10
+    },
+    "message": "If allows at most 1 in slot \"else\"",
+    "expected": "at most 1"
+  }
+]

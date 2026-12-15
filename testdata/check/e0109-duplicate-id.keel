@@ -1,0 +1,5 @@
+(App
+  (VStack :id "main"
+    (Text :id "main" :text "a")
+    (Text :id "other" :text "b")
+    (Text :id "other" :text "c")))

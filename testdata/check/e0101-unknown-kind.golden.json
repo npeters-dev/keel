@@ -1,0 +1,111 @@
+[
+  {
+    "code": "E0101",
+    "severity": "error",
+    "path": "Frob[0]",
+    "span": {
+      "start": 0,
+      "end": 5,
+      "line": 1,
+      "col": 1,
+      "endLine": 1,
+      "endCol": 6
+    },
+    "message": "unknown kind \"Frob\" in the top level of a file",
+    "found": "Frob",
+    "legal": [
+      "App",
+      "type",
+      "theme",
+      "keel"
+    ]
+  },
+  {
+    "code": "E0101",
+    "severity": "error",
+    "path": "App/VStack[0]/Buton[0]",
+    "span": {
+      "start": 69,
+      "end": 75,
+      "line": 6,
+      "col": 5,
+      "endLine": 6,
+      "endCol": 11
+    },
+    "message": "unknown kind \"Buton\" in slot \"child\" of VStack",
+    "found": "Buton",
+    "legal": [
+      "VStack",
+      "HStack",
+      "Text",
+      "Heading",
+      "Button",
+      "IconButton",
+      "Input",
+      "Checkbox",
+      "If",
+      "For"
+    ],
+    "fix": {
+      "kind": "rename",
+      "message": "did you mean Button?",
+      "suggestion": "Button",
+      "edits": [
+        {
+          "start": 70,
+          "end": 75,
+          "text": "Button"
+        }
+      ]
+    }
+  },
+  {
+    "code": "E0101",
+    "severity": "error",
+    "path": "App/VStack[0]/Text[1]/:text",
+    "span": {
+      "start": 176,
+      "end": 187,
+      "line": 8,
+      "col": 17,
+      "endLine": 8,
+      "endCol": 28
+    },
+    "message": "unknown kind \"frobnicate\" in prop :text of Text",
+    "found": "frobnicate",
+    "legal": [
+      "list",
+      "record",
+      "sym",
+      "field",
+      "+",
+      "-",
+      "*",
+      "div",
+      "mod",
+      "=",
+      "!=",
+      "\u003c",
+      "\u003c=",
+      "\u003e",
+      "\u003e=",
+      "and",
+      "or",
+      "not",
+      "fmt",
+      "trim",
+      "count",
+      "next-id",
+      "where",
+      "if",
+      "match",
+      "set",
+      "push",
+      "remove",
+      "toggle",
+      "do",
+      "when",
+      "reset"
+    ]
+  }
+]

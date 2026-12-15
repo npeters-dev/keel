@@ -1,0 +1,4 @@
+(App
+  (state :name a :type Int :init 0))
+
+(type :name Empty (Enum))

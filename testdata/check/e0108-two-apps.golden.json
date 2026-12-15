@@ -1,0 +1,16 @@
+[
+  {
+    "code": "E0108",
+    "severity": "error",
+    "path": "App",
+    "span": {
+      "start": 23,
+      "end": 27,
+      "line": 2,
+      "col": 1,
+      "endLine": 2,
+      "endCol": 5
+    },
+    "message": "a file may contain at most 1 App node"
+  }
+]

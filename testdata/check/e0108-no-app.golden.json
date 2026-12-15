@@ -1,0 +1,15 @@
+[
+  {
+    "code": "E0108",
+    "severity": "error",
+    "span": {
+      "start": 0,
+      "end": 0,
+      "line": 1,
+      "col": 1,
+      "endLine": 1,
+      "endCol": 1
+    },
+    "message": "a file needs exactly 1 App node, found 0"
+  }
+]

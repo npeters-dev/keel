@@ -33,7 +33,10 @@ func (v Value) Shape() Accept {
 }
 func (v Value) String() string {
 	if v.Const {
-		return "const " + v.T.String()
+		if _, ok := v.T.(ofPropType); ok {
+			return "a literal of " + v.T.String()
+		}
+		return "a literal " + v.T.String()
 	}
 	return v.T.String()
 }
@@ -117,5 +120,5 @@ type IntRange struct{ Lo, Hi int }
 func (IntRange) propType()     {}
 func (IntRange) Shape() Accept { return valueShape }
 func (r IntRange) String() string {
-	return fmt.Sprintf("int %d..%d", r.Lo, r.Hi)
+	return fmt.Sprintf("an integer from %d to %d", r.Lo, r.Hi)
 }

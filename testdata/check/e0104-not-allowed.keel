@@ -1,0 +1,9 @@
+(App
+  (VStack
+    (Text :text "a" (Text :text "b"))
+    (Button :label (VStack) :on-click (set n 1))
+    7
+    (Input :label "x" :bind draft :on-submit true)
+    (Text :text :kw)
+    (For :each items :as t :key (field t id) (If :test true (then (Text :text "x")))))
+  (state :name s :type (Enum a (b)) :init (sym a)))

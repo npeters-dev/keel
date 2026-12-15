@@ -1,0 +1,4 @@
+(App
+  (VStack
+    (Text :text "a"
+    (Buton :label "x"))

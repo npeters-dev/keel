@@ -1,0 +1,58 @@
+[
+  {
+    "code": "E0108",
+    "severity": "error",
+    "path": "type:T",
+    "span": {
+      "start": 23,
+      "end": 28,
+      "line": 2,
+      "col": 1,
+      "endLine": 2,
+      "endCol": 6
+    },
+    "message": "type must come before App; the order is: keel, type/theme, App"
+  },
+  {
+    "code": "E0108",
+    "severity": "error",
+    "path": "keel",
+    "span": {
+      "start": 42,
+      "end": 47,
+      "line": 3,
+      "col": 1,
+      "endLine": 3,
+      "endCol": 6
+    },
+    "message": "keel must come before App; the order is: keel, type/theme, App"
+  },
+  {
+    "code": "E0108",
+    "severity": "error",
+    "path": "$3",
+    "span": {
+      "start": 60,
+      "end": 61,
+      "line": 4,
+      "col": 1,
+      "endLine": 4,
+      "endCol": 2
+    },
+    "message": "integer 5 is not allowed at the top level of a file; expected keel, type, theme, App"
+  },
+  {
+    "code": "E0108",
+    "severity": "error",
+    "path": "Text[0]",
+    "span": {
+      "start": 62,
+      "end": 67,
+      "line": 5,
+      "col": 1,
+      "endLine": 5,
+      "endCol": 6
+    },
+    "message": "Text is not allowed at the top level of a file; expected keel, type, theme, App"
+  }
+]

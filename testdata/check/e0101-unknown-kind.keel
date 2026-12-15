@@ -1,0 +1,8 @@
+(Frob :x 1)
+
+(App
+  (action :name reset (set count 0))
+  (VStack
+    (Buton :label "Go" :on-click (sett count 1))
+    (Button :label "Reset" :on-click (reset))
+    (Text :text (frobnicate 1))))

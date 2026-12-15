@@ -10,10 +10,11 @@ func exprSlot(role string, t TypeSpec, min, max int) Slot {
 		Accept: Accept{Classes: []Class{ClassExpr}, Atoms: exprAtoms, Type: t}}
 }
 
-// uiSlot is a child position holding UI nodes, optionally excluding heads.
+// uiSlot is a child position holding UI nodes, optionally excluding more
+// heads. App is never nested, so it is always excluded.
 func uiSlot(role string, min, max int, except ...string) Slot {
 	return Slot{Role: role, Min: min, Max: max,
-		Accept: Accept{Classes: []Class{ClassUI}, Except: except}}
+		Accept: Accept{Classes: []Class{ClassUI}, Except: append([]string{"App"}, except...)}}
 }
 
 // headSlot is a child position holding nodes with specific heads.

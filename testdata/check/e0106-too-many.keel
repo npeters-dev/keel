@@ -1,0 +1,8 @@
+(App
+  (Text :text "a")
+  (Text :text "b")
+  (If :test true
+    (then (Text :text "a"))
+    (then (Text :text "b"))
+    (else (Text :text "c"))
+    (else (Text :text "d"))))

@@ -1,0 +1,4 @@
+(App
+  (VStack :gapp 4 :color red
+    (Button :label "Go" :onclick (set n 1) :on-click (set n 1))
+    (Text :text "x" :gap 2)))

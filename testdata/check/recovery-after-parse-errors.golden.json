@@ -1,0 +1,48 @@
+[
+  {
+    "code": "E0004",
+    "severity": "error",
+    "span": {
+      "start": 0,
+      "end": 1,
+      "line": 1,
+      "col": 1,
+      "endLine": 1,
+      "endCol": 2
+    },
+    "message": "unclosed ( opened at 1:1: 2 closing ) missing at end of file",
+    "expected": "))",
+    "found": "end of file",
+    "legal": [
+      "App at 1:1",
+      "VStack at 2:3"
+    ],
+    "fix": {
+      "kind": "insert",
+      "message": "insert 2 closing parentheses at the end of the file",
+      "suggestion": "))",
+      "edits": [
+        {
+          "start": 59,
+          "end": 59,
+          "text": "))"
+        }
+      ]
+    }
+  },
+  {
+    "code": "E0101",
+    "severity": "error",
+    "path": "App/VStack[0]/Text[0]/Buton[0]",
+    "span": {
+      "start": 39,
+      "end": 45,
+      "line": 4,
+      "col": 5,
+      "endLine": 4,
+      "endCol": 11
+    },
+    "message": "unknown kind \"Buton\" in Text, which takes no children",
+    "found": "Buton"
+  }
+]

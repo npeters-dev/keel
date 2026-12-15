@@ -109,6 +109,9 @@
           "accept": {
             "classes": [
               "UI"
+            ],
+            "except": [
+              "App"
             ]
           },
           "min": 1,
@@ -147,6 +150,9 @@
           "accept": {
             "classes": [
               "UI"
+            ],
+            "except": [
+              "App"
             ]
           },
           "min": 0,
@@ -202,6 +208,9 @@
           "accept": {
             "classes": [
               "UI"
+            ],
+            "except": [
+              "App"
             ]
           },
           "min": 0,
@@ -658,6 +667,7 @@
               "UI"
             ],
             "except": [
+              "App",
               "If",
               "For"
             ]
@@ -693,6 +703,9 @@
           "accept": {
             "classes": [
               "UI"
+            ],
+            "except": [
+              "App"
             ]
           },
           "min": 1,
@@ -715,6 +728,9 @@
           "accept": {
             "classes": [
               "UI"
+            ],
+            "except": [
+              "App"
             ]
           },
           "min": 1,

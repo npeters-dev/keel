@@ -1,0 +1,60 @@
+[
+  {
+    "code": "E0105",
+    "severity": "error",
+    "path": "App",
+    "span": {
+      "start": 0,
+      "end": 4,
+      "line": 1,
+      "col": 1,
+      "endLine": 1,
+      "endCol": 5
+    },
+    "message": "App needs at least 1 in slot \"root\", found 0",
+    "expected": "at least 1",
+    "found": "0",
+    "legal": [
+      "VStack",
+      "HStack",
+      "Text",
+      "Heading",
+      "Button",
+      "IconButton",
+      "Input",
+      "Checkbox",
+      "If",
+      "For"
+    ]
+  },
+  {
+    "code": "E0108",
+    "severity": "error",
+    "path": "type:Empty",
+    "span": {
+      "start": 43,
+      "end": 48,
+      "line": 4,
+      "col": 1,
+      "endLine": 4,
+      "endCol": 6
+    },
+    "message": "type must come before App; the order is: keel, type/theme, App"
+  },
+  {
+    "code": "E0105",
+    "severity": "error",
+    "path": "type:Empty/Enum[0]",
+    "span": {
+      "start": 61,
+      "end": 66,
+      "line": 4,
+      "col": 19,
+      "endLine": 4,
+      "endCol": 24
+    },
+    "message": "Enum needs at least 1 in slot \"variant\", found 0",
+    "expected": "at least 1",
+    "found": "0"
+  }
+]

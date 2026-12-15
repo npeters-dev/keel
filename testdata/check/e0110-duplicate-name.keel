@@ -1,0 +1,9 @@
+(type :name T Int)
+(type :name T Str)
+
+(App
+  (state :name count :type Int :init 0)
+  (derived :name count 1)
+  (action :name count (param :name p :type Int) (param :name p :type Int) (set count 1))
+  (state :name kind :type (Enum a b a) :init (sym a))
+  (Text :text "x"))

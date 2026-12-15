@@ -1,0 +1,77 @@
+[
+  {
+    "code": "E0110",
+    "severity": "error",
+    "path": "type:T/:name",
+    "span": {
+      "start": 31,
+      "end": 32,
+      "line": 2,
+      "col": 13,
+      "endLine": 2,
+      "endCol": 14
+    },
+    "message": "type name \"T\" is already declared (first at 1:13)",
+    "found": "T"
+  },
+  {
+    "code": "E0110",
+    "severity": "error",
+    "path": "derived:count/:name",
+    "span": {
+      "start": 101,
+      "end": 106,
+      "line": 6,
+      "col": 18,
+      "endLine": 6,
+      "endCol": 23
+    },
+    "message": "value name \"count\" is already declared (first at 5:16)",
+    "found": "count"
+  },
+  {
+    "code": "E0110",
+    "severity": "error",
+    "path": "action:count/:name",
+    "span": {
+      "start": 126,
+      "end": 131,
+      "line": 7,
+      "col": 17,
+      "endLine": 7,
+      "endCol": 22
+    },
+    "message": "value name \"count\" is already declared (first at 5:16)",
+    "found": "count"
+  },
+  {
+    "code": "E0110",
+    "severity": "error",
+    "path": "action:count/param[1]/:name",
+    "span": {
+      "start": 171,
+      "end": 172,
+      "line": 7,
+      "col": 62,
+      "endLine": 7,
+      "endCol": 63
+    },
+    "message": "parameter name \"p\" is already declared (first at 7:36)",
+    "found": "p"
+  },
+  {
+    "code": "E0110",
+    "severity": "error",
+    "path": "state:kind/:type/$2",
+    "span": {
+      "start": 235,
+      "end": 236,
+      "line": 8,
+      "col": 37,
+      "endLine": 8,
+      "endCol": 38
+    },
+    "message": "variant name \"a\" is already declared (first at 8:33)",
+    "found": "a"
+  }
+]

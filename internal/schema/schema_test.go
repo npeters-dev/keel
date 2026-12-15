@@ -87,6 +87,9 @@ func TestAccept(t *testing.T) {
 	if body.AcceptsKind(ui("If")) || body.AcceptsKind(ui("For")) {
 		t.Error("For body must not accept If or For")
 	}
+	if body.AcceptsKind(ui("App")) {
+		t.Error("App is never nested")
+	}
 	if body.AcceptsKind(ui("state")) {
 		t.Error("For body must not accept declarations")
 	}

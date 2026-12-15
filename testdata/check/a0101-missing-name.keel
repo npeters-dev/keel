@@ -1,0 +1,6 @@
+(App
+  (VStack
+    (Button :on-click (set n 1))
+    (IconButton :icon (sym trash) :on-click (set n 1))
+    (Input :bind draft)
+    (Checkbox :bind done)))

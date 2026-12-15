@@ -1,0 +1,203 @@
+[
+  {
+    "code": "E0104",
+    "severity": "error",
+    "path": "App/VStack[0]/Text[0]/Text[0]",
+    "span": {
+      "start": 35,
+      "end": 40,
+      "line": 3,
+      "col": 21,
+      "endLine": 3,
+      "endCol": 26
+    },
+    "message": "Text is not allowed in Text, which takes no children",
+    "found": "Text"
+  },
+  {
+    "code": "E0104",
+    "severity": "error",
+    "path": "App/VStack[0]/Button[1]/:label",
+    "span": {
+      "start": 72,
+      "end": 79,
+      "line": 4,
+      "col": 20,
+      "endLine": 4,
+      "endCol": 27
+    },
+    "message": "VStack is not allowed in prop :label of Button",
+    "found": "VStack",
+    "legal": [
+      "list",
+      "record",
+      "sym",
+      "field",
+      "+",
+      "-",
+      "*",
+      "div",
+      "mod",
+      "=",
+      "!=",
+      "\u003c",
+      "\u003c=",
+      "\u003e",
+      "\u003e=",
+      "and",
+      "or",
+      "not",
+      "fmt",
+      "trim",
+      "count",
+      "next-id",
+      "where",
+      "if",
+      "match",
+      "set",
+      "push",
+      "remove",
+      "toggle",
+      "do",
+      "when"
+    ]
+  },
+  {
+    "code": "E0104",
+    "severity": "error",
+    "path": "App/VStack[0]/$2",
+    "span": {
+      "start": 106,
+      "end": 107,
+      "line": 5,
+      "col": 5,
+      "endLine": 5,
+      "endCol": 6
+    },
+    "message": "integer 7 is not allowed in slot \"child\" of VStack",
+    "found": "integer 7",
+    "legal": [
+      "VStack",
+      "HStack",
+      "Text",
+      "Heading",
+      "Button",
+      "IconButton",
+      "Input",
+      "Checkbox",
+      "If",
+      "For"
+    ]
+  },
+  {
+    "code": "E0104",
+    "severity": "error",
+    "path": "App/VStack[0]/Text[3]/:text",
+    "span": {
+      "start": 175,
+      "end": 178,
+      "line": 7,
+      "col": 17,
+      "endLine": 7,
+      "endCol": 20
+    },
+    "message": "keyword :kw is not allowed in prop :text of Text",
+    "found": "keyword :kw",
+    "legal": [
+      "int",
+      "str",
+      "bool",
+      "ident",
+      "list",
+      "record",
+      "sym",
+      "field",
+      "+",
+      "-",
+      "*",
+      "div",
+      "mod",
+      "=",
+      "!=",
+      "\u003c",
+      "\u003c=",
+      "\u003e",
+      "\u003e=",
+      "and",
+      "or",
+      "not",
+      "fmt",
+      "trim",
+      "count",
+      "next-id",
+      "where",
+      "if",
+      "match",
+      "set",
+      "push",
+      "remove",
+      "toggle",
+      "do",
+      "when"
+    ]
+  },
+  {
+    "code": "E0104",
+    "severity": "error",
+    "path": "App/VStack[0]/For[4]/If[0]",
+    "span": {
+      "start": 225,
+      "end": 228,
+      "line": 8,
+      "col": 46,
+      "endLine": 8,
+      "endCol": 49
+    },
+    "message": "If is not allowed in slot \"body\" of For",
+    "found": "If",
+    "legal": [
+      "VStack",
+      "HStack",
+      "Text",
+      "Heading",
+      "Button",
+      "IconButton",
+      "Input",
+      "Checkbox"
+    ]
+  },
+  {
+    "code": "E0107",
+    "severity": "error",
+    "path": "state:s",
+    "span": {
+      "start": 269,
+      "end": 275,
+      "line": 9,
+      "col": 3,
+      "endLine": 9,
+      "endCol": 9
+    },
+    "message": "state is out of order in App: it belongs in slot \"decl\", which comes earlier (order: decl, root)",
+    "found": "state",
+    "legal": [
+      "decl",
+      "root"
+    ]
+  },
+  {
+    "code": "E0101",
+    "severity": "error",
+    "path": "state:s/:type/b[0]",
+    "span": {
+      "start": 298,
+      "end": 300,
+      "line": 9,
+      "col": 32,
+      "endLine": 9,
+      "endCol": 34
+    },
+    "message": "unknown kind \"b\" in slot \"variant\" of Enum",
+    "found": "b"
+  }
+]

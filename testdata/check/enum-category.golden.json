@@ -1,0 +1,27 @@
+[
+  {
+    "code": "E0104",
+    "severity": "error",
+    "path": "theme:brand/token[0]/:category",
+    "span": {
+      "start": 38,
+      "end": 44,
+      "line": 2,
+      "col": 20,
+      "endLine": 2,
+      "endCol": 26
+    },
+    "message": "identifier colour is not allowed in prop :category of token",
+    "found": "identifier colour",
+    "legal": [
+      "space",
+      "extent",
+      "text",
+      "radius",
+      "elevation",
+      "weight",
+      "color",
+      "font"
+    ]
+  }
+]

@@ -8,8 +8,13 @@ type TypeSpec interface {
 
 type basicType string
 
-func (basicType) typeSpec()        {}
-func (b basicType) String() string { return string(b) }
+func (basicType) typeSpec() {}
+func (b basicType) String() string {
+	if b == "Any" {
+		return "any value"
+	}
+	return string(b)
+}
 
 // Basic types.
 var (
@@ -40,7 +45,7 @@ func TVar(name string) TypeSpec { return varType{name} }
 type elemOfType struct{ Prop string }
 
 func (elemOfType) typeSpec()        {}
-func (e elemOfType) String() string { return "elem(:" + e.Prop + ")" }
+func (e elemOfType) String() string { return "an item of :" + e.Prop }
 
 // TElemOf is the element type of the list-typed sibling prop.
 func TElemOf(prop string) TypeSpec { return elemOfType{prop} }
@@ -48,7 +53,7 @@ func TElemOf(prop string) TypeSpec { return elemOfType{prop} }
 type ofPropType struct{ Prop string }
 
 func (ofPropType) typeSpec()        {}
-func (o ofPropType) String() string { return "type(:" + o.Prop + ")" }
+func (o ofPropType) String() string { return "the type given by :" + o.Prop }
 
 // TOfProp is the type denoted by the sibling type-expression prop.
 func TOfProp(prop string) TypeSpec { return ofPropType{prop} }
@@ -56,7 +61,7 @@ func TOfProp(prop string) TypeSpec { return ofPropType{prop} }
 type ofChildType struct{ Role string }
 
 func (ofChildType) typeSpec()        {}
-func (o ofChildType) String() string { return "child(" + o.Role + ")" }
+func (o ofChildType) String() string { return "the type of the " + o.Role }
 
 // TOfChild is the type of the expression in the named child slot.
 func TOfChild(role string) TypeSpec { return ofChildType{role} }

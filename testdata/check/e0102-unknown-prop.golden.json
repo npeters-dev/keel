@@ -1,0 +1,149 @@
+[
+  {
+    "code": "E0102",
+    "severity": "error",
+    "path": "App/VStack[0]",
+    "span": {
+      "start": 15,
+      "end": 20,
+      "line": 2,
+      "col": 11,
+      "endLine": 2,
+      "endCol": 16
+    },
+    "message": "VStack has no prop :gapp",
+    "found": ":gapp",
+    "legal": [
+      ":id",
+      ":padding",
+      ":margin",
+      ":w",
+      ":h",
+      ":grow",
+      ":bg",
+      ":radius",
+      ":elevation",
+      ":gap",
+      ":align",
+      ":justify",
+      ":note"
+    ],
+    "fix": {
+      "kind": "rename",
+      "message": "did you mean :gap?",
+      "prop": ":gapp",
+      "suggestion": ":gap",
+      "edits": [
+        {
+          "start": 15,
+          "end": 20,
+          "text": ":gap"
+        }
+      ]
+    }
+  },
+  {
+    "code": "E0102",
+    "severity": "error",
+    "path": "App/VStack[0]",
+    "span": {
+      "start": 23,
+      "end": 29,
+      "line": 2,
+      "col": 19,
+      "endLine": 2,
+      "endCol": 25
+    },
+    "message": "VStack has no prop :color",
+    "found": ":color",
+    "legal": [
+      ":id",
+      ":padding",
+      ":margin",
+      ":w",
+      ":h",
+      ":grow",
+      ":bg",
+      ":radius",
+      ":elevation",
+      ":gap",
+      ":align",
+      ":justify",
+      ":note"
+    ]
+  },
+  {
+    "code": "E0102",
+    "severity": "error",
+    "path": "App/VStack[0]/Button[0]",
+    "span": {
+      "start": 58,
+      "end": 66,
+      "line": 3,
+      "col": 25,
+      "endLine": 3,
+      "endCol": 33
+    },
+    "message": "Button has no prop :onclick",
+    "found": ":onclick",
+    "legal": [
+      ":id",
+      ":label",
+      ":disabled",
+      ":on-click",
+      ":padding",
+      ":margin",
+      ":w",
+      ":h",
+      ":grow",
+      ":bg",
+      ":radius",
+      ":elevation",
+      ":note"
+    ],
+    "fix": {
+      "kind": "rename",
+      "message": "did you mean :on-click?",
+      "prop": ":onclick",
+      "suggestion": ":on-click",
+      "edits": [
+        {
+          "start": 58,
+          "end": 66,
+          "text": ":on-click"
+        }
+      ]
+    }
+  },
+  {
+    "code": "E0102",
+    "severity": "error",
+    "path": "App/VStack[0]/Text[1]",
+    "span": {
+      "start": 118,
+      "end": 122,
+      "line": 4,
+      "col": 21,
+      "endLine": 4,
+      "endCol": 25
+    },
+    "message": "Text has no prop :gap",
+    "found": ":gap",
+    "legal": [
+      ":id",
+      ":text",
+      ":padding",
+      ":margin",
+      ":w",
+      ":h",
+      ":grow",
+      ":bg",
+      ":radius",
+      ":elevation",
+      ":size",
+      ":weight",
+      ":tone",
+      ":note"
+    ]
+  }
+]

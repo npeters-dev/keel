@@ -1,0 +1,21 @@
+[
+  {
+    "code": "E0105",
+    "severity": "error",
+    "path": "App/If[0]",
+    "span": {
+      "start": 7,
+      "end": 10,
+      "line": 2,
+      "col": 3,
+      "endLine": 2,
+      "endCol": 6
+    },
+    "message": "If needs at least 1 in slot \"then\", found 0",
+    "expected": "at least 1",
+    "found": "0",
+    "legal": [
+      "then"
+    ]
+  }
+]

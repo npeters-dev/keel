@@ -1,0 +1,6 @@
+(App
+  (Text :text "a")
+  (state :name a :type Int :init 0)
+  (If :test true
+    (else (Text :text "b"))
+    (then (Text :text "a"))))
