@@ -245,3 +245,52 @@ func TestCheckStagesStructureBeforeTypes(t *testing.T) {
 		t.Errorf("expected only the parse error:\n%s", out)
 	}
 }
+
+func TestBuildWritesThePage(t *testing.T) {
+	dir := t.TempDir()
+	code, out, errs := runCLI("build", "-o", dir, "../../examples/counter.keel")
+	if code != 0 || out != "" {
+		t.Fatalf("exit %d out %q err %q", code, out, errs)
+	}
+	for _, name := range []string{"index.html", "app.css", "app.js"} {
+		b, err := os.ReadFile(filepath.Join(dir, name))
+		if err != nil || len(b) == 0 {
+			t.Errorf("%s: %v", name, err)
+		}
+	}
+	html, _ := os.ReadFile(filepath.Join(dir, "index.html"))
+	if !strings.Contains(string(html), "<title>Counter</title>") {
+		t.Error("index.html lacks the title")
+	}
+}
+
+func TestBuildReportsDiagnosticsAndWritesNothing(t *testing.T) {
+	dir := filepath.Join(t.TempDir(), "out")
+	p := tempFile(t, `(App (state :name n :type Int :init "x") (Text :text "x"))`)
+	code, out, _ := runCLI("build", "-o", dir, p)
+	if code != 1 || !strings.Contains(out, "E0201") {
+		t.Fatalf("exit %d out %q", code, out)
+	}
+	if _, err := os.Stat(dir); err == nil {
+		t.Error("nothing may be written when the program has errors")
+	}
+	// a parse error is reported too
+	bad := tempFile(t, `(App (Text :text "x")`)
+	if code, out, _ := runCLI("build", "-o", dir, bad); code != 1 || !strings.Contains(out, "E0004") {
+		t.Errorf("exit %d out %q", code, out)
+	}
+}
+
+func TestBuildSaysWhenCodeGenerationCannotYetDoIt(t *testing.T) {
+	dir := filepath.Join(t.TempDir(), "out")
+	code, _, errs := runCLI("build", "-o", dir, "../../examples/todo.keel")
+	if code != 2 || !strings.Contains(errs, "does not support yet") || !strings.Contains(errs, "For") {
+		t.Errorf("exit %d err %q", code, errs)
+	}
+	if _, err := os.Stat(dir); err == nil {
+		t.Error("nothing may be written when generation fails")
+	}
+	if code, _, _ := runCLI("build"); code != 2 {
+		t.Errorf("usage: exit %d", code)
+	}
+}

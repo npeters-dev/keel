@@ -50,6 +50,7 @@ func Validate() []error {
 			if p.CSS == "" || p.Class == "" {
 				add("group %s: prop %q needs CSS and Class", g.Name, p.Key)
 			}
+			errs = append(errs, validateCSSProp(fmt.Sprintf("group %s prop %s", g.Name, p.Key), p)...)
 			errs = append(errs, validatePropType(fmt.Sprintf("group %s prop %s", g.Name, p.Key), p.Type)...)
 		}
 	}
@@ -131,6 +132,7 @@ func validateKind(k *KindDef) []error {
 			add("prop %q: A11y props must be required", p.Key)
 		}
 		errs = append(errs, validatePropType(fmt.Sprintf("%s prop %s", k.Head, p.Key), p.Type)...)
+		errs = append(errs, validateCSSProp(k.Head+" prop "+p.Key, p)...)
 	}
 	if k.OpenProps != nil {
 		errs = append(errs, validatePropType(k.Head+" open props", k.OpenProps)...)
@@ -225,11 +227,43 @@ func validateKind(k *KindDef) []error {
 	if k.HTML != nil && k.HTML.Tag == "" {
 		add("HTML spec without a tag")
 	}
+	if h := k.HTML; h != nil {
+		if h.Content != "" {
+			if _, ok := k.Prop(h.Content); !ok {
+				add("HTML content prop %q does not exist", h.Content)
+			}
+		}
+		for _, b := range h.BoolAttrs {
+			if _, ok := k.Prop(b); !ok {
+				add("HTML boolean attribute prop %q does not exist", b)
+			}
+		}
+	}
 	if k.HTML != nil && k.Emit != "" {
 		add("declares both an HTML spec and an Emit hook")
 	}
 	if k.Class == ClassUI && k.HTML == nil && k.Emit == "" {
 		add("UI kinds need an HTML spec or an Emit hook")
+	}
+	return errs
+}
+
+// validateCSSProp checks the CSS mapping of a prop: a Class needs a CSS
+// property, and a Bool prop with a Class needs the value applied when true.
+func validateCSSProp(where string, p PropDef) []error {
+	var errs []error
+	if p.Class != "" && p.CSS == "" {
+		errs = append(errs, fmt.Errorf("%s: Class without CSS", where))
+	}
+	if v, isValue := p.Type.(Value); isValue && p.Class != "" {
+		if b, _ := BasicName(v.T); b == "Bool" && p.CSSTrue == "" {
+			errs = append(errs, fmt.Errorf("%s: a Bool class prop needs CSSTrue", where))
+		}
+	}
+	if p.CSSTrue != "" {
+		if v, isValue := p.Type.(Value); !isValue || func() bool { b, _ := BasicName(v.T); return b != "Bool" }() {
+			errs = append(errs, fmt.Errorf("%s: CSSTrue is only for Bool props", where))
+		}
 	}
 	return errs
 }

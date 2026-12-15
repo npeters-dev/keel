@@ -93,8 +93,9 @@ type PropDef struct {
 	Type     PropType
 	Required bool
 	A11y     bool   // a missing required prop is an accessibility error (A0101), not E0103
-	CSS      string // CSS property for style-group props
-	Class    string // atomic class prefix for style-group props
+	CSS      string // CSS property for style props
+	Class    string // atomic class prefix for style props
+	CSSTrue  string // Bool props with a Class: the CSS value applied when true
 	Doc      string
 }
 
@@ -126,9 +127,11 @@ type Attr struct{ Name, Value string }
 
 // HTMLSpec describes the element a simple kind renders to.
 type HTMLSpec struct {
-	Tag   string
-	Class string
-	Attrs []Attr
+	Tag       string
+	Class     string
+	Attrs     []Attr   // fixed attributes
+	Content   string   // the prop whose value is the element's text content
+	BoolAttrs []string // props written as boolean attributes, such as disabled
 }
 
 // KindDef describes one node kind.

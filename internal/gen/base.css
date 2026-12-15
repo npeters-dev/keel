@@ -1,0 +1,18 @@
+*,*::before,*::after{box-sizing:border-box}
+body{margin:0;font-family:var(--font-body);font-size:var(--text-3);line-height:1.5;color:var(--color-text);background:var(--color-surface)}
+p,h1,h2,h3,h4,h5,h6{margin:0}
+h1,h2,h3,h4,h5,h6{font-weight:var(--weight-bold);line-height:1.25}
+h1{font-size:var(--text-7)}
+h2{font-size:var(--text-6)}
+h3{font-size:var(--text-5)}
+h4{font-size:var(--text-4)}
+h5,h6{font-size:var(--text-3)}
+.v-stack{display:flex;flex-direction:column}
+.h-stack{display:flex;flex-direction:row;align-items:center}
+:focus-visible{outline:2px solid var(--color-focus);outline-offset:2px}
+button{font:inherit;color:inherit;display:inline-flex;align-items:center;justify-content:center;gap:var(--space-2);padding:var(--space-2) var(--space-4);border:1px solid var(--color-border);border-radius:var(--radius-2);background:var(--color-surface);cursor:pointer}
+button:hover:not(:disabled){background:var(--color-surface-alt)}
+button:disabled{opacity:.5;cursor:not-allowed}
+button svg{width:1em;height:1em;fill:none;stroke:currentColor;stroke-width:2}
+input[type=text]{font:inherit;color:inherit;padding:var(--space-2) var(--space-3);border:1px solid var(--color-border);border-radius:var(--radius-2);background:var(--color-surface)}
+label{display:inline-flex;align-items:center;gap:var(--space-2)}

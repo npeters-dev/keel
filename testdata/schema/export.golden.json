@@ -195,6 +195,9 @@
             },
             "const": true
           },
+          "css": "flex-wrap",
+          "class": "wrap",
+          "cssTrue": "wrap",
           "doc": "Allow children to wrap onto several lines."
         }
       ],
@@ -261,7 +264,8 @@
         "type"
       ],
       "html": {
-        "tag": "p"
+        "tag": "p",
+        "content": "text"
       }
     },
     {
@@ -378,6 +382,10 @@
             "type",
             "button"
           ]
+        ],
+        "content": "label",
+        "boolAttrs": [
+          "disabled"
         ]
       }
     },
@@ -2540,6 +2548,7 @@
           },
           "css": "flex-grow",
           "class": "grow",
+          "cssTrue": "1",
           "doc": "Grow to fill free space in a stack."
         },
         {

@@ -1,0 +1,66 @@
+(keel :version 1)
+
+(type :name Item (Record :id Int :name Str :done Bool))
+
+(App :title "Expressions"
+  (state :name n :type Int :init 7)
+  (state :name s :type Str :init "  hi  ")
+  (state :name items :type (List Item)
+    :init (list
+      (record :id 1 :name "a" :done false)
+      (record :id 5 :name "b" :done true)))
+  (state :name mode :type (Enum a b c) :init (sym a))
+  (state :name flag :type Bool :init false)
+  (state :name cfg :type (Record :a Int :b (Record :c Int))
+    :init (record :a 1 :b (record :c 2)))
+  (derived :name arith
+    (fmt "{} {} {} {} {}" (+ n 1) (- n 10) (* n 3) (div n 2) (mod n 4)))
+  (derived :name cmp (fmt "{} {} {} {}" (< n 8) (>= n 8) (= n 7) (!= s "hi")))
+  (derived :name logic
+    (fmt "{} {} {}" (and true flag) (or false flag) (not flag)))
+  (derived :name shown (fmt "[{}] {}" (trim s) n))
+  (derived :name opens (where :in items :as i (not (field i done))))
+  (derived :name info
+    (fmt "{} {} {}" (count items) (count opens) (next-id items)))
+  (derived :name picked
+    (match mode (case (sym a) "A") (case (sym b) "B") (case (sym c) "C")))
+  (derived :name chosen (if flag "yes" "no"))
+  (derived :name same (fmt "{} {}" (= items items) (= items opens)))
+  (derived :name nested (fmt "{}" (field (field cfg b) c)))
+  (action :name bump (set n (+ n 1)))
+  (action :name next-mode (set mode (sym b)))
+  (action :name add
+    (push items (record :id (next-id items) :name "c" :done false)))
+  (action :name drop (remove items (record :id 1 :name "x" :done true)))
+  (action :name flip (toggle flag))
+  (action :name deep (set (field (field cfg b) c) 9))
+  (action :name multi (do (set n 1) (set n (+ n n)) (when flag (set s "w"))))
+  (action :name two (do (add) (add)))
+  (action :name branch (if flag (set n 100) (set n 200)))
+  (action :name by-mode
+    (match mode
+      (case (sym a) (set n 10))
+      (case (sym b) (set n 20))
+      (case (sym c) (set n 30))))
+  (VStack :padding 4 :gap 2
+    (Heading :level 2 :text "Expressions")
+    (Text :text arith)
+    (Text :text cmp)
+    (Text :text logic)
+    (Text :text shown)
+    (Text :text info)
+    (Text :text picked)
+    (Text :text chosen)
+    (Text :text same)
+    (Text :text nested)
+    (HStack :wrap true :gap 1 :align (sym stretch) :justify (sym between)
+      (Button :label "bump" :on-click (bump))
+      (Button :label "mode" :on-click (next-mode))
+      (Button :label "add" :on-click (add))
+      (Button :label "drop" :on-click (drop))
+      (Button :label "flip" :on-click (flip))
+      (Button :label "deep" :on-click (deep))
+      (Button :label "multi" :on-click (multi))
+      (Button :label "two" :on-click (two))
+      (Button :label "branch" :on-click (branch))
+      (Button :label "by-mode" :on-click (by-mode)))))

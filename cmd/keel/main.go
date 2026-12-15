@@ -14,6 +14,7 @@ import (
 	"github.com/npeters-dev/keel/internal/check"
 	"github.com/npeters-dev/keel/internal/diag"
 	"github.com/npeters-dev/keel/internal/format"
+	"github.com/npeters-dev/keel/internal/gen"
 	"github.com/npeters-dev/keel/internal/ir"
 	"github.com/npeters-dev/keel/internal/schema"
 	"github.com/npeters-dev/keel/internal/syntax"
@@ -35,6 +36,7 @@ const usage = `usage: keel <command> [args]
 
 commands:
   check <file>              parse and check a file against the schema
+  build [-o dir] <file>     compile a file to index.html, app.css and app.js (default dir: dist)
   fmt [-w] <file>           print the canonical form of a file (-w rewrites it)
   schema [--kind K]         print the language schema as JSON
   schema --diagnostics      print the diagnostic code catalogue as JSON
@@ -54,6 +56,8 @@ func run(args []string, stdout, stderr io.Writer) int {
 		return runCheck(args[1:], stdout, stderr)
 	case "schema":
 		return runSchema(args[1:], stdout, stderr)
+	case "build":
+		return runBuild(args[1:], stdout, stderr)
 	case "fmt":
 		return runFmt(args[1:], stdout, stderr)
 	case "parse":
@@ -163,6 +167,55 @@ func checkSource(src *ir.Source) []diag.Diagnostic {
 	}
 	diag.Sort(ds)
 	return ds
+}
+
+func runBuild(args []string, stdout, stderr io.Writer) int {
+	fs := flag.NewFlagSet("build", flag.ContinueOnError)
+	fs.SetOutput(stderr)
+	outDir := fs.String("o", "dist", "output directory")
+	if err := fs.Parse(args); err != nil {
+		return exitUsage
+	}
+	if fs.NArg() != 1 {
+		fmt.Fprint(stderr, "usage: keel build [-o dir] <file>\n")
+		return exitUsage
+	}
+	src, err := load(fs.Arg(0))
+	if err != nil {
+		fmt.Fprintf(stderr, "keel: %v\n", err)
+		return exitUsage
+	}
+	tree, ds := syntax.Parse(src)
+	if diag.HasErrors(ds) {
+		writeDiagnostics(stdout, checkSource(src))
+		return exitDiag
+	}
+	typed, more := check.Check(tree, theme.Default())
+	if diag.HasErrors(more) {
+		diag.Sort(more)
+		writeDiagnostics(stdout, more)
+		return exitDiag
+	}
+	out, err := gen.Generate(typed, theme.Default())
+	if err != nil {
+		fmt.Fprintf(stderr, "keel: %v\n", err)
+		return exitUsage
+	}
+	if err := os.MkdirAll(*outDir, 0o755); err != nil {
+		fmt.Fprintf(stderr, "keel: %v\n", err)
+		return exitUsage
+	}
+	files := []struct {
+		name string
+		data []byte
+	}{{"index.html", out.HTML}, {"app.css", out.CSS}, {"app.js", out.JS}}
+	for _, f := range files {
+		if err := writeFileAtomic(filepath.Join(*outDir, f.name), f.data); err != nil {
+			fmt.Fprintf(stderr, "keel: %v\n", err)
+			return exitUsage
+		}
+	}
+	return exitOK
 }
 
 func runSchema(args []string, stdout, stderr io.Writer) int {

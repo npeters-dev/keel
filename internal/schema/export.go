@@ -36,6 +36,7 @@ type jsonProp struct {
 	A11y     bool         `json:"a11y,omitempty"`
 	CSS      string       `json:"css,omitempty"`
 	Class    string       `json:"class,omitempty"`
+	CSSTrue  string       `json:"cssTrue,omitempty"`
 	Doc      string       `json:"doc,omitempty"`
 }
 
@@ -67,9 +68,11 @@ type jsonDeclares struct {
 }
 
 type jsonHTML struct {
-	Tag   string      `json:"tag"`
-	Class string      `json:"class,omitempty"`
-	Attrs [][2]string `json:"attrs,omitempty"`
+	Tag       string      `json:"tag"`
+	Class     string      `json:"class,omitempty"`
+	Attrs     [][2]string `json:"attrs,omitempty"`
+	Content   string      `json:"content,omitempty"`
+	BoolAttrs []string    `json:"boolAttrs,omitempty"`
 }
 
 type jsonKind struct {
@@ -160,7 +163,7 @@ func exportProps(props []PropDef) []jsonProp {
 	for _, p := range props {
 		out = append(out, jsonProp{
 			Key: p.Key, Type: exportPropType(p.Type), Required: p.Required, A11y: p.A11y,
-			CSS: p.CSS, Class: p.Class, Doc: p.Doc,
+			CSS: p.CSS, Class: p.Class, CSSTrue: p.CSSTrue, Doc: p.Doc,
 		})
 	}
 	return out
@@ -193,7 +196,7 @@ func exportKind(k *KindDef) jsonKind {
 		jk.Declares = &jsonDeclares{NameProp: d.NameProp, Space: string(d.Space), Type: exportType(d.Type), Callable: d.Callable}
 	}
 	if h := k.HTML; h != nil {
-		jh := &jsonHTML{Tag: h.Tag, Class: h.Class}
+		jh := &jsonHTML{Tag: h.Tag, Class: h.Class, Content: h.Content, BoolAttrs: h.BoolAttrs}
 		for _, a := range h.Attrs {
 			jh.Attrs = append(jh.Attrs, [2]string{a.Name, a.Value})
 		}
