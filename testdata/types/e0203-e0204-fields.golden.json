@@ -1,0 +1,102 @@
+[
+  {
+    "code": "E0203",
+    "severity": "error",
+    "path": "derived:a/field[0]/$0",
+    "span": {
+      "start": 177,
+      "end": 178,
+      "line": 6,
+      "col": 27,
+      "endLine": 6,
+      "endCol": 28
+    },
+    "message": "field access needs a record, found Int",
+    "expected": "record",
+    "found": "Int"
+  },
+  {
+    "code": "E0204",
+    "severity": "error",
+    "path": "derived:b/count[0]/where[0]/field[0]/$1",
+    "span": {
+      "start": 242,
+      "end": 245,
+      "line": 7,
+      "col": 59,
+      "endLine": 7,
+      "endCol": 62
+    },
+    "message": "Todo has no field \"dne\"",
+    "found": "dne",
+    "legal": [
+      "id",
+      "text",
+      "done"
+    ],
+    "fix": {
+      "kind": "rename",
+      "message": "did you mean done?",
+      "suggestion": "done",
+      "edits": [
+        {
+          "start": 242,
+          "end": 245,
+          "text": "done"
+        }
+      ]
+    }
+  },
+  {
+    "code": "E0204",
+    "severity": "error",
+    "path": "derived:c/count[0]/where[0]/field[0]/$1",
+    "span": {
+      "start": 308,
+      "end": 311,
+      "line": 8,
+      "col": 59,
+      "endLine": 8,
+      "endCol": 62
+    },
+    "message": "Todo has no field \"tex\"",
+    "found": "tex",
+    "legal": [
+      "id",
+      "text",
+      "done"
+    ],
+    "fix": {
+      "kind": "rename",
+      "message": "did you mean text?",
+      "suggestion": "text",
+      "edits": [
+        {
+          "start": 308,
+          "end": 311,
+          "text": "text"
+        }
+      ]
+    }
+  },
+  {
+    "code": "E0204",
+    "severity": "error",
+    "path": "action:make/push[0]/record[0]",
+    "span": {
+      "start": 389,
+      "end": 395,
+      "line": 10,
+      "col": 53,
+      "endLine": 10,
+      "endCol": 59
+    },
+    "message": "Todo has no field \"extra\"",
+    "found": "extra",
+    "legal": [
+      "id",
+      "text",
+      "done"
+    ]
+  }
+]

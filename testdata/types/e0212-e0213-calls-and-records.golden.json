@@ -1,0 +1,67 @@
+[
+  {
+    "code": "E0212",
+    "severity": "error",
+    "path": "action:caller/do[0]/toggle-one[0]",
+    "span": {
+      "start": 218,
+      "end": 229,
+      "line": 7,
+      "col": 9,
+      "endLine": 7,
+      "endCol": 20
+    },
+    "message": "action toggle-one takes 1 argument(s), found 0",
+    "expected": "1",
+    "found": "0"
+  },
+  {
+    "code": "E0212",
+    "severity": "error",
+    "path": "action:caller/do[0]/toggle-one[1]",
+    "span": {
+      "start": 231,
+      "end": 242,
+      "line": 7,
+      "col": 22,
+      "endLine": 7,
+      "endCol": 33
+    },
+    "message": "action toggle-one takes 1 argument(s), found 2",
+    "expected": "1",
+    "found": "2"
+  },
+  {
+    "code": "E0201",
+    "severity": "error",
+    "path": "action:caller/do[0]/toggle-one[1]/$0",
+    "span": {
+      "start": 243,
+      "end": 244,
+      "line": 7,
+      "col": 34,
+      "endLine": 7,
+      "endCol": 35
+    },
+    "message": "type mismatch: expected Todo, found Int",
+    "expected": "Todo",
+    "found": "Int"
+  },
+  {
+    "code": "E0213",
+    "severity": "error",
+    "path": "action:caller/do[0]/toggle-one[2]/record[0]",
+    "span": {
+      "start": 260,
+      "end": 267,
+      "line": 7,
+      "col": 51,
+      "endLine": 7,
+      "endCol": 58
+    },
+    "message": "record literal of Todo is missing \"done\"",
+    "legal": [
+      "done"
+    ]
+  }
+]

@@ -1,0 +1,47 @@
+[
+  {
+    "code": "E0207",
+    "severity": "error",
+    "path": "state:b/:init",
+    "span": {
+      "start": 74,
+      "end": 76,
+      "line": 3,
+      "col": 34,
+      "endLine": 3,
+      "endCol": 36
+    },
+    "message": "a state's initial value must be a literal: a literal, (list ...), (record ...) or (sym ...) of literals",
+    "expected": "a literal, (list ...), (record ...) or (sym ...) of literals"
+  },
+  {
+    "code": "E0207",
+    "severity": "error",
+    "path": "state:c/:init",
+    "span": {
+      "start": 116,
+      "end": 117,
+      "line": 4,
+      "col": 34,
+      "endLine": 4,
+      "endCol": 35
+    },
+    "message": "a state's initial value must be a literal: a literal, (list ...), (record ...) or (sym ...) of literals",
+    "expected": "a literal, (list ...), (record ...) or (sym ...) of literals"
+  },
+  {
+    "code": "E0207",
+    "severity": "error",
+    "path": "state:d/:init",
+    "span": {
+      "start": 159,
+      "end": 164,
+      "line": 5,
+      "col": 41,
+      "endLine": 5,
+      "endCol": 46
+    },
+    "message": "a state's initial value must be a literal: a literal, (list ...), (record ...) or (sym ...) of literals",
+    "expected": "a literal, (list ...), (record ...) or (sym ...) of literals"
+  }
+]

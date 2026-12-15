@@ -1,0 +1,77 @@
+[
+  {
+    "code": "E0401",
+    "severity": "error",
+    "path": "action:a/do[0]/set[0]/$0",
+    "span": {
+      "start": 149,
+      "end": 150,
+      "line": 6,
+      "col": 14,
+      "endLine": 6,
+      "endCol": 15
+    },
+    "message": "d is not writable: d is derived, so it is read-only; write the state it is computed from",
+    "found": "d"
+  },
+  {
+    "code": "E0401",
+    "severity": "error",
+    "path": "action:a/do[0]/set[1]/+[0]",
+    "span": {
+      "start": 167,
+      "end": 169,
+      "line": 7,
+      "col": 14,
+      "endLine": 7,
+      "endCol": 16
+    },
+    "message": "this expression is not writable: a path is a name or a (field ...) chain such as (field t done)",
+    "found": "this expression"
+  },
+  {
+    "code": "E0401",
+    "severity": "error",
+    "path": "action:b/set[0]/$0",
+    "span": {
+      "start": 229,
+      "end": 230,
+      "line": 8,
+      "col": 50,
+      "endLine": 8,
+      "endCol": 51
+    },
+    "message": "p is not writable: an action parameter is a copy of the argument; write a state or a row of a For instead",
+    "found": "p"
+  },
+  {
+    "code": "E0401",
+    "severity": "error",
+    "path": "action:c/set[0]/count[0]",
+    "span": {
+      "start": 258,
+      "end": 264,
+      "line": 9,
+      "col": 24,
+      "endLine": 9,
+      "endCol": 30
+    },
+    "message": "this expression is not writable: a path is a name or a (field ...) chain such as (field t done)",
+    "found": "this expression"
+  },
+  {
+    "code": "E0401",
+    "severity": "error",
+    "path": "action:e/set[0]/count[0]",
+    "span": {
+      "start": 322,
+      "end": 328,
+      "line": 10,
+      "col": 24,
+      "endLine": 10,
+      "endCol": 30
+    },
+    "message": "this expression is not writable: a path is a name or a (field ...) chain such as (field t done)",
+    "found": "this expression"
+  }
+]

@@ -1,0 +1,11 @@
+(App
+  (state :name n :type Int :init "zero")
+  (state :name s :type Str :init "")
+  (derived :name sum (+ n s))
+  (derived :name picked (if true 1 "two"))
+  (derived :name same (= n s))
+  (derived :name act (set n 1))
+  (derived :name bad (count n))
+  (action :name wrong (+ n 1))
+  (action :name inner (set n "x"))
+  (Text :text "x"))

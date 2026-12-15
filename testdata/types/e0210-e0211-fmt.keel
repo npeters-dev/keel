@@ -1,0 +1,8 @@
+(App
+  (state :name n :type Int :init 0)
+  (state :name xs :type (List Int) :init (list))
+  (derived :name few (fmt "{} and {}" n))
+  (derived :name many (fmt "none" n))
+  (derived :name list (fmt "{}" xs))
+  (derived :name good (fmt "{} of {}" n "x"))
+  (Text :text "x"))

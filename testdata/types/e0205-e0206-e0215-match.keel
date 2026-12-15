@@ -1,0 +1,10 @@
+(App
+  (state :name filter :type (Enum all active done) :init (sym all))
+  (state :name n :type Int :init 0)
+  (derived :name partial (match filter (case (sym all) 1) (case (sym active) 2)))
+  (derived :name unknown (match filter (case (sym all) 1) (case (sym activ) 2) (case (sym done) 3)))
+  (derived :name twice (match filter (case (sym all) 1) (case (sym all) 2) (case (sym active) 3) (case (sym done) 4)))
+  (derived :name notenum (match n (case (sym all) 1)))
+  (derived :name mixed (match filter (case (sym all) 1) (case (sym active) "two") (case (sym done) 3)))
+  (state :name bad :type (Enum a b) :init (sym c))
+  (Text :text "x"))

@@ -65,3 +65,42 @@ func (o ofChildType) String() string { return "the type of the " + o.Role }
 
 // TOfChild is the type of the expression in the named child slot.
 func TOfChild(role string) TypeSpec { return ofChildType{role} }
+
+// Inspection helpers for consumers of the table (the type checker).
+
+// BasicName returns "Int", "Str", "Bool", "Action", "Any" or "Displayable"
+// for a basic spec.
+func BasicName(t TypeSpec) (string, bool) {
+	b, ok := t.(basicType)
+	return string(b), ok
+}
+
+// ListElem returns the element spec of (List elem).
+func ListElem(t TypeSpec) (TypeSpec, bool) {
+	l, ok := t.(listType)
+	return l.Elem, ok
+}
+
+// VarName returns the name of a type variable.
+func VarName(t TypeSpec) (string, bool) {
+	v, ok := t.(varType)
+	return v.Name, ok
+}
+
+// ElemOfProp returns the prop named by TElemOf.
+func ElemOfProp(t TypeSpec) (string, bool) {
+	e, ok := t.(elemOfType)
+	return e.Prop, ok
+}
+
+// OfPropName returns the prop named by TOfProp.
+func OfPropName(t TypeSpec) (string, bool) {
+	o, ok := t.(ofPropType)
+	return o.Prop, ok
+}
+
+// OfChildRole returns the slot role named by TOfChild.
+func OfChildRole(t TypeSpec) (string, bool) {
+	o, ok := t.(ofChildType)
+	return o.Role, ok
+}

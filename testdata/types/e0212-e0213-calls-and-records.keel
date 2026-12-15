@@ -1,0 +1,8 @@
+(type :name Todo (Record :id Int :text Str :done Bool))
+
+(App
+  (state :name todos :type (List Todo) :init (list))
+  (action :name toggle-one (param :name t :type Todo) (remove todos t))
+  (action :name caller
+    (do (toggle-one) (toggle-one 1 2) (toggle-one (record :id 1 :text "x"))))
+  (Text :text "x"))

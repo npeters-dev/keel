@@ -1,0 +1,8 @@
+(App
+  (state :name n :type Int :init 0)
+  (action :name a (do (set n 1) (b)))
+  (action :name b (c))
+  (action :name c (a))
+  (action :name self (self))
+  (action :name ok (set n 2))
+  (Text :text "x"))

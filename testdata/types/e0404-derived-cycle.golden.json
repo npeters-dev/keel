@@ -1,0 +1,40 @@
+[
+  {
+    "code": "E0404",
+    "severity": "error",
+    "path": "derived:c/+[0]/$0",
+    "span": {
+      "start": 83,
+      "end": 84,
+      "line": 4,
+      "col": 23,
+      "endLine": 4,
+      "endCol": 24
+    },
+    "message": "derived values depend on each other in a cycle: a -\u003e b -\u003e c -\u003e a",
+    "legal": [
+      "a",
+      "b",
+      "c",
+      "a"
+    ]
+  },
+  {
+    "code": "E0404",
+    "severity": "error",
+    "path": "derived:self/+[0]/$0",
+    "span": {
+      "start": 114,
+      "end": 118,
+      "line": 5,
+      "col": 26,
+      "endLine": 5,
+      "endCol": 30
+    },
+    "message": "derived values depend on each other in a cycle: self -\u003e self",
+    "legal": [
+      "self",
+      "self"
+    ]
+  }
+]

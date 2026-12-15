@@ -1,0 +1,7 @@
+(App
+  (state :name a :type Int :init 0)
+  (state :name b :type Int :init (+ 1 2))
+  (state :name c :type Int :init a)
+  (state :name d :type (List Int) :init (list 1 (+ 1 1)))
+  (state :name e :type (List Int) :init (list 1 2))
+  (Text :text "x"))

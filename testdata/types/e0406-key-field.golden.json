@@ -1,0 +1,124 @@
+[
+  {
+    "code": "E0406",
+    "severity": "error",
+    "path": "derived:b/next-id[0]/$0",
+    "span": {
+      "start": 414,
+      "end": 418,
+      "line": 11,
+      "col": 29,
+      "endLine": 11,
+      "endCol": 33
+    },
+    "message": "Tag needs a field \"id\" (next-id computes the next id from an Int id field; it must be an Int or Str field)",
+    "expected": "id"
+  },
+  {
+    "code": "E0406",
+    "severity": "error",
+    "path": "derived:c/next-id[0]/$0",
+    "span": {
+      "start": 449,
+      "end": 453,
+      "line": 12,
+      "col": 29,
+      "endLine": 12,
+      "endCol": 33
+    },
+    "message": "Int needs a field \"id\" (next-id computes the next id from an Int id field)",
+    "expected": "id"
+  },
+  {
+    "code": "E0406",
+    "severity": "error",
+    "path": "derived:d/next-id[0]/$0",
+    "span": {
+      "start": 484,
+      "end": 488,
+      "line": 13,
+      "col": 29,
+      "endLine": 13,
+      "endCol": 33
+    },
+    "message": "Bad needs a field \"id\" (next-id computes the next id from an Int id field; it must be an Int or Str field)",
+    "expected": "id"
+  },
+  {
+    "code": "E0201",
+    "severity": "error",
+    "path": "derived:e/next-id[0]/$0",
+    "span": {
+      "start": 519,
+      "end": 520,
+      "line": 14,
+      "col": 29,
+      "endLine": 14,
+      "endCol": 30
+    },
+    "message": "type mismatch: expected a list, found Int",
+    "expected": "a list",
+    "found": "Int"
+  },
+  {
+    "code": "E0406",
+    "severity": "error",
+    "path": "action:r2/remove[0]/$1",
+    "span": {
+      "start": 645,
+      "end": 646,
+      "line": 16,
+      "col": 59,
+      "endLine": 16,
+      "endCol": 60
+    },
+    "message": "Tag needs a field \"id\" (remove matches items by their key field; it must be an Int or Str field)",
+    "expected": "id"
+  },
+  {
+    "code": "E0204",
+    "severity": "error",
+    "path": "action:r4/remove[0]/:by",
+    "span": {
+      "start": 777,
+      "end": 780,
+      "line": 18,
+      "col": 58,
+      "endLine": 18,
+      "endCol": 61
+    },
+    "message": "Tag has no field \"nme\"",
+    "found": "nme",
+    "legal": [
+      "name",
+      "count"
+    ],
+    "fix": {
+      "kind": "rename",
+      "message": "did you mean name?",
+      "suggestion": "name",
+      "edits": [
+        {
+          "start": 777,
+          "end": 780,
+          "text": "name"
+        }
+      ]
+    }
+  },
+  {
+    "code": "E0406",
+    "severity": "error",
+    "path": "action:r5/remove[0]/$1",
+    "span": {
+      "start": 822,
+      "end": 823,
+      "line": 19,
+      "col": 33,
+      "endLine": 19,
+      "endCol": 34
+    },
+    "message": "Int needs a field \"id\" (remove matches items by their key field)",
+    "expected": "id"
+  }
+]

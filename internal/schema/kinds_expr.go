@@ -77,11 +77,11 @@ var exprKinds = []KindDef{
 	// comparison
 	{
 		Head: "=", Class: ClassExpr, Doc: "Structural equality of two values of the same type.", Example: `(= remaining 0)`,
-		Children: []Slot{exprSlot("arg", tT, 2, 2)}, Result: TBool,
+		Children: []Slot{exprSlot("arg", tT, 2, 2)}, Result: TBool, Rule: "equality",
 	},
 	{
 		Head: "!=", Class: ClassExpr, Doc: "Structural inequality of two values of the same type.", Example: `(!= (trim draft) "")`,
-		Children: []Slot{exprSlot("arg", tT, 2, 2)}, Result: TBool,
+		Children: []Slot{exprSlot("arg", tT, 2, 2)}, Result: TBool, Rule: "equality",
 	},
 	cmpInt("<", `(< a b)`),
 	cmpInt("<=", `(<= a b)`),

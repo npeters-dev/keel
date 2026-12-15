@@ -1,0 +1,7 @@
+(App
+  (state :name n :type Int :init 0)
+  (derived :name empty (list))
+  (derived :name sym (sym thing))
+  (derived :name rec (record :a 1))
+  (derived :name ok (count (list 1 2)))
+  (Text :text "x"))

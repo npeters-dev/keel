@@ -1,0 +1,130 @@
+[
+  {
+    "code": "E0201",
+    "severity": "error",
+    "path": "state:n/:init",
+    "span": {
+      "start": 38,
+      "end": 44,
+      "line": 2,
+      "col": 34,
+      "endLine": 2,
+      "endCol": 40
+    },
+    "message": "type mismatch: expected Int, found Str",
+    "expected": "Int",
+    "found": "Str"
+  },
+  {
+    "code": "E0201",
+    "severity": "error",
+    "path": "derived:sum/+[0]/$1",
+    "span": {
+      "start": 109,
+      "end": 110,
+      "line": 4,
+      "col": 27,
+      "endLine": 4,
+      "endCol": 28
+    },
+    "message": "type mismatch: expected Int, found Str",
+    "expected": "Int",
+    "found": "Str"
+  },
+  {
+    "code": "E0201",
+    "severity": "error",
+    "path": "derived:picked/if[0]/$2",
+    "span": {
+      "start": 148,
+      "end": 153,
+      "line": 5,
+      "col": 36,
+      "endLine": 5,
+      "endCol": 41
+    },
+    "message": "type mismatch: expected Int, found Str",
+    "expected": "Int",
+    "found": "Str"
+  },
+  {
+    "code": "E0201",
+    "severity": "error",
+    "path": "derived:same/=[0]/$1",
+    "span": {
+      "start": 183,
+      "end": 184,
+      "line": 6,
+      "col": 28,
+      "endLine": 6,
+      "endCol": 29
+    },
+    "message": "type mismatch: expected Int, found Str",
+    "expected": "Int",
+    "found": "Str"
+  },
+  {
+    "code": "E0201",
+    "severity": "error",
+    "path": "derived:act/set[0]",
+    "span": {
+      "start": 208,
+      "end": 212,
+      "line": 7,
+      "col": 22,
+      "endLine": 7,
+      "endCol": 26
+    },
+    "message": "type mismatch: expected a value, found Action (a derived value cannot be an Action; put it in an action instead)",
+    "expected": "a value",
+    "found": "Action"
+  },
+  {
+    "code": "E0201",
+    "severity": "error",
+    "path": "derived:bad/count[0]/$0",
+    "span": {
+      "start": 247,
+      "end": 248,
+      "line": 8,
+      "col": 29,
+      "endLine": 8,
+      "endCol": 30
+    },
+    "message": "type mismatch: expected a list, found Int",
+    "expected": "a list",
+    "found": "Int"
+  },
+  {
+    "code": "E0201",
+    "severity": "error",
+    "path": "action:wrong/+[0]",
+    "span": {
+      "start": 273,
+      "end": 275,
+      "line": 9,
+      "col": 23,
+      "endLine": 9,
+      "endCol": 25
+    },
+    "message": "type mismatch: expected Action, found Int (this position runs an action: use set, push, remove, toggle, do or when, or call a declared action)",
+    "expected": "Action",
+    "found": "Int"
+  },
+  {
+    "code": "E0201",
+    "severity": "error",
+    "path": "action:inner/set[0]/$1",
+    "span": {
+      "start": 311,
+      "end": 314,
+      "line": 10,
+      "col": 30,
+      "endLine": 10,
+      "endCol": 33
+    },
+    "message": "type mismatch: expected Int, found Str",
+    "expected": "Int",
+    "found": "Str"
+  }
+]

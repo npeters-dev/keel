@@ -1,0 +1,40 @@
+[
+  {
+    "code": "E0405",
+    "severity": "error",
+    "path": "action:c/a[0]",
+    "span": {
+      "start": 120,
+      "end": 122,
+      "line": 5,
+      "col": 19,
+      "endLine": 5,
+      "endCol": 21
+    },
+    "message": "actions call each other in a cycle: a -\u003e b -\u003e c -\u003e a",
+    "legal": [
+      "a",
+      "b",
+      "c",
+      "a"
+    ]
+  },
+  {
+    "code": "E0405",
+    "severity": "error",
+    "path": "action:self/self[0]",
+    "span": {
+      "start": 146,
+      "end": 151,
+      "line": 6,
+      "col": 22,
+      "endLine": 6,
+      "endCol": 27
+    },
+    "message": "actions call each other in a cycle: self -\u003e self",
+    "legal": [
+      "self",
+      "self"
+    ]
+  }
+]

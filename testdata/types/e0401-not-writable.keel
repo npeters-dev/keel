@@ -1,0 +1,11 @@
+(App
+  (state :name n :type Int :init 0)
+  (state :name xs :type (List Int) :init (list))
+  (derived :name d (+ n 1))
+  (action :name a
+    (do (set d 5)
+        (set (+ n 1) 2)))
+  (action :name b (param :name p :type Int) (set p 1))
+  (action :name c (set (count (where :in xs :as x (= x 1))) 1))
+  (action :name e (set (count (list 1)) 1))
+  (Text :text "x"))

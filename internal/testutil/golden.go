@@ -35,7 +35,7 @@ func Golden(t *testing.T, path string, got []byte) {
 }
 
 // Glob returns the files matching pattern, failing the test on error.
-func Glob(t *testing.T, pattern string) []string {
+func Glob(t testing.TB, pattern string) []string {
 	t.Helper()
 	files, err := filepath.Glob(pattern)
 	if err != nil {

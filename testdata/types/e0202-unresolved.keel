@@ -1,0 +1,10 @@
+(type :name Todo (Record :id Int :text Strr))
+
+(App
+  (state :name count :type Int :init 0)
+  (state :name items :type (List Itm) :init (list))
+  (derived :name next (+ cont 1))
+  (derived :name plain count)
+  (action :name go (set count (+ count missing)))
+  (derived :name viaAction go)
+  (Text :text "x"))

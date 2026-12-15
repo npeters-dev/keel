@@ -1,0 +1,134 @@
+[
+  {
+    "code": "E0205",
+    "severity": "error",
+    "path": "derived:partial/match[0]",
+    "span": {
+      "start": 134,
+      "end": 140,
+      "line": 4,
+      "col": 26,
+      "endLine": 4,
+      "endCol": 32
+    },
+    "message": "match is not exhaustive: missing \"done\"",
+    "legal": [
+      "done"
+    ]
+  },
+  {
+    "code": "E0205",
+    "severity": "error",
+    "path": "derived:unknown/match[0]",
+    "span": {
+      "start": 216,
+      "end": 222,
+      "line": 5,
+      "col": 26,
+      "endLine": 5,
+      "endCol": 32
+    },
+    "message": "match is not exhaustive: missing \"active\"",
+    "legal": [
+      "active"
+    ]
+  },
+  {
+    "code": "E0206",
+    "severity": "error",
+    "path": "derived:unknown/match[0]/case[1]/sym[0]/$0",
+    "span": {
+      "start": 260,
+      "end": 265,
+      "line": 5,
+      "col": 70,
+      "endLine": 5,
+      "endCol": 75
+    },
+    "message": "(Enum all active done) has no variant \"activ\"",
+    "found": "activ",
+    "legal": [
+      "all",
+      "active",
+      "done"
+    ],
+    "fix": {
+      "kind": "rename",
+      "message": "did you mean active?",
+      "suggestion": "active",
+      "edits": [
+        {
+          "start": 260,
+          "end": 265,
+          "text": "active"
+        }
+      ]
+    }
+  },
+  {
+    "code": "E0215",
+    "severity": "error",
+    "path": "derived:twice/match[0]/case[1]/sym[0]",
+    "span": {
+      "start": 354,
+      "end": 358,
+      "line": 6,
+      "col": 63,
+      "endLine": 6,
+      "endCol": 67
+    },
+    "message": "match already has a case for \"all\"",
+    "found": "all"
+  },
+  {
+    "code": "E0201",
+    "severity": "error",
+    "path": "derived:notenum/match[0]/$0",
+    "span": {
+      "start": 443,
+      "end": 444,
+      "line": 7,
+      "col": 33,
+      "endLine": 7,
+      "endCol": 34
+    },
+    "message": "type mismatch: expected an enum, found Int (match selects by enum variant)",
+    "expected": "an enum",
+    "found": "Int"
+  },
+  {
+    "code": "E0201",
+    "severity": "error",
+    "path": "derived:mixed/match[0]/case[1]/$1",
+    "span": {
+      "start": 541,
+      "end": 546,
+      "line": 8,
+      "col": 76,
+      "endLine": 8,
+      "endCol": 81
+    },
+    "message": "type mismatch: expected Int, found Str",
+    "expected": "Int",
+    "found": "Str"
+  },
+  {
+    "code": "E0206",
+    "severity": "error",
+    "path": "state:bad/:init/$0",
+    "span": {
+      "start": 617,
+      "end": 618,
+      "line": 9,
+      "col": 48,
+      "endLine": 9,
+      "endCol": 49
+    },
+    "message": "(Enum a b) has no variant \"c\"",
+    "found": "c",
+    "legal": [
+      "a",
+      "b"
+    ]
+  }
+]

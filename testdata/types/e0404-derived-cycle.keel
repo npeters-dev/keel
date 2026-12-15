@@ -1,0 +1,7 @@
+(App
+  (derived :name a (+ b 1))
+  (derived :name b (+ c 1))
+  (derived :name c (+ a 1))
+  (derived :name self (+ self 1))
+  (derived :name fine 1)
+  (Text :text "x"))

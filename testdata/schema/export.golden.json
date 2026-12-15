@@ -1539,7 +1539,8 @@
       ],
       "result": {
         "kind": "Bool"
-      }
+      },
+      "rule": "equality"
     },
     {
       "head": "!=",
@@ -1574,7 +1575,8 @@
       ],
       "result": {
         "kind": "Bool"
-      }
+      },
+      "rule": "equality"
     },
     {
       "head": "<",

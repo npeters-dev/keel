@@ -61,22 +61,11 @@ func (s *structure) report(id ir.NodeID, d diag.Diagnostic) {
 }
 
 // headIdent is the span of the head identifier of a list node.
-func (s *structure) headIdent(n *ir.Node) ir.Span {
-	i := n.Span.Start + 1
-	for i < len(s.src.Text) && isSpace(s.src.Text[i]) {
-		i++
-	}
-	return ir.Span{Start: i, End: i + len(n.Head)}
-}
+func (s *structure) headIdent(n *ir.Node) ir.Span { return headIdentSpan(s.src, n) }
 
 // label is the span used to point at a node: "(Head" for lists, the whole
 // atom otherwise.
-func (s *structure) label(n *ir.Node) ir.Span {
-	if n.Kind != ir.List {
-		return n.Span
-	}
-	return ir.Span{Start: n.Span.Start, End: s.headIdent(n).End}
-}
+func (s *structure) label(n *ir.Node) ir.Span { return labelSpan(s.src, n) }
 
 func isSpace(c byte) bool { return c == ' ' || c == '\t' || c == '\r' || c == '\n' }
 

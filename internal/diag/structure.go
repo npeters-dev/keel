@@ -127,3 +127,10 @@ func E0302WrongTokenForm(src *ir.Source, sp ir.Span, category, expected, found s
 func E0311InvalidTokenValue(src *ir.Source, sp ir.Span, reason string) Diagnostic {
 	return New(src, "E0311", sp, "invalid token value: "+reason)
 }
+
+// E0110 variant: the name is reserved by the language.
+func E0110ReservedName(src *ir.Source, sp ir.Span, kind, name string) Diagnostic {
+	d := New(src, "E0110", sp, fmt.Sprintf("%s name %q is built in and cannot be declared", kind, name))
+	d.Found = name
+	return d
+}

@@ -1,0 +1,44 @@
+[
+  {
+    "code": "E0208",
+    "severity": "error",
+    "path": "derived:empty/list[0]",
+    "span": {
+      "start": 64,
+      "end": 69,
+      "line": 3,
+      "col": 24,
+      "endLine": 3,
+      "endCol": 29
+    },
+    "message": "an empty list needs an expected type: use it where a list type is known, such as a state initializer or a typed field"
+  },
+  {
+    "code": "E0208",
+    "severity": "error",
+    "path": "derived:sym/sym[0]",
+    "span": {
+      "start": 93,
+      "end": 97,
+      "line": 4,
+      "col": 22,
+      "endLine": 4,
+      "endCol": 26
+    },
+    "message": "a symbol needs an expected type: use it where an enum is expected, such as a state of an (Enum ...) type"
+  },
+  {
+    "code": "E0208",
+    "severity": "error",
+    "path": "derived:rec/record[0]",
+    "span": {
+      "start": 127,
+      "end": 134,
+      "line": 5,
+      "col": 22,
+      "endLine": 5,
+      "endCol": 29
+    },
+    "message": "a record literal needs an expected type: use it where a record type is known, such as (push todos (record ...)) or a typed state"
+  }
+]

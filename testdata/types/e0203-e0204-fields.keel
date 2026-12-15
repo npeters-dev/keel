@@ -1,0 +1,11 @@
+(type :name Todo (Record :id Int :text Str :done Bool))
+
+(App
+  (state :name todos :type (List Todo) :init (list))
+  (state :name n :type Int :init 0)
+  (derived :name a (field n id))
+  (derived :name b (count (where :in todos :as t (field t dne))))
+  (derived :name c (count (where :in todos :as t (field t tex))))
+  (action :name make
+    (push todos (record :id 1 :text "x" :done false :extra 2)))
+  (Text :text "x"))

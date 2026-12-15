@@ -1,0 +1,128 @@
+[
+  {
+    "code": "E0202",
+    "severity": "error",
+    "path": "type:Todo/Record[0]/:text",
+    "span": {
+      "start": 39,
+      "end": 43,
+      "line": 1,
+      "col": 40,
+      "endLine": 1,
+      "endCol": 44
+    },
+    "message": "unknown type \"Strr\"",
+    "found": "Strr",
+    "legal": [
+      "Int",
+      "Str",
+      "Bool",
+      "Todo"
+    ],
+    "fix": {
+      "kind": "rename",
+      "message": "did you mean Str?",
+      "suggestion": "Str",
+      "edits": [
+        {
+          "start": 39,
+          "end": 43,
+          "text": "Str"
+        }
+      ]
+    }
+  },
+  {
+    "code": "E0202",
+    "severity": "error",
+    "path": "state:items/:type/$0",
+    "span": {
+      "start": 125,
+      "end": 128,
+      "line": 5,
+      "col": 34,
+      "endLine": 5,
+      "endCol": 37
+    },
+    "message": "unknown type \"Itm\"",
+    "found": "Itm",
+    "legal": [
+      "Int",
+      "Str",
+      "Bool",
+      "Todo"
+    ]
+  },
+  {
+    "code": "E0202",
+    "severity": "error",
+    "path": "derived:next/+[0]/$0",
+    "span": {
+      "start": 169,
+      "end": 173,
+      "line": 6,
+      "col": 26,
+      "endLine": 6,
+      "endCol": 30
+    },
+    "message": "unknown name \"cont\"",
+    "found": "cont",
+    "legal": [
+      "count",
+      "items",
+      "next",
+      "plain",
+      "viaAction"
+    ],
+    "fix": {
+      "kind": "rename",
+      "message": "did you mean count?",
+      "suggestion": "count",
+      "edits": [
+        {
+          "start": 169,
+          "end": 173,
+          "text": "count"
+        }
+      ]
+    }
+  },
+  {
+    "code": "E0202",
+    "severity": "error",
+    "path": "action:go/set[0]/+[0]/$1",
+    "span": {
+      "start": 247,
+      "end": 254,
+      "line": 8,
+      "col": 40,
+      "endLine": 8,
+      "endCol": 47
+    },
+    "message": "unknown name \"missing\"",
+    "found": "missing",
+    "legal": [
+      "count",
+      "items",
+      "next",
+      "plain",
+      "viaAction"
+    ]
+  },
+  {
+    "code": "E0201",
+    "severity": "error",
+    "path": "derived:viaAction/$0",
+    "span": {
+      "start": 285,
+      "end": 287,
+      "line": 9,
+      "col": 28,
+      "endLine": 9,
+      "endCol": 30
+    },
+    "message": "type mismatch: expected a value, found action go (an action is invoked as (go ...), it is not a value)",
+    "expected": "a value",
+    "found": "action go"
+  }
+]
