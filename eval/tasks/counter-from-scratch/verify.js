@@ -1,0 +1,26 @@
+"use strict";
+const assert = require("node:assert/strict");
+const { load } = require("../../../testdata/gen/dom/minidom.js");
+const page = load(process.argv[2]);
+const btn = label => page.tag("button").find(b => b.textContent === label);
+const count = () => {
+  const t = page.all(n => n.nodeType === 1 && n.children.length === 0 && /^Count: -?\d+$/.test(n.textContent));
+  assert.equal(t.length, 1, "exactly one element shows `Count: N`");
+  return t[0].textContent;
+};
+assert.match(require("fs").readFileSync(process.argv[2] + "/index.html", "utf8"), /<title>Counter<\/title>/, "the page title");
+assert.equal(count(), "Count: 0");
+assert.equal(btn("Decrement").disabled, true, "Decrement is disabled at 0");
+assert.equal(btn("Increment").disabled, false);
+page.click(btn("Increment")); page.click(btn("Increment"));
+assert.equal(count(), "Count: 2");
+assert.equal(btn("Decrement").disabled, false, "Decrement is enabled above 0");
+page.click(btn("Decrement"));
+assert.equal(count(), "Count: 1");
+page.click(btn("Decrement"));
+assert.equal(count(), "Count: 0");
+assert.equal(btn("Decrement").disabled, true);
+page.click(btn("Increment")); page.click(btn("Increment")); page.click(btn("Increment"));
+page.click(btn("Reset"));
+assert.equal(count(), "Count: 0", "Reset");
+console.log("counter-from-scratch: behavior ok");

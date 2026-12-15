@@ -1,0 +1,1 @@
+`app.keel` is a todo app, but it does not pass `keel check`. Fix every error so that it passes. Do not change what the app is supposed to do: it should be a working todo app with an input, an Add button, All / Active / Done filter buttons, a list with a checkbox and a delete button per todo, and a counter of the todos left.

@@ -1,0 +1,18 @@
+"use strict";
+const assert = require("node:assert/strict");
+const todo = require("../../lib/todo.js");
+const app = todo.open(process.argv[2]);
+const clear = () => app.btn("Clear done");
+assert.ok(clear(), "there is a Clear done button");
+assert.equal(clear().disabled, true, "disabled with no todos");
+for (const t of ["a", "b", "c", "d"]) app.add(t);
+assert.equal(clear().disabled, true, "disabled while nothing is completed");
+app.toggle("b"); app.toggle("d");
+assert.equal(clear().disabled, false, "enabled once something is completed");
+app.page.click(clear());
+assert.deepEqual(app.rows(), ["a", "c"], "completed todos are removed, the others stay");
+assert.equal(clear().disabled, true, "disabled again");
+app.page.click(clear());
+assert.deepEqual(app.rows(), ["a", "c"], "clicking while disabled changes nothing");
+todo.baseline(todo.open(process.argv[2]));
+console.log("todo-clear-done: behavior ok");

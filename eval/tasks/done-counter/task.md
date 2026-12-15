@@ -1,0 +1,1 @@
+`app.keel` is a todo app. Show how many todos are completed: a line of text in the form `2 done` (so `0 done` when none is). It goes below the filter buttons, above the list. Compute the number with a `derived` value. Everything else must keep working.

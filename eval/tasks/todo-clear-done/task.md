@@ -1,0 +1,1 @@
+`app.keel` is a todo app. Add a button labelled exactly `Clear done` that removes every completed todo at once. The button must be disabled while no todo is completed. Everything else must keep working as before.
