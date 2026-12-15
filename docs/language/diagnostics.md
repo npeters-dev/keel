@@ -20,7 +20,7 @@
 
 ## Catalogue (Tier 0)
 
-Codes are assigned once and never reused. They live in `internal/diag/catalog.go` as data: code, default severity, message template, and the name of an optional `fix` generator. `keel schema --diagnostics` dumps the catalogue so agents can look codes up. Every diagnostic carries `code severity path span message` plus, when relevant, `expected found legal fix`. `legal` is the list of alternatives drawn from the schema table.
+Codes are assigned once and never reused. They live in `internal/diag/catalog.go` as data (code, default severity, title); the message and fix of each code are built by a constructor in `internal/diag`. `keel schema --diagnostics` dumps the catalogue. `keel schema --diagnostics` dumps the catalogue so agents can look codes up. Every diagnostic carries `code severity path span message` plus, when relevant, `expected found legal fix`. `legal` is the list of alternatives drawn from the schema table.
 
 | Range | Area |
 |---|---|
@@ -42,14 +42,14 @@ Codes are assigned once and never reused. They live in `internal/diag/catalog.go
 | E0007 | Keyword without a value | |
 | E0008 | Prop after child | props must precede children; `fix`: reorder (`keel fmt` does it and is not blocked by this error) |
 | E0009 | Duplicate prop | |
-| E0101 | Unknown kind | `legal`: heads allowed in this slot |
-| E0102 | Unknown prop | `legal`: the kind's props |
+| E0101 | Unknown kind | `legal`: heads allowed in this position; `fix`: rename to the closest legal head. Calls of declared actions are known kinds in expression positions |
+| E0102 | Unknown prop | `legal`: the kind's props; `fix`: rename to the closest legal prop |
 | E0103 | Missing required prop | |
-| E0104 | Child not allowed in this slot | `legal`: slot's accepted kinds |
+| E0104 | Node not allowed in this position | a child slot or a prop value; `legal`: what the position accepts (also: a name outside a closed set, such as a token category) |
 | E0105 | Too few children | |
 | E0106 | Too many children | |
-| E0107 | Children out of order | |
-| E0108 | Declaration after the UI root, or file structure violation | |
+| E0107 | Children out of order | the child is accepted by an earlier slot, e.g. a declaration after the UI root or `else` before `then`; it still counts toward that slot |
+| E0108 | File structure violation | the top level must be an optional `keel`, then `type`/`theme`, then exactly one `App`; stray nodes and wrong order are reported here |
 | E0109 | Duplicate `:id` | |
 | E0110 | Duplicate declaration name | |
 | E0201 | Type mismatch | `expected` / `found`; also covers Action used in a value position |
@@ -72,8 +72,8 @@ Codes are assigned once and never reused. They live in `internal/diag/catalog.go
 | E0404 | Cycle in `derived` | lists the cycle |
 | E0405 | Cycle between `action`s | lists the cycle |
 | E0406 | Record lacks the key field (`id` or `:by`) required by `remove` / `next-id` / write-through | |
-| A0101 | Missing accessible name | interactive kind lacks `:label` |
-| A0102 | Interactive element nested inside another | |
+| A0101 | Missing accessible name | interactive kind lacks `:label`; reported by the structure pass in place of E0103 |
+| A0102 | Interactive element nested inside another | cannot occur in Tier 0 (interactive kinds take no children); reserved |
 
 In Tier 0 every diagnostic is an error.
 

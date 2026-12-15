@@ -13,7 +13,7 @@ The pipeline is pure: it takes source text and embedded data and returns trees, 
 ## Layering and dependency rule
 
 ```
-syntax  ir  schema  theme  check  gen  format  diag     pure compile pipeline
+syntax  ir  schema  path  theme  check  gen  format  diag     pure compile pipeline
     ^
 engine                                                    Project, op registry, envelope, trace, atomic writes
     ^
@@ -77,6 +77,7 @@ internal/diag/       Diagnostic type and the code catalogue
 internal/syntax/     tokens, lexer, parser (schema-agnostic)
 internal/ir/         Tree, Node, NodeID, Span, Source
 internal/format/     canonical printer
+internal/path/       node addresses: path.Of and path.Resolve
 internal/schema/     table data, registry, JSON export, self-validation
 internal/check/      structure pass, type/ref pass, hook registry
 internal/theme/      default.keel (embedded), loader

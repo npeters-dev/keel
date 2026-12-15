@@ -80,9 +80,24 @@ E0102 error App/VStack[0]/Button[0] 14:7  unknown prop :onclick
 ```
 
 ## Path addressing
-- UI nodes: `Kind[i]` (index among UI siblings) or `#id` when the node has `:id`; `outline` shows ids first. Prefer `:id` anchors for nodes edited repeatedly.
-- Role segments: `If/then[0]`, `If/else[0]`, `match/case[0]`, `For[0]` (single child).
-- Declarations by name: `state:todos`, `derived:visible`, `action:add-todo`, `theme:brand`, `type:Todo`.
+Every node has a textual address, computed by `internal/path` (`path.Of`) and resolved back by `path.Resolve`.
+
+```
+path    := segment ("/" segment)*
+segment := "#" id          a node with :id
+         | head ":" name   a declaration with :name (state, derived, action, type, theme)
+         | Head            a file-level node: App or keel
+         | Kind "[" i "]"  a UI child: the i-th UI child of its parent (all UI kinds counted together)
+         | head "[" j "]"  any other child: the j-th child with that head
+         | "$" k           an atom child: the k-th child overall
+         | ":" key         a prop value
+```
+- Examples: `App/VStack[0]/HStack[1]/Button[1]`, `App/VStack[0]/If[3]/then[0]/Text[0]`, `App/VStack[0]/Button[1]/:on-click`, `derived:visible/match[0]/case[1]`.
+- A node with `:id` is addressed as `#id` in place of its `Kind[i]` (`App/#form/Button[0]`). Prefer `:id` anchors for nodes edited repeatedly, since indexed segments shift when siblings are inserted or removed.
+- Named declarations are absolute: `state:todos` is the address of that state wherever it sits, and descendants continue from it (`state:todos/:type`).
+- A prop segment addresses the value node itself: `Button[1]/:on-click` is the `(set ...)` node, and its children are `$0`, `$1` or `set[0]`.
+- `Resolve` also accepts a leading `#id` as a global shorthand (`#form/Button[0]`). Duplicate ids or names (E0109, E0110) make addresses ambiguous; the first match wins.
+- When nothing is found, `Resolve` returns the longest prefix that resolved and the addresses of that node's props and children, which becomes the `K0005` detail.
 - Mutating tools return the updated outline slice (Tier 0) and `touched: [{old, new}]` (Tier 1), since indexed paths shift on insert/remove.
 
 ## Op trace

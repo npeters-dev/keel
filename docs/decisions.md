@@ -39,5 +39,10 @@
 | Mutations print the whole file | Edits apply to the tree and the whole file is re-printed canonically, re-parsed and fully checked; nothing is written if errors remain. | 2026-12-15 |
 | Formatter layout | 80 columns, flat when it fits, leading atom children stay on the head line, props always before children, blank lines only between different top-level heads. See [language/formatting.md](language/formatting.md). | 2026-12-15 |
 | `keel fmt` and E0008 | Formatting is the fix for a prop after a child, so `keel fmt` formats files whose only error is E0008. | 2026-12-15 |
+| Child matching | Children are matched to slots in order; a child accepted only by an earlier slot is E0107 (and still counts toward that slot), one accepted by a full slot is E0106, one accepted by none is E0104; unknown kinds are E0101 and excluded. File-level violations all use E0108. | 2026-12-15 |
+| App is never nested | UI slots always exclude `App`. | 2026-12-15 |
+| Token category in themes | `token :category` is a bare identifier from a closed set (a `Name`), not a `(sym ...)`. | 2026-12-15 |
+| Expression typing in the table | One `Result` type per expression kind (slots carry parameter types); overloads arrive with Float. | 2026-12-15 |
+| Paths | `internal/path`: `Kind[i]` counts all UI siblings, `head[j]` non-UI siblings with the same head, `$k` atoms, `:key` props, `#id` anchors, declarations absolute as `state:todos`. See [agent-interface.md](agent-interface.md). | 2026-12-15 |
 | Golden updates | `KEEL_UPDATE_GOLDEN=1 go test ./...` (an environment variable, not a flag). | 2026-12-15 |
 | Concurrency | Optimistic via `ifHash` and `sourceHash`; atomic writes. | 2026-12-15 |

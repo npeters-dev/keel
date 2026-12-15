@@ -19,7 +19,7 @@ Slots in order: `keel` (0..1), then any number of `type` / `theme`, then exactly
 | `Input` | `label: Str` (a11y, aria-label), `bind: writable Str path`, `on-submit?: Action` | none | box | `<input type="text">` (emit hook) |
 | `Checkbox` | `label: Str` (a11y), `bind: writable Bool path` | none | box | `<label><input type="checkbox"> text</label>` (emit hook) |
 | `If` | `test: Bool` | `then` 1, `else` 0..1 | none | anchor comments, no element (emit hook) |
-| `For` | `each: List T`, `as: Name`, `key: field path` | one UI that produces an element (not `If`, not `For`) | none | anchor comments, no element (emit hook) |
+| `For` | `each: List T`, `as: Name`, `key: field path` | one UI that produces an element (not `If`, not `For`, never `App`) | none | anchor comments, no element (emit hook) |
 
 A `For` body must be an element-producing kind so each row has one root node for the reconciler; wrap `If`/`For` in a `VStack` or `HStack` to nest them. (Tier 1 can relax this with per-row anchor pairs.)
 
@@ -45,7 +45,7 @@ Every UI element carries `data-k="<path or :id>"` in Tier 0 (cheap, for tooling;
 | `derived` | `name: Name` | one expression | global name of the expression's type |
 | `action` | `name: Name` | `param` 0..n, then one body of type `Action` | callable `(name params...) -> Action` |
 | `theme` | `name: Name`, `extends?: Name` | `token` 0..n | theme name (Tier 0: only the embedded `default`) |
-| `token` | `category: sym in {space extent text radius elevation weight color font}`, `key: Int or sym const`, `value: Str const` | none | theme entry |
+| `token` | `category: name in {space extent text radius elevation weight color font}` (a bare identifier, not a `sym`), `key: Int or sym const`, `value: Str const` | none | theme entry |
 | `keel` | `version: Int const` | none | file version |
 
 ## Types (Class Type)
@@ -64,7 +64,7 @@ Atoms in type positions: `Int` `Str` `Bool`. Constructors: `(List T)`, `(Record 
 | Mutations (`-> Action`) | `set` (writable path, T), `push` (writable `List T` path, T), `remove` (writable `List T` path, T; optional `:by Name`), `toggle` (writable Bool path), `do` (Action 1..n), `when` (Bool, Action) | hook: path writability |
 | Action call | any lowercase head naming a declared `action`, positional args typed by its `param`s | resolved from scope |
 
-Hooks (Tier 0): `list record sym field fmt match next-id for-key` plus one shared `mutation-path` rule for `set push remove toggle`.
+Hooks (Tier 0): `list record sym field fmt match next-id for-key` plus one shared `mutation-path` rule for `set push remove toggle`. Emitters: `app heading icon-button input checkbox if for`.
 
 ## Style groups (props accepted per group)
 | Group | Props | Token category / values | CSS | Class |
