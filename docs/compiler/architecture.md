@@ -80,7 +80,7 @@ internal/format/     canonical printer
 internal/path/       node addresses: path.Of and path.Resolve
 internal/schema/     table data, registry, JSON export, self-validation
 internal/check/      structure pass, type/ref pass, hook registry
-internal/theme/      default.keel (embedded), loader
+internal/theme/      default.keel (embedded), loader, Scale interface
 internal/gen/        emitters
 internal/runtime/    embedded JS runtime
 internal/engine/     Project, op registry, envelope, op trace, atomic writes

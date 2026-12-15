@@ -136,3 +136,20 @@ func TestExportIsDeterministic(t *testing.T) {
 		t.Error("two exports differ")
 	}
 }
+
+func TestTokenKey(t *testing.T) {
+	i, s := schema.IntKey(4), schema.SymKey("primary")
+	if i.String() != "4" || i.Source() != "4" || i.Form() != schema.KeysInt {
+		t.Errorf("int key: %q %q %v", i.String(), i.Source(), i.Form())
+	}
+	if s.String() != "primary" || s.Source() != "(sym primary)" || s.Form() != schema.KeysSym {
+		t.Errorf("sym key: %q %q %v", s.String(), s.Source(), s.Form())
+	}
+	m := map[schema.TokenKey]int{i: 1, s: 2}
+	if m[schema.IntKey(4)] != 1 || m[schema.SymKey("primary")] != 2 {
+		t.Error("keys must be usable as map keys")
+	}
+	if schema.IntKey(0) == schema.SymKey("") {
+		t.Error("an Int key and a symbol key must differ")
+	}
+}

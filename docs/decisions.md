@@ -44,5 +44,9 @@
 | Token category in themes | `token :category` is a bare identifier from a closed set (a `Name`), not a `(sym ...)`. | 2026-12-15 |
 | Expression typing in the table | One `Result` type per expression kind (slots carry parameter types); overloads arrive with Float. | 2026-12-15 |
 | Paths | `internal/path`: `Kind[i]` counts all UI siblings, `head[j]` non-UI siblings with the same head, `$k` atoms, `:key` props, `#id` anchors, declarations absolute as `state:todos`. See [agent-interface.md](agent-interface.md). | 2026-12-15 |
+| Theme file shape | A theme file is an optional `keel` node and exactly one `theme` node, loaded by `internal/theme`; `default.keel` is the single source of the default values and is kept canonical by a test. | 2026-12-15 |
+| Scale interface | `theme.Scale` (name, categories, keys, resolve, reserved contract). The checker defines the interface it consumes itself, so `check` never imports `theme`. | 2026-12-15 |
+| Token values | Must be string literals that are safe to write into a CSS declaration (E0311). | 2026-12-15 |
+| Token keys | `schema.TokenKey`: an Int step or a symbol; Int categories `space text radius elevation`, symbol categories `extent weight color font`. | 2026-12-15 |
 | Golden updates | `KEEL_UPDATE_GOLDEN=1 go test ./...` (an environment variable, not a flag). | 2026-12-15 |
 | Concurrency | Optimistic via `ifHash` and `sourceHash`; atomic writes. | 2026-12-15 |

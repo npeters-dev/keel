@@ -58,7 +58,7 @@ Codes are assigned once and never reused. They live in `internal/diag/catalog.go
 | E0204 | Unknown field | `legal`: the record's fields |
 | E0205 | Non-exhaustive `match` | lists missing variants |
 | E0206 | Unknown variant in `sym` | `legal`: the enum's variants |
-| E0207 | Literal required | `:init`, `:level`, token values |
+| E0207 | Literal required | `:init`, `:level`, token keys and values |
 | E0208 | Empty `list`/`record` without expected type | |
 | E0210 | `fmt` placeholder count mismatch | |
 | E0211 | Value not displayable by `fmt` | |
@@ -66,6 +66,7 @@ Codes are assigned once and never reused. They live in `internal/diag/catalog.go
 | E0213 | Record literal missing a field | lists the missing fields; extra fields are E0204 |
 | E0301 | Token key not in the theme's scale | `legal`: scale keys |
 | E0302 | Wrong token form | Int given where sym expected, or the reverse |
+| E0311 | Invalid token value | the value cannot be written into a CSS declaration: empty, or contains `;` `{` `}` `<` `>` or a line break |
 | E0401 | Path not writable | message names the reason (e.g. `:each` is not a `where`/`sort-by` chain over a state list) |
 | E0402 | `:bind` on a `For` key field | |
 | E0403 | `For :key` must be a plain field path | |

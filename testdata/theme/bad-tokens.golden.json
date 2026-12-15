@@ -1,0 +1,122 @@
+[
+  {
+    "code": "E0302",
+    "severity": "error",
+    "path": "theme:broken/token[0]/:key",
+    "span": {
+      "start": 50,
+      "end": 60,
+      "line": 2,
+      "col": 31,
+      "endLine": 2,
+      "endCol": 41
+    },
+    "message": "token category space is keyed by an Int, found the symbol (sym wide)",
+    "expected": "an Int",
+    "found": "the symbol (sym wide)"
+  },
+  {
+    "code": "E0302",
+    "severity": "error",
+    "path": "theme:broken/token[1]/:key",
+    "span": {
+      "start": 106,
+      "end": 107,
+      "line": 3,
+      "col": 31,
+      "endLine": 3,
+      "endCol": 32
+    },
+    "message": "token category color is keyed by a symbol such as (sym name), found the Int 4",
+    "expected": "a symbol such as (sym name)",
+    "found": "the Int 4"
+  },
+  {
+    "code": "E0207",
+    "severity": "error",
+    "path": "theme:broken/token[2]/:key",
+    "span": {
+      "start": 156,
+      "end": 163,
+      "line": 4,
+      "col": 31,
+      "endLine": 4,
+      "endCol": 38
+    },
+    "message": "a token key must be a literal: an Int such as 4 or (sym name)",
+    "expected": "an Int such as 4 or (sym name)"
+  },
+  {
+    "code": "E0207",
+    "severity": "error",
+    "path": "theme:broken/token[3]/:value",
+    "span": {
+      "start": 218,
+      "end": 219,
+      "line": 5,
+      "col": 40,
+      "endLine": 5,
+      "endCol": 41
+    },
+    "message": "a token value must be a literal: a string such as \"1rem\"",
+    "expected": "a string such as \"1rem\""
+  },
+  {
+    "code": "E0311",
+    "severity": "error",
+    "path": "theme:broken/token[4]/:value",
+    "span": {
+      "start": 261,
+      "end": 282,
+      "line": 6,
+      "col": 41,
+      "endLine": 6,
+      "endCol": 62
+    },
+    "message": "invalid token value: the value contains ; { or }, which would end the declaration"
+  },
+  {
+    "code": "E0311",
+    "severity": "error",
+    "path": "theme:broken/token[5]/:value",
+    "span": {
+      "start": 324,
+      "end": 326,
+      "line": 7,
+      "col": 41,
+      "endLine": 7,
+      "endCol": 43
+    },
+    "message": "invalid token value: the value is empty"
+  },
+  {
+    "code": "E0110",
+    "severity": "error",
+    "path": "theme:broken/token[7]/:key",
+    "span": {
+      "start": 406,
+      "end": 407,
+      "line": 9,
+      "col": 30,
+      "endLine": 9,
+      "endCol": 31
+    },
+    "message": "token name \"text 1\" is already declared (first at 8:30)",
+    "found": "text 1"
+  },
+  {
+    "code": "E0110",
+    "severity": "error",
+    "path": "theme:broken/token[9]/:key",
+    "span": {
+      "start": 510,
+      "end": 520,
+      "line": 11,
+      "col": 32,
+      "endLine": 11,
+      "endCol": 42
+    },
+    "message": "token name \"weight (sym bold)\" is already declared (first at 10:32)",
+    "found": "weight (sym bold)"
+  }
+]

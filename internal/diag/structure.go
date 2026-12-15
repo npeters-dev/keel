@@ -107,3 +107,23 @@ func E0110DuplicateName(src *ir.Source, sp ir.Span, kind, name, first string) Di
 	d.Found = name
 	return d
 }
+
+// E0207 a literal is required here. what names the position.
+func E0207LiteralRequired(src *ir.Source, sp ir.Span, what, expected string) Diagnostic {
+	d := New(src, "E0207", sp, fmt.Sprintf("%s must be a literal: %s", what, expected))
+	d.Expected = expected
+	return d
+}
+
+// E0302 wrong token form: an Int where a symbol is needed, or the reverse.
+func E0302WrongTokenForm(src *ir.Source, sp ir.Span, category, expected, found string) Diagnostic {
+	d := New(src, "E0302", sp, fmt.Sprintf("token category %s is keyed by %s, found %s", category, expected, found))
+	d.Expected = expected
+	d.Found = found
+	return d
+}
+
+// E0311 invalid token value (it cannot be written into a CSS declaration).
+func E0311InvalidTokenValue(src *ir.Source, sp ir.Span, reason string) Diagnostic {
+	return New(src, "E0311", sp, "invalid token value: "+reason)
+}

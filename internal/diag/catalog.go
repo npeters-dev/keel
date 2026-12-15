@@ -31,6 +31,10 @@ var catalog = map[string]Entry{
 	"E0109": {Error, "Duplicate :id"},
 	"E0110": {Error, "Duplicate declaration name"},
 
+	"E0207": {Error, "Literal required"},
+	"E0302": {Error, "Wrong token form"},
+	"E0311": {Error, "Invalid token value"},
+
 	"A0101": {Error, "Missing accessible name"},
 }
 

@@ -2,7 +2,7 @@
 
 Keel is an AI-first, strictly typed UI intermediate representation. `.keel` source (S-expression nodes, no syntactic sugar) compiles to vanilla HTML, atomic CSS and reactive JS. It is a proof of concept: the goal is to show that an agent can read, write and patch UIs more reliably through one uniform, strictly typed representation with structured diagnostics.
 
-Status: Tier 0 steps 1-2 done (lexer, parser, canonical formatter, schema table, structure pass; `keel fmt`, `keel check`, `keel schema`, `keel parse`); step 3 (theme loader) is next. Update this line as the roadmap advances.
+Status: Tier 0 steps 1-3 done (lexer, parser, canonical formatter, schema table, structure pass, theme loader; `keel fmt`, `keel check`, `keel schema`, `keel parse`); step 4 (type checker) is next. Update this line as the roadmap advances.
 
 ## Read first
 1. [docs/README.md](docs/README.md) (index and reading order)

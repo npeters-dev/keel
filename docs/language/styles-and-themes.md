@@ -4,7 +4,7 @@
 ## Categories vs scales
 - Language owns categories (closed set): `space`, `extent`, `text`, `radius`, `elevation`, `weight`, `color`, `font`, and the style prop -> category mapping (`:gap`->space, `:bg`->color...), plus per-category semantic checks.
 - Theme owns scales: which keys exist and what they resolve to. The checker validates `:gap 4` against the theme's scale, not a Go constant. `keel schema` lists valid keys.
-- Contract (designed for, not enforced): each category has a required key set from the default theme; custom themes extending `default` satisfy it automatically; extra keys are flagged "theme-bound". Reserve a `Contract` field and read scales through one interface.
+- Contract (designed for, not enforced): each category has a required key set from the default theme; custom themes extending `default` satisfy it automatically; extra keys are flagged "theme-bound". Scales are read through one interface, and the theme carries a reserved `Contract`.
 
 ## Default scales
 | Category | Form | Keys | Used by |
@@ -48,66 +48,18 @@ Tier 1's contrast check encodes these as `contrast` pairs in the theme (e.g. `(c
 - **Fonts** are system stacks, used by the base stylesheet only (no author-facing prop in Tier 0).
 - **Not in Tier 0:** dark mode, a subtle border color, line-height tokens, transitions.
 
-Listing (the whole file):
+The file itself, [`internal/theme/default.keel`](../../internal/theme/default.keel), is the single source of the values; this document does not repeat it. It is written in canonical form (a test keeps it there) and starts like this:
 
-```keel
+```keel fragment
+(keel :version 1)
+
 (theme :name default
   (token :category space :key 0 :value "0")
   (token :category space :key 1 :value "0.25rem")
-  (token :category space :key 2 :value "0.5rem")
-  (token :category space :key 3 :value "0.75rem")
-  (token :category space :key 4 :value "1rem")
-  (token :category space :key 5 :value "1.25rem")
-  (token :category space :key 6 :value "1.5rem")
-  (token :category space :key 7 :value "2rem")
-  (token :category space :key 8 :value "2.5rem")
-  (token :category space :key 9 :value "3rem")
-  (token :category space :key 10 :value "4rem")
-  (token :category space :key 11 :value "5rem")
-  (token :category space :key 12 :value "6rem")
-
-  (token :category text :key 1 :value "0.75rem")
-  (token :category text :key 2 :value "0.875rem")
-  (token :category text :key 3 :value "1rem")
-  (token :category text :key 4 :value "1.125rem")
-  (token :category text :key 5 :value "1.25rem")
-  (token :category text :key 6 :value "1.5rem")
-  (token :category text :key 7 :value "1.875rem")
-  (token :category text :key 8 :value "2.25rem")
-  (token :category text :key 9 :value "3rem")
-
-  (token :category radius :key 0 :value "0")
-  (token :category radius :key 1 :value "0.25rem")
-  (token :category radius :key 2 :value "0.5rem")
-  (token :category radius :key 3 :value "0.75rem")
-  (token :category radius :key 4 :value "9999px")
-
-  (token :category elevation :key 0 :value "none")
-  (token :category elevation :key 1 :value "0 1px 2px rgb(0 0 0 / 0.08)")
-  (token :category elevation :key 2 :value "0 4px 8px -2px rgb(0 0 0 / 0.12)")
-  (token :category elevation :key 3 :value "0 12px 24px -6px rgb(0 0 0 / 0.18)")
-
-  (token :category weight :key (sym regular) :value "400")
-  (token :category weight :key (sym medium) :value "500")
-  (token :category weight :key (sym bold) :value "700")
-
-  (token :category extent :key (sym full) :value "100%")
-  (token :category extent :key (sym fit) :value "fit-content")
-
-  (token :category color :key (sym surface) :value "#ffffff")
-  (token :category color :key (sym surface-alt) :value "#f4f4f5")
-  (token :category color :key (sym text) :value "#18181b")
-  (token :category color :key (sym muted) :value "#52525b")
   (token :category color :key (sym primary) :value "#2563eb")
-  (token :category color :key (sym on-primary) :value "#ffffff")
-  (token :category color :key (sym danger) :value "#b91c1c")
-  (token :category color :key (sym on-danger) :value "#ffffff")
-  (token :category color :key (sym border) :value "#85858e")
-  (token :category color :key (sym focus) :value "#2563eb")
-
-  (token :category font :key (sym body) :value "system-ui, -apple-system, \"Segoe UI\", Roboto, sans-serif")
-  (token :category font :key (sym mono) :value "ui-monospace, SFMono-Regular, Menlo, monospace"))
+  ...)
 ```
+A theme file holds an optional `(keel :version N)` node and exactly one `(theme ...)` node. It is not an application, so it is loaded by `internal/theme`, not checked as a program.
 
 CSS variables: `--space-4`, `--text-5`, `--radius-2`, `--elevation-1`, `--weight-bold`, `--extent-full`, `--color-primary`, `--font-body`. Atomic classes reference them (`.p-4{padding:var(--space-4)}`).
 
@@ -142,7 +94,8 @@ Style props and `:theme` may take an expression if its value set is statically e
 - `inspect` returns token, css var and resolved value per property.
 
 ## Theme invariants
-- Theme defines all required tokens (or extends one that does). Undeclared theme or token references are errors.
+- Theme defines all required tokens (or extends one that does). Undeclared theme or token references are errors. The embedded default theme must define at least one token in every category; the loader panics at startup otherwise and a test prevents it.
+- Loading a theme reports (all errors, none stops the others): a token key that is not an Int or `(sym name)` (E0207), a key of the wrong form for its category (E0302: Int categories are `space text radius elevation`, symbol categories are `extent weight color font`), a token value that is not a string literal (E0207), a value that cannot be written into a CSS declaration (E0311: empty, or containing `;`, `{`, `}`, `<`, `>` or a line break), a repeated (category, key) pair (E0110), and a file that is not an optional `keel` node plus exactly one `theme` (E0108).
 - Tier 1: contrast check for every declared `contrast` pair. A violation is an error (E0310) like `theme brand: on-primary/primary contrast 3.1, need aa (4.5)`.
 
 ## Tier 1 theming
@@ -158,3 +111,9 @@ Style props and `:theme` may take an expression if its value set is statically e
 - **Reactive style props.** In Tier 1 style props (and `:theme`) accept any expression with an enumerable value set. Every member is validated against the scale(s) in scope. Codegen emits the atomic classes for all candidates and a binding swaps the class: `bindClass(el, "gap-", ["gap-2", "gap-4"], () => idx)`.
 - **CSS.** Each declared or used theme emits a full variable block under `[data-theme="name"]` from the resolved (merged) theme, and `:root` carries `default`. A full block per theme stays correct when a scoped region switches back to a parent theme. The root element gets `data-theme`; scoped nodes get a static or bound `data-theme`. Output order is deterministic (themes by name, variables by category then key).
 - **Not in Tier 1:** the theme contract, `prefers-color-scheme` mode handling, non-hex colors.
+
+## Reading a theme (`internal/theme`)
+- `theme.Default()` returns the embedded theme; `theme.Parse(src)` loads any theme file.
+- `theme.Scale` is how the compiler reads a theme: `Name`, `Categories` (schema order), `Keys(category)` (declaration order), `Resolve(category, key)` (the CSS value) and `Contract()` (reserved, nil in Tier 0). Keys are `schema.TokenKey` values: an Int step or a symbol, comparable, written `4` or `(sym primary)`.
+- `Theme.CSSVars()` lists the custom properties in a deterministic order (categories in schema order, keys in declaration order), named `--<category>-<key>`: `--space-4`, `--color-primary`, `--color-surface-alt`.
+- The type checker declares the small interface it needs itself, so `check` does not import `theme` (the loader imports `check` to validate structure); `*theme.Theme` satisfies it.

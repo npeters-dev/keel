@@ -1,0 +1,11 @@
+(theme :name broken
+  (token :category space :key (sym wide) :value "1rem")
+  (token :category color :key 4 :value "#000000")
+  (token :category space :key (+ 1 2) :value "1rem")
+  (token :category space :key 3 :value 5)
+  (token :category radius :key 1 :value "0.25rem; color: red")
+  (token :category radius :key 2 :value "")
+  (token :category text :key 1 :value "0.75rem")
+  (token :category text :key 1 :value "1rem")
+  (token :category weight :key (sym bold) :value "700")
+  (token :category weight :key (sym bold) :value "800"))
