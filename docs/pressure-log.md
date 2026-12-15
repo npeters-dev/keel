@@ -50,7 +50,7 @@ No language ceiling was hit in run 1: every task was written with the existing f
 - Date: 2026-12-15
 - Needed: read the output of `check`, `fmt` and `write` in a shell.
 - Workaround: `--format text`. Off a terminal the default is JSON, so `fmt` printed a JSON object where the agent expected source text, and `write` printed an envelope.
-- Recurrence: 3 (`fix-errors`, `rename-state`, `counter-from-scratch`); the other two agents were not troubled.
+- Recurrence: 4 (`fix-errors`, `rename-state`, `counter-from-scratch`, `kanban`: "`write` output is a very large JSON blob"); the other three agents were not troubled.
 - Candidate form: default to text for the CLI and keep JSON for `--format json`, `call` and MCP; or make `fmt` print source in both formats. A decision, not built: JSON by default was chosen for programs.
 
 ### `fmt` cannot be used as a check
@@ -86,8 +86,62 @@ No language ceiling was hit in run 1: every task was written with the existing f
 - Done: the file is optional in the CLI; `keel help <command>` lists the flags in one style and prints no environment defaults.
 - Recurrence: 2 (`fix-errors`, `done-counter`).
 
+### A list expression used twice has no name (kanban)
+- Date: 2026-12-15
+- Needed: the cards of one column, `(where :in shown :as c (= (field c status) (field col status)))`, are used for the heading count, the empty check and the inner `For`. The agent wrote it three times (the inner `For` and twice more for the count and the empty test).
+- Workaround: repeat it. A `derived` cannot take a parameter and there is no local binding.
+- Recurrence: 1. This is the pressure that components, or a local `let`, would relieve (Tier 2 for components).
+- Candidate form: a way to name a value inside a node (an `:as`-style binding on `If` or on a column node), or a derived value with parameters. Not built.
+
+### An action cannot write through a row parameter (kanban)
+- Date: 2026-12-15
+- Needed: one action `move-card` taking a card row and changing its status; the priority cycle and the moves are the same shape three times.
+- Workaround: the logic sits inline in the `For`, where `:bind`/`set` on a row field is allowed. Passing the row to a named action makes it a copy, and writing it is E0401, which the agent found only by reading "Writable paths".
+- Recurrence: 1. The generator already writes rows back by key in handlers, so the restriction is in the checker and the language rule, not in the runtime.
+- Candidate form: allow writes through an action parameter that is a `For` row (by-reference rows). Needs a decision in expressions.md. Not built.
+
+### Constant data has to be mutable state (kanban)
+- Date: 2026-12-15
+- Needed: the three column names and statuses as fixed data to loop over.
+- Workaround: a `state` list that nothing ever changes; a `derived` list literal needs an expected type.
+- Recurrence: 1.
+- Candidate form: a `const` declaration, or typing list literals in `derived`. Not built.
+
+### Enum values cannot be formatted (kanban)
+- Date: 2026-12-15
+- Needed: a label such as `Priority: high` from an enum value.
+- Workaround: a `match` that returns a string for each variant (three arms, written for each use).
+- Recurrence: 1.
+- Candidate form: let `fmt` display an enum variant by name. Small and local; not built because of the single occurrence.
+
+### Counting by a field needs one derived value per value (kanban)
+- Date: 2026-12-15
+- Needed: the number of cards per status.
+- Workaround: a `derived` with `count` and `where` for each status.
+- Recurrence: 1.
+- Candidate form: a group-by or `count-by`. Not built.
+
+### A no-op needs an arm (kanban)
+- Date: 2026-12-15
+- Needed: `match` over an enum where some variants do nothing (the button is disabled there anyway).
+- Workaround: same-value sets such as `(sym done)` for `(sym done)`.
+- Recurrence: 1.
+- Candidate form: a `(do)` with no steps, or a `noop`. Not built.
+
+### The selected filter cannot be shown (kanban)
+- Date: 2026-12-15
+- Needed: show which of `All` and `High priority` is selected (a style or `aria-pressed`).
+- Workaround: none.
+- Recurrence: 1. This is the evidence for reactive style props and `bindClass` in Tier 1 track B.
+
+### No warning for an unused state or derived value (kanban)
+- Date: 2026-12-15
+- Needed: a sanity check on a larger program.
+- Recurrence: 1. Belongs to the warnings of Tier 1 A2.
+
 ### Missing docs
 - Date: 2026-12-15
 - Needed: an example of filtering a list in place (`set` with `where`); a quick start; (wish) a `keel new` template.
 - Done: the first two (expressions.md, README). `keel new` not built.
 - Recurrence: 1 each.
+- Also from `kanban`: the catalogue does not list the colour keys (`tone (sym muted)` was known only from the Todo; `keel schema` has them), and it describes the `For` key as a field path while the checker wants exactly `(field row name)` on the row variable. Both are small doc fixes, not yet made.

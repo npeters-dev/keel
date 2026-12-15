@@ -10,6 +10,7 @@ A manual eval: a few small tasks, each given to an agent that has never seen Kee
 | `fix-errors` | the Todo with 4 injected errors in two stages | reading diagnostics and fixing a file that has several errors |
 | `rename-state` | the Todo | a rename across the file (there is no rename op) |
 | `done-counter` | the Todo | adding a `derived` value and showing it |
+| `kanban` | nothing, no example | a larger program from a spec of observable behavior (about a dozen behaviors); the result is `examples/kanban.keel` |
 
 Each task is `tasks/<id>/task.md` (the prompt), `start.keel` (optional), `no-examples` (optional: no example file for the agent) and `verify.js` (checks behavior in the fake DOM by what is on the page, not how the app is written).
 
@@ -21,7 +22,7 @@ eval/verify.sh <task> <run-dir>     # keel check, build, behavior under Node, tr
 ```
 The wrapper sets `KEEL_TRACE` and logs every call (including ones that fail before reaching an op) to `commands.log`. `summarize-trace.js` reports ops by name, diagnostic codes, rejected mutations, op errors, ops until the first clean result, edits made outside `keel` (a break in the hash chain) and dry runs. Use a fresh agent session for each trial; the agent should not know the language beforehand.
 
-Results of the first run: [run-1.md](run-1.md).
+Results: [run-1.md](run-1.md) (five small tasks), [run-2.md](run-2.md) (the Kanban board).
 
 ## Limits
 - One trial per task and one agent; there is no noise estimate. Read the results as observations.

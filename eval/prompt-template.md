@@ -22,3 +22,4 @@ Reply with a short report:
 3. **Docs and messages:** anything in the documentation or in the tool's messages that was missing, misleading or wrong.
 4. **Wishes:** anything you wished the tool did (be concrete).
 5. **How you edited:** which commands you used to change the file.
+6. **Language ceilings:** anything you could not express in Keel, or only in an awkward, repetitive or indirect way (for example something you wanted to write once but had to write several times). Say what you wanted to write.
