@@ -12,6 +12,9 @@
 8. A browser-based baseline for the eval (plain HTML/CSS/JS) and how to run it without third-party dependencies.
 9. Build modes ([future/build-modes.md](future/build-modes.md)): classic scripts or ES modules in the dev build, whether to split `app.js` into model and view, and how a reviewer's comment on generated code reaches the agent.
 
+10. Stores ([future/stores.md](future/stores.md)): whether `:bind` may target store-owned state or the draft-state pattern is enough, and whether a store needs an explicit public surface.
+11. Routing ([future/routing.md](future/routing.md)): reusing `case` for UI cases, the shape of link arguments, what an unknown address does, and whether history mode is a build option.
+
 ## Resolved
 - Schema table format, Tier 0 catalogue and diagnostics catalogue: written ([compiler/schema-table.md](compiler/schema-table.md), [language/catalogue.md](language/catalogue.md), [language/diagnostics.md](language/diagnostics.md)).
 - Default theme values: drafted ([language/styles-and-themes.md](language/styles-and-themes.md)).

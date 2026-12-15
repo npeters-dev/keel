@@ -24,6 +24,8 @@ Every doc starts with a header line: `Authority` (`spec`, `informational` or `ge
 
 ## Future (design only)
 - [future/components-and-extern.md](future/components-and-extern.md)
+- [future/stores.md](future/stores.md): named groups of state that own their writes (Tier 2 idea)
+- [future/routing.md](future/routing.md): the URL bound to an enum state, typed links and an exhaustive UI `Match` (Tier 2 idea)
 - [future/build-modes.md](future/build-modes.md): dev and prod builds, readable split output, committing artifacts (Tier 1 idea)
 
 Examples live in [../examples](../examples).

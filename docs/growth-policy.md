@@ -33,7 +33,8 @@ Seed candidates already identified, unranked until evidence arrives:
 - `Grid :min-col`, responsive variants
 - custom themes + contrast check, reactive style props
 - user-defined components, `extern`, theme contract
-- async/effects, routing
+- async/effects
+- stores and routing: Tier 2, designed in [future/stores.md](future/stores.md) and [future/routing.md](future/routing.md); they enter through the evidence of a multi-screen stress-test app
 
 ## "Not yet" list
 Considered and deliberately rejected for now, with the reason, so debates do not recur:

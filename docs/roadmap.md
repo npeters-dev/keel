@@ -40,3 +40,7 @@ Order: A2, A3 + A4, A5, B, A6, then C as evidence arrives. See [scope.md](scope.
 - [ ] String extras
 - [ ] Handler event payloads
 - [ ] `Grid :min-col`
+
+## Tier 2 (design only, not scheduled)
+- User-defined components and `extern` ([future/components-and-extern.md](future/components-and-extern.md))
+- Stores ([future/stores.md](future/stores.md)) and routing ([future/routing.md](future/routing.md)); first step is a multi-screen stress-test app with the current language

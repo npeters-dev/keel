@@ -83,5 +83,6 @@
 | Enum variant hint | E0202 for a bare name that is a variant of the expected enum carries the fix `(sym name)`. | 2026-12-15 |
 | Mini eval | Five tasks, one trial each, all passed; run by fresh subagents with a private copy of the docs. It tests the tooling, not the thesis ([../eval/run-1.md](../eval/run-1.md)). | 2026-12-15 |
 | Kanban example | `examples/kanban.keel` is exactly what an agent produced from `eval/tasks/kanban/task.md` with only the docs and the CLI, including its repetition; its behavior script doubles as its scenario test. | 2026-12-15 |
+| Stores and routing | Tier 2, design only: stores as a named group that owns flat global declarations with one write rule (state written only by its store's actions); routing as the URL bound to an enum state, with typed params, `Link` and a UI `Match`. Placed in Tier 2 because Tier 1 is full and the baseline experiment comes first. | 2026-12-15 |
 | Golden updates | `KEEL_UPDATE_GOLDEN=1 go test ./...` (an environment variable, not a flag). | 2026-12-15 |
 | Concurrency | Optimistic via `ifHash` and `sourceHash`; atomic writes. | 2026-12-15 |

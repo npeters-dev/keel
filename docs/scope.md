@@ -37,5 +37,9 @@ Each item enters only through [growth-policy.md](growth-policy.md), with a recor
 - Intrinsic layout extras (`Grid :min-col`).
 
 ## Tier 2: design only
-- User-defined components (stateless first), `extern` boundary, theme contract.
-- Standard library, async/effects, routing, SSR, Go-side evaluator (`simulate`/prerender), variants/responsive props, optional reader sugar.
+- User-defined components (stateless first), `extern` boundary, theme contract ([future/components-and-extern.md](future/components-and-extern.md)).
+- Stores: a named group of state, derived values and actions whose state only its own actions write ([future/stores.md](future/stores.md)). Persistence, reset and stores in separate files follow.
+- Routing: the URL bound to an enum state, typed route parameters, a `Link` kind and an exhaustive UI `Match` ([future/routing.md](future/routing.md)). Hash mode first.
+- Standard library, async/effects, SSR, Go-side evaluator (`simulate`/prerender), variants/responsive props, optional reader sugar.
+
+Stores and routing were considered for Tier 1 and placed in Tier 2 (2026-12-15): Tier 1 already holds the tooling, the eval with a baseline and theming, and the baseline experiment is the first test of the thesis. Both stay design only until a multi-screen stress-test app built with today's language shows what it needs; the designs are written so that this evidence shapes them.
