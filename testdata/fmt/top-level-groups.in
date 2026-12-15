@@ -1,0 +1,4 @@
+(state :name a :type Int :init 0)
+(state :name b :type Int :init 1)
+(derived :name c (+ a b))
+(App (Text :text "x"))

@@ -1,0 +1,1 @@
+(Button :label "Add item to the list now" :disabled (= (trim draft) "") :on-click (do (push todos (record :id (next-id todos) :text (trim draft) :done false)) (set draft "")))

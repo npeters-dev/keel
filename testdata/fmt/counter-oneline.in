@@ -1,0 +1,1 @@
+(App :title "Counter" (state :name count :type Int :init 0) (VStack :gap 4 :padding 6 (Text :size 5 :text (fmt "Count: {}" count)) (Button :label "Increment" :on-click (set count (+ count 1)))))
