@@ -152,7 +152,7 @@ func position(t *ir.Tree, parent ir.NodeID, pos string, skip ir.NodeID) (int, *E
 		which, anchor, _ := strings.Cut(pos, ":")
 		id, err := path.Resolve(t, anchor)
 		if err != nil {
-			return 0, errNoNode(anchor, err)
+			return 0, errNoAnchor(t, parent, which, anchor)
 		}
 		i := indexOf(list, id)
 		if i < 0 || id == skip {

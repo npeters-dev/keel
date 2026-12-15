@@ -247,8 +247,10 @@ func TestInsertErrors(t *testing.T) {
 	if e := callErr(t, p, "insert", map[string]any{"parent": "App/Nope[0]", "form": `(Text :text "x")`}); e.Code != engine.CodeNoNode {
 		t.Errorf("%v", e)
 	}
-	if e := callErr(t, p, "insert", map[string]any{"parent": vstack, "position": "before:App/Nope[0]", "form": `(Text :text "x")`}); e.Code != engine.CodeNoNode {
-		t.Errorf("%v", e)
+	e := callErr(t, p, "insert", map[string]any{"parent": vstack, "position": "after:Button[1]", "form": `(Text :text "x")`})
+	cands, _ := e.Detail.(map[string]any)["candidates"].([]string)
+	if e.Code != engine.CodeNoNode || !strings.Contains(e.Message, "absolute") || len(cands) != 2 || cands[1] != button {
+		t.Errorf("a relative position path must explain itself and list the parent's children: %v %v", e, e.Detail)
 	}
 	m := mustMutation(t, call(t, p, "insert", map[string]any{"parent": vstack, "form": `(Bogus)`}))
 	if m.OK || m.Applied || m.Diagnostics[0].Code != "E0101" {

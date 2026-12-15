@@ -34,7 +34,7 @@ Every input is decoded strictly: an unknown field or a wrong type is `K0004`, an
 | `outline` | `file`, `path?`, `depth?` (default 3), `limit?` (default 200) | `entries [{path, kind, id?, type?, summary}]`, `truncated` | no |
 | `inspect` | `file`, `path` | `path`, `kind`, `id?`, `props` (each as written), `missing` (the kind's own props that are not set, with type and whether required), `type?`, `deps?`, `children` (paths), `span`, `source` | no |
 | `patch` | `file`, `path`, `form`, `dryRun?`, `ifHash?` | `applied`, `newHash`, `outline`, `source?` (dry run), `diagnosticsOf`, `touched` (Tier 1) | yes |
-| `insert` | `file`, `parent` (path; `""` is the file level), `position?` (`first`, `last` (default), `before:<path>`, `after:<path>`), `form`, `dryRun?`, `ifHash?` | same | yes |
+| `insert` | `file`, `parent` (path; `""` is the file level), `position?` (`first`, `last` (default), `before:<path>`, `after:<path>`; the path is absolute like every path and must name a child of the parent), `form`, `dryRun?`, `ifHash?` | same | yes |
 | `remove` | `file`, `path`, `dryRun?`, `ifHash?` | same | yes |
 | `move` | `file`, `path`, `to` (parent path), `position?`, `dryRun?`, `ifHash?` | same | yes |
 | `write` | `file` (required), `source`, `dryRun?`, `ifHash?` (required if the file exists, unless `overwrite: true`), `overwrite?` | same | yes |

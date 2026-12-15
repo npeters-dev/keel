@@ -9,6 +9,7 @@ import (
 	"fmt"
 	"strings"
 
+	"github.com/npeters-dev/keel/internal/ir"
 	"github.com/npeters-dev/keel/internal/path"
 )
 
@@ -81,6 +82,23 @@ func errUnsupported(items []string) *Error {
 
 func errIO(err error) *Error {
 	return &Error{CodeIO, err.Error(), nil}
+}
+
+// errNoAnchor explains a before:/after: path that resolves to nothing. The
+// path is absolute, like every path, and it must name a child of the parent
+// (found by a mini eval agent that wrote after:HStack[1]); the detail lists
+// the parent's children.
+func errNoAnchor(t *ir.Tree, parent ir.NodeID, which, anchor string) *Error {
+	kids := []string{}
+	for _, c := range *siblings(t, parent) {
+		if len(kids) == 20 {
+			break
+		}
+		kids = append(kids, path.Of(t, c))
+	}
+	return &Error{Code: CodeNoNode,
+		Message: fmt.Sprintf("no node at %q: the path after %q is absolute (for example %s:App/VStack[0]/HStack[2]) and must name a child of the parent; the children are listed", anchor, which+":", which),
+		Detail:  map[string]any{"candidates": kids}}
 }
 
 // errNoNode explains a path that resolves to nothing: the longest prefix
