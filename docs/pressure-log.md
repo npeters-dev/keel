@@ -43,7 +43,7 @@ No language ceiling was hit in run 1: every task was written with the existing f
 - Date: 2026-12-15
 - Needed: see where an inserted node landed, and whether canonical printing changed what was written (`write` reorders props: `:gap 4 :padding 6` became `:padding 6 :gap 4`, silently).
 - Workaround: `cat` the file; the `outline` slice of the result lists only the edited node and its children.
-- Recurrence: 2 (`counter-from-scratch`, `done-counter`).
+- Recurrence: 2 (`counter-from-scratch`, `done-counter`). The baseline experiment found the opposite complaint about the same output: see "A mutation does not say plainly that the file is fine".
 - Candidate form: a `diff` or `changed` field in mutation results, or the source of the edited node. `dryRun` already returns the whole would-be source.
 
 ### The default output format surprises an agent
@@ -90,21 +90,21 @@ No language ceiling was hit in run 1: every task was written with the existing f
 - Date: 2026-12-15
 - Needed: the cards of one column, `(where :in shown :as c (= (field c status) (field col status)))`, are used for the heading count, the empty check and the inner `For`. The agent wrote it three times (the inner `For` and twice more for the count and the empty test).
 - Workaround: repeat it. A `derived` cannot take a parameter and there is no local binding.
-- Recurrence: 1. This is the pressure that components, or a local `let`, would relieve (Tier 2 for components).
+- Recurrence: 7 of the 12 reports of the baseline experiment mention it, across four different tasks (`todo-clear-done` x2: the "done" predicate written twice and no shared "completed" list; `done-counter` x2; `fix-errors`: `(trim draft)` twice; `kanban` x2: the column filter three times), and the Todo example itself repeats the `where`. This is evidence from more than one app, so it meets the growth policy's bar. It is the pressure that components, or a local `let`, or a derived value with a parameter, would relieve.
 - Candidate form: a way to name a value inside a node (an `:as`-style binding on `If` or on a column node), or a derived value with parameters. Not built.
 
 ### An action cannot write through a row parameter (kanban)
 - Date: 2026-12-15
 - Needed: one action `move-card` taking a card row and changing its status; the priority cycle and the moves are the same shape three times.
 - Workaround: the logic sits inline in the `For`, where `:bind`/`set` on a row field is allowed. Passing the row to a named action makes it a copy, and writing it is E0401, which the agent found only by reading "Writable paths".
-- Recurrence: 1. The generator already writes rows back by key in handlers, so the restriction is in the checker and the language rule, not in the runtime.
+- Recurrence: 3 (the Kanban in run 2 and both Kanban trials of the baseline experiment: each inlined the priority cycle and both moves in the card). One app so far. The generator already writes rows back by key in handlers, so the restriction is in the checker and the language rule, not in the runtime.
 - Candidate form: allow writes through an action parameter that is a `For` row (by-reference rows). Needs a decision in expressions.md. Not built.
 
 ### Constant data has to be mutable state (kanban)
 - Date: 2026-12-15
 - Needed: the three column names and statuses as fixed data to loop over.
 - Workaround: a `state` list that nothing ever changes; a `derived` list literal needs an expected type.
-- Recurrence: 1.
+- Recurrence: 3 (the same Kanban app: run 2 and both baseline trials; both trials also repeated the literal `3` of the limit in two places).
 - Candidate form: a `const` declaration, or typing list literals in `derived`. Not built.
 
 ### Enum values cannot be formatted (kanban)
@@ -145,3 +145,53 @@ No language ceiling was hit in run 1: every task was written with the existing f
 - Done: the first two (expressions.md, README). `keel new` not built.
 - Recurrence: 1 each.
 - Also from `kanban`: the catalogue does not list the colour keys (`tone (sym muted)` was known only from the Todo; `keel schema` has them), and it describes the `For` key as a field path while the checker wants exactly `(field row name)` on the row variable. Both were fixed in the documentation audit (the catalogue lists the color roles and the `For` key rule), and `keel schema` now also includes the token keys of the theme in scope (a `tokens` member of the one JSON document), which the docs had promised.
+
+## Baseline experiment, Keel arm (12 trials, see [../eval/run-3.md](../eval/run-3.md))
+Counts are reports out of 12 (six tasks, two fresh agents each) unless said otherwise.
+
+### A mutation does not say plainly that the file is fine
+- Date: 2026-12-15
+- Needed: after `write`, `insert` or `fix`, know at a glance that the change was applied and the file checks clean.
+- Workaround: running `check` again (several agents did) or `cat`-ing the file. `write` printed `created <hash>` followed by an outline listing; `fix` printed the applied fixes, `applied <hash> -> <hash>` and an outline. Agents called the hash unexplained and the outline noise, and asked for "written, check: ok" or a short diff.
+- Recurrence: 6 of 12 (`counter` x2, `kanban` x2, `fix-errors` x2). Earlier runs asked for the opposite (see the result, not only the outline): the output wants a summary line first and the outline as an option.
+- Candidate form: a first line such as `applied: app.keel checks clean (hash a -> b)` in the text form, the outline only on request (`--outline`) or limited to the edited node, and the fixes of `fix` shown as a short diff. A decision about the text form, not built.
+
+### There is no way to try the behavior of a Keel page
+- Date: 2026-12-15
+- Needed: click a button or type into the page and see the result, to check what the code does.
+- Workaround: none. None of the 12 agents ran the page; all stopped at `check` and `build` and said so ("I did not run the page"). Two asked for it explicitly (`counter` trial 2, `kanban` trial 1: "a headless run").
+- Recurrence: 12 of 12 did not run it; 2 asked.
+- Candidate form: an op that runs the compiled page in a headless DOM and reports its text after a list of events. The generated pages already run under Node in the fake DOM of the tests, so a Go-free implementation exists; a Go-side evaluator is Tier 2 in [../scope.md](scope.md).
+
+### `fmt --check` does not show what differs
+- Date: 2026-12-15
+- Needed: see why a file is not canonical (after a rename the longer name pushed a line over the width).
+- Workaround: `keel fmt app.keel | diff - app.keel`.
+- Recurrence: 2 (`rename-state` x2).
+- Candidate form: print the first differing lines, or a unified diff, with `--check`.
+
+### `any`, `all` and `empty?`
+- Date: 2026-12-15
+- Needed: "is there a completed todo" for a disabled state; the agents counted with `count` and `where` and a separate derived value instead.
+- Recurrence: 2 (`todo-clear-done` x2), both knew from the docs that they are Tier 1.
+- Candidate form: the Track C seed `any`, `all`, `empty?` ([../scope.md](scope.md)); this is evidence for it.
+
+### A `rename` op, again
+- Date: 2026-12-15
+- Recurrence: both `rename-state` trials asked for it again (and the first eval run). The task is the same each time, so this is one task, three occurrences, not three apps.
+
+### `before:` and `after:` need absolute paths, and the error did not say so
+- Date: 2026-12-15
+- Needed: `--position after:HStack[1]` (relative to the parent) failed with a bare `K0005` that listed only the top level.
+- Recurrence: 1 (`done-counter` trial 2).
+- Done: the error now says the path is absolute, gives an example, and lists the children of the parent.
+
+### `fmt -w` needed the file argument
+- Date: 2026-12-15
+- Recurrence: 1 (`rename-state` trial 1): `K0004: file is required` although every command may leave the file out.
+- Done: `fmt -w` uses the file `fmt` resolved.
+
+### The kit leaked the task
+- Date: 2026-12-15
+- Found: the rename-state agent of trial 2 read `docs/pressure-log.md` in its kit, which describes its task and the missing rename op. The kit copied all of `docs/`, including the project's own process documents.
+- Done: the pressure log, decisions, open questions, roadmap, growth policy and eval harness docs are no longer part of the kit. The 12 trials of this experiment used the old kit, so the rename-state result of trial 2 (and any reading of those documents in the others) is contaminated; see the limits in the run report.
