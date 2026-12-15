@@ -97,7 +97,7 @@ No language ceiling was hit in run 1: every task was written with the existing f
 - Date: 2026-12-15
 - Needed: one action `move-card` taking a card row and changing its status; the priority cycle and the moves are the same shape three times.
 - Workaround: the logic sits inline in the `For`, where `:bind`/`set` on a row field is allowed. Passing the row to a named action makes it a copy, and writing it is E0401, which the agent found only by reading "Writable paths".
-- Recurrence: 3 (the Kanban in run 2 and both Kanban trials of the baseline experiment: each inlined the priority cycle and both moves in the card). One app so far. The generator already writes rows back by key in handlers, so the restriction is in the checker and the language rule, not in the runtime.
+- Recurrence: 5 (the Kanban in run 2, both Kanban trials of the first baseline round, and both of the second, by another model, which also repeated the card controls once per column; its agents named "components or a row-scoped action"). One app so far. The generator already writes rows back by key in handlers, so the restriction is in the checker and the language rule, not in the runtime.
 - Candidate form: allow writes through an action parameter that is a `For` row (by-reference rows). Needs a decision in expressions.md. Not built.
 
 ### Constant data has to be mutable state (kanban)
@@ -160,7 +160,7 @@ Counts are reports out of 12 (six tasks, two fresh agents each) unless said othe
 - Date: 2026-12-15
 - Needed: click a button or type into the page and see the result, to check what the code does.
 - Workaround: none. None of the 12 agents ran the page; all stopped at `check` and `build` and said so ("I did not run the page"). Two asked for it explicitly (`counter` trial 2, `kanban` trial 1: "a headless run").
-- Recurrence: 12 of 12 did not run it; 2 asked.
+- Recurrence: 12 of 12 did not run it; 2 asked. Second round (another model): again 0 of 12 ran it and 2 asked; in the plain-web arm 9 of 12 asked for the smoke tool to click, and seven wrote their own DOM mock to test interactions. Behavior testing is wanted in both modes.
 - Candidate form: an op that runs the compiled page in a headless DOM and reports its text after a list of events. The generated pages already run under Node in the fake DOM of the tests, so a Go-free implementation exists; a Go-side evaluator is Tier 2 in [../scope.md](scope.md).
 
 ### `fmt --check` does not show what differs
@@ -195,3 +195,31 @@ Counts are reports out of 12 (six tasks, two fresh agents each) unless said othe
 - Date: 2026-12-15
 - Found: the rename-state agent of trial 2 read `docs/pressure-log.md` in its kit, which describes its task and the missing rename op. The kit copied all of `docs/`, including the project's own process documents.
 - Done: the pressure log, decisions, open questions, roadmap, growth policy and eval harness docs are no longer part of the kit. The 12 trials of this experiment used the old kit, so the rename-state result of trial 2 (and any reading of those documents in the others) is contaminated; see the limits in the run report.
+
+## Baseline experiment, Keel arm and web arm on one model (see [../eval/run-4.md](../eval/run-4.md))
+Twelve Keel and twelve plain-web trials by the same model (gpt-6 luna, as reported by the person who ran them).
+
+### Unbalanced parentheses in a larger program
+- Date: 2026-12-15
+- Needed: write a 120 to 185 line Keel program (the Kanban) in one go.
+- Workaround: both Kanbans needed several `write` attempts: unclosed parentheses (E0004) and columns that ended up nested because a paren was misplaced. The diagnostics, `fmt`, `outline` and `keel fix` recovered every time (7 commands, 2 failed, and 15 commands, 6 failed), once with a one-off Python edit to fix closings.
+- Recurrence: 2 of 2 Kanbans by this model, 0 of 2 by the model of the first round (the two programs differ in size: 107 lines against 121 and 185).
+- Candidate form: none yet. The parser already reports where an unclosed form opened and offers the fix; the cost is rounds, not impossibility. Worth watching as programs grow; a structural writer (insert node by node) avoids it.
+
+### A rename op, once more
+- Date: 2026-12-15
+- Recurrence: 1 of 2 `rename-state` trials asked for it (the other used `perl`). The task is the same each time.
+
+### The selected filter, again
+- Date: 2026-12-15
+- Recurrence: 1 (`kanban` trial 2 asked for a `selected`/`aria-pressed` prop on buttons). Earlier: 1. See routing.md for the `aria-current` approach.
+
+### `write` and `fix` should show the source or a diff
+- Date: 2026-12-15
+- Recurrence: 2 of 12 (`counter` trial 1 wanted the canonical source after `write`; `fix-errors` trial 2 wanted a diff of what `fix` changed). The first round complained that mutations lacked an explicit "ok"; this round did not (the output was called clear), but wanted the result itself.
+- Candidate form: as in "A mutation does not say plainly that the file is fine": a summary line, and the source or a diff on request.
+
+### The smoke tool misled agents (an experiment tool defect, not a Keel finding)
+- Date: 2026-12-15
+- Found: deferred scripts ran before the body existed in the jsdom adapter, so the smoke tool reported null DOM references for a correct page; two web agents worked around it. Fixed, tested (`eval/test-adapter.js`), all trials verified again; the two affected Kanban trials are to be rerun.
+

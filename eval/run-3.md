@@ -2,7 +2,7 @@
 
 The question: does Keel help an agent, compared with plain HTML, CSS and JavaScript? The design is the six eval tasks in two modes (`keel` and `web`), two fresh agents per cell, the same behavior scripts for both, judged in a real DOM (jsdom) for plain pages and in the fake DOM for generated ones. Date: 2026-12-15.
 
-**Status: only the Keel arm exists.** The provider blocked all six plain-web subagent prompts (and a retry of one) with a "reasoning_extraction" message before the agents did anything; the Keel prompts, with the same report questions, were not blocked. I did not try to reword the web prompts around the block. The twelve web trials are prepared and are to be run by another agent or tool (see the handoff sheet in the baseline directory and [README.md](README.md)); until then there is no comparison, and this report is not one.
+**Status: this report is the Keel arm by this repository's own subagents; the same-model comparison is in [run-4.md](run-4.md).** At the time of writing only the Keel arm existed. The provider blocked all six plain-web subagent prompts (and a retry of one) with a "reasoning_extraction" message before the agents did anything; the Keel prompts, with the same report questions, were not blocked. I did not try to reword the web prompts around the block. The twelve web trials are prepared and are to be run by another agent or tool (see the handoff sheet in the baseline directory and [README.md](README.md)); until then there is no comparison, and this report is not one.
 
 ## The Keel arm
 Twelve trials, every one verified by `eval/verify.sh` and not by the agent: **12 of 12 pass.** The current tool was used (text output, `fix`, one-run checking).

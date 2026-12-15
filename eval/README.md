@@ -22,7 +22,7 @@ eval/verify.sh <task> <run-dir>     # keel check, build, behavior under Node, tr
 ```
 The wrapper sets `KEEL_TRACE` and logs every call (including ones that fail before reaching an op) to `commands.log`. `summarize-trace.js` reports ops by name, diagnostic codes, rejected mutations, op errors, ops until the first clean result, edits made outside `keel` (a break in the hash chain) and dry runs. Use a fresh agent session for each trial; the agent should not know the language beforehand.
 
-Results: [run-1.md](run-1.md) (five small tasks), [run-2.md](run-2.md) (the Kanban board), [run-3.md](run-3.md) (the baseline experiment: the Keel arm; the web arm is pending).
+Results: [run-1.md](run-1.md) (five small tasks), [run-2.md](run-2.md) (the Kanban board), [run-3.md](run-3.md) (the baseline experiment: the Keel arm), [run-4.md](run-4.md) (Keel against plain web, same model).
 
 ## Limits
 - One trial per task and one agent; there is no noise estimate. Read the results as observations.
@@ -35,4 +35,5 @@ Results: [run-1.md](run-1.md) (five small tasks), [run-2.md](run-2.md) (the Kanb
 
 - **A real DOM.** Hand-written pages need one, so `KEEL_MODE=web` runs the behavior scripts in jsdom (`lib/jsdom-page.js`, a dev dependency of `eval/` only: `cd eval && npm install`). It has the same interface as the fake DOM and behaves like a browser where the scripts can tell (a disabled button does not fire, a checkbox click toggles it, Enter submits a form). The adapter was checked by running every behavior script on the Keel pages agents wrote in both DOMs (all pass in both) and by breaking the Kanban in nine ways (both DOMs fail them all).
 - **Start states.** `web-start/todo` is a hand-written Todo written by an agent from a behavior spec (202 lines in three files, against 34 lines of Keel for the same behavior); `web-start/todo-broken` has four injected errors that mirror the Keel `fix-errors` task (a typo that stops the script, a wrong event name, a wrong value, a wrong field), each one individually necessary to break the behavior check.
+- **The adapter is tested.** `node eval/test-adapter.js` checks it (deferred scripts, DOMContentLoaded, disabled controls, checkbox, Enter in a form); a defect in it once failed a correct page. The Kanban script has a strict reading (the exact heading text the task asks for) and a lenient one (`KEEL_LENIENT=1`, ignoring the punctuation of the headings), which `verify.sh` prints when the strict one fails.
 - **Same scripts, same labels.** The web prompts say that a control "labelled exactly" X means its visible text or `aria-label`.
