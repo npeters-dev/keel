@@ -10,7 +10,7 @@
 - Style tokens (static, literal only) against ONE built-in default theme. Scales live in theme data, not in Go constants.
 - A11y errors that are objective (an accessible name for interactive kinds, `:label`) and structure/semantic invariants.
 - `build` to HTML + CSS + JS.
-- The engine layer (`internal/engine`: Project, op registry, envelope, op trace) with thin CLI adapters and JSON/text output. Ops: `check`, `schema`, `outline`, `inspect`, `patch`, `insert`, `remove`, `move`, `write` (transactional whole-file create/replace), `fmt`, `render`, `build`.
+- The engine layer (`internal/engine`: Project, op registry, envelope, op trace) with thin CLI adapters and JSON/text output. Ops: `check`, `schema`, `outline`, `inspect`, `patch`, `insert`, `remove`, `move`, `write` (transactional whole-file create/replace), `fix` (apply the diagnostics' fix edits), `fmt`, `render`, `build`.
 - Example apps: Counter and Todo (and later a Kanban board written by an agent, see [../eval/run-2.md](../eval/run-2.md)).
 - A tiny manual eval (3-5 tasks) to see whether agents adapt. Done: [../eval/README.md](../eval/README.md).
 

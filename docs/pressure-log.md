@@ -30,14 +30,14 @@ No language ceiling was hit in run 1: every task was written with the existing f
 - Needed: fix four errors of two stages (structure, then types) in a file (task `fix-errors`).
 - Workaround: editing the file directly with `sed` (the agent), or one `write` that contains every fix. Found first while verifying the task: each `patch` that fixed one error was rejected because other errors remained, and the type errors are not shown until the structure errors are gone.
 - Recurrence: 2 (my check of the verifier; the agent avoided the ops entirely). Related to open question 6 (`allowPreexistingErrors`).
-- Candidate form: accept a mutation when it adds no error and removes at least one; or a `fix` op that applies the diagnostics' machine-applicable edits (next entry). The `skipped: ["types"]` note, built now, makes the staging visible but does not remove the problem.
+- Done in part: one check now shows every error (type pass on the parts free of structure errors) and `fix` repairs everything that has a machine-applicable fix. A file with errors that have no fix still cannot be repaired one error at a time with `patch`; `write` with the whole file, or the source `fix` returns, is the path. Accepting error-reducing mutations was not chosen (it would put a broken file on disk).
 
 ### Diagnostics carry edits, but nothing applies them
 - Date: 2026-12-15
 - Needed: apply the `fix.edits` of diagnostics (3 of the 4 errors in `fix-errors` had exact fixes).
 - Workaround: re-typing each fix by hand.
 - Recurrence: 1 (`fix-errors`: "a `check --fix`").
-- Candidate form: an op `fix` (all machine-applicable fixes, or the ones for given codes or paths), through the same checked-write path as the other mutations. Not built.
+- Done: the op `fix` (all machine-applicable fixes, or the ones for given codes or paths; in rounds; written only if no error remains). On the `fix-errors` task it turns the broken file into exactly `examples/todo.keel`.
 
 ### A mutation does not show what the file looks like afterwards
 - Date: 2026-12-15

@@ -90,5 +90,6 @@
 | `fmt` | Prints source by default; `fmt --check` is a pure exit-code check; `fmt -w` goes through `write`. | 2026-12-15 |
 | `fmt` and enums | `fmt` displays an enum value as its variant name. | 2026-12-15 |
 | One mistake, one diagnostic | A misspelled required prop gives E0102 with the rename fix and no E0103. | 2026-12-15 |
+| `fix` op | Applies the diagnostics' `fix.edits` to the text in rounds (at most 8; overlapping fixes wait for the next round) and then follows the mutation rules: canonical print, check from scratch, write only if no error remains. It lists every fix it applied, and returns the partly fixed source when errors remain. The clean-on-disk guarantee is kept; the alternative (accepting error-reducing mutations) was not chosen. | 2026-12-15 |
 | Golden updates | `KEEL_UPDATE_GOLDEN=1 go test ./...` (an environment variable, not a flag). | 2026-12-15 |
 | Concurrency | Optimistic via `ifHash` and `sourceHash`; atomic writes. | 2026-12-15 |

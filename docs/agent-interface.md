@@ -38,6 +38,7 @@ Every input is decoded strictly: an unknown field or a wrong type is `K0004`, an
 | `remove` | `file`, `path`, `dryRun?`, `ifHash?` | same | yes |
 | `move` | `file`, `path`, `to` (parent path), `position?`, `dryRun?`, `ifHash?` | same | yes |
 | `write` | `file` (required), `source`, `dryRun?`, `ifHash?` (required if the file exists, unless `overwrite: true`), `overwrite?` | same | yes |
+| `fix` | `file`, `codes?`, `path?`, `dryRun?`, `ifHash?` | same as a mutation, plus `fixes [{round, code, path, message}]`; `source` when errors remain | yes |
 | `fmt` | `file` or `source` | `source` (canonical), `changed` | no |
 | `render` | `file`, `path?` | `path`, `html`: the generated HTML of the node's element (default: the whole `index.html`), not evaluated | no |
 | `build` | `file`, `outDir?` (default `dist`) | `files [{path, bytes}]` | writes outputs only |
@@ -48,13 +49,14 @@ Every input is decoded strictly: an unknown field or a wrong type is `K0004`, an
 Notes:
 - `outline` lists List nodes reached through children (not props), starting at `path` (default: the whole file); `depth` counts levels with the start node as level 1. `summary` is the node's own props as written, abbreviated. `type` is the declared type of a state or the inferred type of an expression or derived value.
 - `patch` replaces the node at `path` with the form. If `path` names a prop that is not set (`App/VStack[0]/Button[1]/:disabled`), the prop is added, so one op covers both changing and adding props. `remove` also removes a prop. `move` moves children and roots, never props. `insert` adds children.
+- `fix` applies the `fix.edits` of the file's diagnostics (a rename to the closest name, `(sym x)` for a bare enum variant, a missing `)`), in rounds: fixing one error can reveal the next, for example a syntax error hides the type pass. Within a round, fixes whose edits overlap wait for the next round, and a round that changes nothing ends it (at most 8). `codes` and `path` limit which diagnostics are fixed. The result lists every applied fix, because "rename to the closest name" is a heuristic. The mutation rules apply to the outcome: the fixed file is printed canonically, checked from scratch and written only if no error remains. If errors remain nothing is written and `source` carries the partly fixed file to continue from; with `dryRun` it carries the would-be file.
 - `render` finds the element by its `data-k` path. A node without an element of its own (If and For are comment anchors) is `K0004` and the error lists the paths of elements below it; render one of those.
 - `build` writes nothing if the file has errors (the diagnostics are returned with an empty `files`). An output directory is confined to the project root, except for the command line, where a human chose it.
 - `schema` kinds come from the schema table and `tokens` from the theme in scope (today only the embedded default; the keys of a custom theme arrive with Tier 1 themes).
 - `styles` and `a11y` sections of `inspect` are Tier 1.
 
 ## Mutation semantics
-Shared by `patch`, `insert`, `remove`, `move` and `write`:
+Shared by `patch`, `insert`, `remove`, `move`, `write` and `fix` (which works on the text, see below):
 1. Load the file; if `ifHash` is given and differs from the hash on disk, fail with `K0001` (the error carries the current hash). Ops that write are serialized within one process.
 2. Resolve the target path; if no node exists, fail with `K0005` (the error lists the nearest existing ancestor and the addresses of its props and children).
 3. Parse `form` with the normal parser. It must be exactly one node (`K0004` otherwise); for `write`, the whole source is parsed. If the form or source has parse errors, they are returned (`diagnosticsOf: "input"`) and nothing is written. If the file on disk has parse errors it cannot be edited: its diagnostics are returned (`diagnosticsOf: "disk"`). A prop after a child (E0008) is not a parse error for this purpose, because printing fixes it.
@@ -103,6 +105,7 @@ keel <command> [flags] [args]          flags may come before, between or after t
   patch [file] <path> <form|->         insert [file] <parent> <form|-> [--position P]
   remove [file] <path>                 move [file] <path> <to> [--position P]
   write <file>   (source on stdin)     fmt [-w | --check] [file|-]
+  fix [file] [--code C]... [--path P]
   build [-o dir] [file]                schema [--kind K | --diagnostics]
   call <op> [json|-]                   help [command]
 flags of every command: --root DIR (default .), --format text|json, --trace FILE;

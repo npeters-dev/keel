@@ -59,6 +59,7 @@ A `keel` CLI with JSON and compact text output, built on an engine layer shared 
 | `outline`, `inspect` | Query the tree: types, dependencies, resolved styles |
 | `patch`, `insert`, `remove`, `move` | Transactional structural edits (checked before anything is written) |
 | `write` | Transactional whole-file create or replace |
+| `fix` | Apply the machine-applicable fixes of the diagnostics, in rounds, and write only if the file is then free of errors |
 | `fmt` | Canonical formatting |
 | `render`, `build` | Static preview and HTML/CSS/JS output |
 | `explain`, `spec` | (Tier 1) Explain a diagnostic code; print the compact language spec for agent context |

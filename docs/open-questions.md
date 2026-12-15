@@ -7,7 +7,7 @@
 3. Formal typing rules and equality semantics edge cases.
 4. Language version: optional on input with `fmt` always emitting it (current proposal); revisit if it feels like noise or if strictness argues for mandatory.
 5. `:text` on text-bearing nodes: confirm `Text`, `Heading`, `Button` (label vs text) prop naming in the schema.
-6. Whether mutating ops ever need `allowPreexistingErrors` (today any error in the resulting file blocks the write). The mini eval gave evidence: a file with several errors cannot be repaired one error at a time ([pressure-log.md](pressure-log.md)); options are a type pass on valid subtrees, a `fix` op, or accepting error-reducing mutations.
+6. Whether mutating ops ever need `allowPreexistingErrors` (today any error in the resulting file blocks the write). The mini eval gave evidence: a file with several errors cannot be repaired one error at a time ([pressure-log.md](pressure-log.md)); decided: the type pass checks the parts free of structure errors and a `fix` op applies the diagnostics' edits, while the "no errors on disk" rule stays; accepting error-reducing mutations remains an option if this proves too strict.
 7. Hex-only colors in Tier 1: when to allow `rgb()` or named colors, and how contrast is computed for them.
 8. A browser-based baseline for the eval (plain HTML/CSS/JS) and how to run it without third-party dependencies. The fake DOM and the behavior scripts of `eval/tasks` can already judge a page, but the fake DOM implements only what generated code uses.
 9. Build modes ([future/build-modes.md](future/build-modes.md)): classic scripts or ES modules in the dev build, whether to split `app.js` into model and view, and how a reviewer's comment on generated code reaches the agent.
