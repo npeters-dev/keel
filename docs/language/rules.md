@@ -37,39 +37,43 @@ Token kinds only: `(`, `)`, Int, Str, Keyword, Ident. (Float is deferred to Tier
     (Button :label "Increment" :on-click (set count (+ count 1)))))
 ```
 
-### Todo
+### Todo (the same as `examples/todo.keel`)
 ```keel
+(keel :version 1)
+
 (type :name Todo (Record :id Int :text Str :done Bool))
 
 (App :title "Todos"
-  (state :name todos  :type (List Todo) :init (list))
-  (state :name draft  :type Str :init "")
+  (state :name todos :type (List Todo) :init (list))
+  (state :name draft :type Str :init "")
   (state :name filter :type (Enum all active done) :init (sym all))
-
   (derived :name visible
     (match filter
-      (case (sym all)    todos)
+      (case (sym all) todos)
       (case (sym active) (where :in todos :as t (not (field t done))))
-      (case (sym done)   (where :in todos :as t (field t done)))))
-  (derived :name remaining
-    (count (where :in todos :as t (not (field t done)))))
-
+      (case (sym done) (where :in todos :as t (field t done)))))
+  (derived :name remaining (count (where :in todos :as t (not (field t done)))))
   (action :name add-todo
-    (when (!= (trim draft) "")
-      (do (push todos (record :id (next-id todos) :text (trim draft) :done false))
-          (set draft ""))))
-
-  (VStack :gap 4 :padding 6
+    (when
+      (!= (trim draft) "")
+      (do
+        (push todos (record :id (next-id todos) :text (trim draft) :done false))
+        (set draft ""))))
+  (VStack :padding 6 :gap 4
     (Heading :level 1 :text "Todos")
-    (HStack :gap 2 :wrap true
+    (HStack :wrap true :gap 2
       (Input :label "New todo" :bind draft :on-submit (add-todo))
       (Button :label "Add" :disabled (= (trim draft) "") :on-click (add-todo)))
+    (HStack :gap 2
+      (Button :label "All" :on-click (set filter (sym all)))
+      (Button :label "Active" :on-click (set filter (sym active)))
+      (Button :label "Done" :on-click (set filter (sym done))))
     (For :each visible :as t :key (field t id)
       (HStack :gap 2
         (Checkbox :label (field t text) :bind (field t done))
         (IconButton :label "Delete" :icon (sym trash) :on-click (remove todos t))))
     (If :test (= remaining 0)
-      (then (Text :tone (sym muted) :text "All done"))
+      (then (Text :text "All done" :tone (sym muted)))
       (else (Text :text (fmt "{} left" remaining))))))
 ```
 
@@ -77,3 +81,4 @@ Notes:
 - Props before children, always. Leaf UI nodes carry text as `:text`.
 - `If` children are `(then node)` and optionally `(else node)`; `For` has exactly one UI child.
 - Handler logic used more than once becomes a named `action`, never copy-pasted.
+- A `For` body is one element-producing node; wrap an `If` or another `For` in a stack to nest it (see [../../examples/kanban.keel](../../examples/kanban.keel), which nests a `For` in a `For`).

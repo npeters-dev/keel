@@ -144,4 +144,4 @@ No language ceiling was hit in run 1: every task was written with the existing f
 - Needed: an example of filtering a list in place (`set` with `where`); a quick start; (wish) a `keel new` template.
 - Done: the first two (expressions.md, README). `keel new` not built.
 - Recurrence: 1 each.
-- Also from `kanban`: the catalogue does not list the colour keys (`tone (sym muted)` was known only from the Todo; `keel schema` has them), and it describes the `For` key as a field path while the checker wants exactly `(field row name)` on the row variable. Both are small doc fixes, not yet made.
+- Also from `kanban`: the catalogue does not list the colour keys (`tone (sym muted)` was known only from the Todo; `keel schema` has them), and it describes the `For` key as a field path while the checker wants exactly `(field row name)` on the row variable. Both were fixed in the documentation audit (the catalogue now lists the color roles and the `For` key rule).

@@ -128,7 +128,7 @@ segment := "#" id          a node with :id
          | "$" k           an atom child: the k-th child overall
          | ":" key         a prop value
 ```
-- Examples: `App/VStack[0]/HStack[1]/Button[1]`, `App/VStack[0]/If[3]/then[0]/Text[0]`, `App/VStack[0]/Button[1]/:on-click`, `derived:visible/match[0]/case[1]`.
+- Examples (all resolve in `examples/todo.keel`): `App/VStack[0]/HStack[1]/Button[1]`, `App/VStack[0]/If[4]/then[0]/Text[0]`, `App/VStack[0]/HStack[1]/Button[1]/:on-click`, `derived:visible/match[0]/case[1]`.
 - A node with `:id` is addressed as `#id` in place of its `Kind[i]` (`App/#form/Button[0]`). Prefer `:id` anchors for nodes edited repeatedly, since indexed segments shift when siblings are inserted or removed.
 - Named declarations are absolute: `state:todos` is the address of that state wherever it sits, and descendants continue from it (`state:todos/:type`).
 - A prop segment addresses the value node itself: `Button[1]/:on-click` is the `(set ...)` node, and its children are `$0`, `$1` or `set[0]`.

@@ -27,7 +27,7 @@ Nothing is added on a single occurrence unless it is impossible to work around.
 - Additions within a version are additive only. Breaking changes bump the version and ship with a `keel migrate` plan (Tier 1+).
 
 ## Ranked backlog (ordered by the pressure log, not by guess)
-Seed candidates already identified, unranked until evidence arrives:
+Seed candidates already identified, unranked until evidence arrives. Evidence so far is in [pressure-log.md](pressure-log.md): the mini eval found no language ceiling in five small tasks, and the Kanban example found these, one occurrence each: naming an expression used more than once, writing through a row parameter of an action, constant data, formatting enums, count-by-field and no-op `match` arms.
 - `map`, `find`/`first` and `Option` (with `match` on Option)
 - sort direction, number/date formatting
 - `Grid :min-col`, responsive variants

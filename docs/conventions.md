@@ -23,11 +23,11 @@ Generated pages are run under Node in a dependency-free fake DOM (`testdata/gen/
 - Every doc starts with `# Title` and a header line: `> Authority: spec | informational | generated    Tier: 0 | 1 | 2 | mixed    Status: draft`.
 - Use relative links between docs; avoid "section N" references.
 - Fence conventions for Keel source:
-  - ```` ```keel ````: a complete, valid program or file. A future test parses (and checks) every such block.
+  - ```` ```keel ````: a complete, valid program or file. `internal/doctest` parses and checks every such block.
   - ```` ```keel fragment ````: a partial snippet, a snippet containing `...`, or a Tier 2 design sketch. Skipped by the test.
   - Go, JSON and other languages use their own fence labels.
 - Docs and code change together. If you change the language, update `docs/` and `examples/` in the same change.
-- `language/catalogue.md` becomes generated (`keel schema --markdown`) once the Go schema table exists; do not hand-edit it after that. Generated files are compared against the committed copy by a test; regenerate with `KEEL_UPDATE_GOLDEN=1 go test ./...` and review the diff.
+- `language/catalogue.md` is maintained by hand until it is generated (Tier 1, `keel schema --markdown`); `internal/doctest` fails if a kind of the schema table is missing from it or if a kind's row does not name one of its props. Once it is generated, generated files are compared against the committed copy by a test; regenerate with `KEEL_UPDATE_GOLDEN=1 go test ./...` and review the diff.
 
 ## How to add a language form
 Follow [growth-policy.md](growth-policy.md). Checklist:

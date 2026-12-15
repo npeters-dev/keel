@@ -3,7 +3,7 @@
 
 The risk: LLMs have seen almost no Keel. The thesis is that strict, uniform rules plus structured diagnostics let agents succeed anyway. The eval measures exactly that.
 
-A tiny manual eval (3-5 tasks) is part of Tier 0 (see [scope.md](scope.md) and [roadmap.md](roadmap.md)). It uses `KEEL_TRACE` ([agent-interface.md](agent-interface.md)) to record what the agent did. The full harness below is Tier 1, Track A.
+A tiny manual eval (five tasks, then a larger sixth) was run in Tier 0: see [../eval/README.md](../eval/README.md) for how to repeat it and [../eval/run-1.md](../eval/run-1.md) and [../eval/run-2.md](../eval/run-2.md) for the results. Its layout differs from the one below (a prompt, an optional start file and a behavior script per task, shell scripts instead of `keel-eval`); the harness below replaces it. It uses `KEEL_TRACE` ([agent-interface.md](agent-interface.md)) to record what the agent did. The full harness below is Tier 1, Track A.
 
 ## The experiment
 Run the same tasks with an agent in three tool modes and compare:
@@ -43,6 +43,7 @@ Per trial, from the op trace: success, wall time, op counts by name, diagnostic 
 The report summarizes, per task and tool mode, the success rate over the trials, the median turns-to-green and the most frequent diagnostic codes. Multiple trials per cell and the agent command and version are recorded, so noise is visible.
 
 ## Initial tasks (8-10)
+The mini eval already has counter, clear done, fix errors, rename state, done counter and the Kanban board (`eval/tasks`), each with a behavior script that judges the page by what is on it, so the same script can judge any implementation, including a plain HTML baseline.
 Build a counter; add a filter to the todo app; fix an a11y diagnostic; rename a state variable everywhere; add a derived value and show it; refactor a duplicated handler into an action; fix a type error; change a layout (gap, padding, stack direction); add `:note`s; add a theme and switch an element's tone (needs Track B).
 
 ## Not yet

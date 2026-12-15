@@ -2,7 +2,7 @@
 
 Keel is an AI-first, strictly typed UI intermediate representation. You write `.keel` source, a uniform tree of nodes, and the compiler turns it into vanilla HTML, atomic CSS and small reactive JavaScript. There is no virtual DOM and no framework runtime beyond a tiny embedded one.
 
-> **Status: early implementation.** The design is written down in [`docs/`](docs/README.md). The compiler (parser, formatter, schema table, theme, structure and type checker, code generation) works end to end: the Counter and the Todo example build to a page and run and the engine layer exposes the agent operations (`check`, `outline`, `inspect`, `patch`, `insert`, `remove`, `move`, `write`, `fmt`, `render`, `build`, `schema`) through the `keel` command line. A small eval (five tasks, all passed by agents that had never seen Keel) is in [`eval/`](eval/README.md); it tests the tooling, not yet the thesis. This is a proof of concept.
+> **Status: early implementation.** The design is written down in [`docs/`](docs/README.md). The compiler (parser, formatter, schema table, theme, structure and type checker, code generation) works end to end: the Counter, Todo and Kanban examples build to a page and run, and the engine layer exposes the agent operations (`check`, `outline`, `inspect`, `patch`, `insert`, `remove`, `move`, `write`, `fmt`, `render`, `build`, `schema`) through the `keel` command line. A small eval (five tasks, all passed by agents that had never seen Keel) is in [`eval/`](eval/README.md); it tests the tooling, not yet the thesis. This is a proof of concept.
 
 ## The idea
 
@@ -65,9 +65,9 @@ A `keel` CLI with JSON and compact text output, built on an engine layer shared 
 
 ## Scope
 
-- **Tier 0 (the PoC):** parser and formatter, schema table, type checker with diagnostics, one built-in default theme, codegen, the CLI, and two examples (Counter, Todo).
+- **Tier 0 (the PoC):** parser and formatter, schema table, type checker with diagnostics, one built-in default theme, codegen, the CLI, and three examples (Counter, Todo, and a Kanban board written by an agent from the docs alone).
 - **Tier 1:** tooling (MCP server, warnings, `keel spec`, an eval harness comparing agents with no tools, the CLI and MCP, a dev server), then theming (custom themes, contrast checks, reactive style props), then language growth that is gated by evidence.
-- **Tier 2 (design only):** user-defined components, an `extern` boundary, a standard library.
+- **Tier 2 (design only):** user-defined components, an `extern` boundary, stores, routing, a standard library.
 
 The language is deliberately small and grows only on evidence, through a [growth policy](docs/growth-policy.md) and a [pressure log](docs/pressure-log.md).
 

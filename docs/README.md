@@ -28,4 +28,4 @@ Every doc starts with a header line: `Authority` (`spec`, `informational` or `ge
 - [future/routing.md](future/routing.md): the URL bound to an enum state, typed links and an exhaustive UI `Match` (Tier 2 idea)
 - [future/build-modes.md](future/build-modes.md): dev and prod builds, readable split output, committing artifacts (Tier 1 idea)
 
-Examples live in [../examples](../examples).
+Examples live in [../examples](../examples); the mini eval (tasks, behavior scripts, run reports) in [../eval](../eval/README.md).

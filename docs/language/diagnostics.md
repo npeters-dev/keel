@@ -7,20 +7,28 @@
 {
   "code": "E0102",
   "severity": "error",
-  "path": "App/VStack[0]/HStack[0]/Button[0]",
-  "span": {"line": 14, "col": 7, "endCol": 62},
-  "message": "on-click expects Action, got Int",
-  "expected": "Action", "found": "Int",
-  "fix": {"kind": "replace-prop", "prop": ":on-click", "suggestion": "(set count (+ count 1))"}
+  "path": "App/VStack[0]/Button[0]",
+  "span": {"start": 66, "end": 74, "line": 1, "col": 67, "endLine": 1, "endCol": 75},
+  "message": "Button has no prop :onclick",
+  "found": ":onclick",
+  "legal": [":id", ":label", ":disabled", ":on-click", ":padding", ":margin", ":w", ":h", ":grow", ":bg", ":radius", ":elevation", ":note"],
+  "fix": {
+    "kind": "rename",
+    "message": "did you mean :on-click?",
+    "prop": ":onclick",
+    "suggestion": ":on-click",
+    "edits": [{"start": 66, "end": 74, "text": ":on-click"}]
+  }
 }
 ```
+`span` holds byte offsets (`start`, `end`) and 1-based line and column (columns count code points). `fix.edits` replace byte ranges of the source and make a fix machine-applicable; `fix.message` is the same advice in words.
 - Stable error codes; machine-applicable `fix` where possible.
 - Legal values (props, enums, token keys) are queryable via `keel schema`, so agents need not guess.
 - Parser error recovery is a requirement: for unbalanced parens report the opening position and the expected closers, and suggest the insertion. Unknown props/kinds list the legal alternatives. Lexical errors (`t.done`) suggest the uniform form.
 
 ## Catalogue (Tier 0)
 
-Codes are assigned once and never reused. They live in `internal/diag/catalog.go` as data (code, default severity, title); the message and fix of each code are built by a constructor in `internal/diag`. `keel schema --diagnostics` dumps the catalogue. `keel schema --diagnostics` dumps the catalogue so agents can look codes up. Every diagnostic carries `code severity path span message` plus, when relevant, `expected found legal fix`. `legal` is the list of alternatives drawn from the schema table.
+Codes are assigned once and never reused. They live in `internal/diag/catalog.go` as data (code, default severity, title); the message and fix of each code are built by a constructor in `internal/diag`. `keel schema --diagnostics` dumps the catalogue so agents can look codes up. Every diagnostic carries `code severity path span message` plus, when relevant, `expected found legal fix`. `legal` is the list of alternatives drawn from the schema table.
 
 | Range | Area |
 |---|---|
@@ -79,15 +87,15 @@ Codes are assigned once and never reused. They live in `internal/diag/catalog.go
 
 In Tier 0 every diagnostic is an error.
 
-Diagnostics come in stages: parse errors (E00xx) stop the type pass, and structure errors (E01xx, A01xx) stop it too. Type, token and write diagnostics (E02xx-E04xx) therefore appear only for files that are structurally valid. One mistake yields one diagnostic wherever possible: an expression with an error has the internal type `invalid`, which matches everything, and a rejected child does not also count as a missing one.
+Diagnostics come in stages: parse errors (E00xx) stop the type pass, and structure errors (E01xx, A01xx) stop it too. Type, token and write diagnostics (E02xx-E04xx) therefore appear only for files that are structurally valid. A result says when a stage did not run (`skipped: ["types"]` in the envelope, see [../agent-interface.md](../agent-interface.md)), so type errors that appear after the structure errors are fixed are not a surprise. One mistake yields one diagnostic wherever possible: an expression with an error has the internal type `invalid`, which matches everything, and a rejected child does not also count as a missing one.
 
 ## Warnings (Tier 1)
 - A diagnostic has severity `error` or `warning`. The default severity of each code lives in the catalog.
 - `check --strict` (input `strict: true`) treats warnings as failures: `ok` is false if any warning exists.
 - Warnings never block a mutating op; only errors do.
 
-## Explain data
-Every catalog entry carries `Explain{Meaning, Causes, FixExample}`. It is served by the `explain` op and the `keel://diagnostic/<code>` MCP resource, and a test requires it for every code.
+## Explain data (Tier 1)
+A catalog entry will carry `Explain{Meaning, Causes, FixExample}`, served by the `explain` op and the `keel://diagnostic/<code>` MCP resource, with a test that requires it for every code. Today an entry is a severity and a title.
 
 ## Planned (Tier 1)
 Not part of the Tier 0 catalogue; codes are assigned now and never reused.
@@ -105,6 +113,7 @@ Not part of the Tier 0 catalogue; codes are assigned now and never reused.
 | E0306 | Contrast pair references an undefined color role | |
 | E0310 | Contrast below the required level | message carries the measured ratio and the level |
 | E0320 | Style value not statically enumerable | names the offending sub-expression |
+| E0407 | State written outside its store | Tier 2, proposed in [../future/stores.md](../future/stores.md); names the owner and the actions that could write it |
 
 ## Op errors (not diagnostics)
 Failures of the operation itself (stale source, path outside the project root, no node at a path, invalid input) are not diagnostics. They use the `K` codes in [../agent-interface.md](../agent-interface.md).

@@ -7,7 +7,7 @@ Tier 0: `Int`, `Str`, `Bool`, `(List T)`, `(Record :field Type ...)`, `(Enum a b
 ## Values and literals (all nodes)
 | Value | Form |
 |---|---|
-| Int, Float, Str, Bool | atoms |
+| Int, Str, Bool | atoms (Float arrives in Tier 1) |
 | List | `(list a b c)`, empty `(list)` |
 | Record | `(record :id 1 :text "x" :done false)` |
 | Enum / token symbol | `(sym active)`, `:tone (sym muted)` |
@@ -16,7 +16,7 @@ Tier 0: `Int`, `Str`, `Bool`, `(List T)`, `(Record :field Type ...)`, `(Enum a b
 Numeric tokens stay plain: `:gap 4`. Empty list and record literals require an expected type (bidirectional checking).
 
 ## Action (purity by typing)
-Mutation forms return `Action`. Only handler props (`:on-click`, `:on-input`, `:on-submit`, `:on-change`) accept `Action`; every other position expects a value type. "No mutation in render" is a plain type error.
+Mutation forms return `Action`. Only handler props (`:on-click` and `:on-submit`; `:on-input` and `:on-change` arrive with event payloads in Tier 1) accept `Action`; every other position expects a value type. "No mutation in render" is a plain type error.
 
 ## Scopes
 - Global: `state`, `derived`, `action` names.
@@ -32,7 +32,7 @@ Mutation forms return `Action`. Only handler props (`:on-click`, `:on-input`, `:
 | Lists | `count`, `next-id`, `(where :in L :as x pred)` (Tier 1: `empty?`, `sort-by`, `any`, `all`) |
 | Control | `(if c a b)` value; `(match x (case (sym v) expr) ...)` enum-only, exhaustive |
 
-- `fmt` is statically checked: placeholder count equals arg count; args must be Int, Float, Str or Bool.
+- `fmt` is statically checked: placeholder count equals arg count; args must be Int, Str or Bool (Float arrives in Tier 1). An enum value is not displayable (E0211): use a `match` that returns a string for each variant.
 - `next-id list`: max of the `id` field + 1 (or 1) at handler time; element type must be a record with Int `id`.
 - Not in the language yet: `map`, `reduce`, lambdas, user functions, `find`/`first`, Option.
 

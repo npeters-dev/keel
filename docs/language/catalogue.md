@@ -1,5 +1,5 @@
 # Tier 0 catalogue
-> Authority: spec (becomes generated from the Go schema table by `keel schema --markdown` once it exists)    Tier: 0    Status: draft
+> Authority: spec (maintained by hand; checked against the schema table by `internal/doctest`; becomes generated in Tier 1)    Tier: 0    Status: draft
 
 Prop notation: `name: Type` required, `name?: Type` optional. `const` = literal only. Every kind also takes `:id` and `:note`.
 
@@ -19,7 +19,7 @@ Slots in order: `keel` (0..1), then any number of `type` / `theme`, then exactly
 | `Input` | `label: Str` (a11y, aria-label), `bind: writable Str path`, `on-submit?: Action` | none | box | `<input type="text">` (emit hook) |
 | `Checkbox` | `label: Str` (a11y), `bind: writable Bool path` | none | box | `<label><input type="checkbox"><span>text</span></label>` (emit hook) |
 | `If` | `test: Bool` | `then` 1, `else` 0..1 | none | anchor comments, no element (emit hook) |
-| `For` | `each: List T`, `as: Name`, `key: field path` | one UI that produces an element (not `If`, not `For`, never `App`) | none | anchor comments, no element (emit hook) |
+| `For` | `each: List T`, `as: Name`, `key: (field row name)` (Int or Str field of the row) | one UI that produces an element (not `If`, not `For`, never `App`) | none | anchor comments, no element (emit hook) |
 
 A `For` body must be an element-producing kind so each row has one root node for the reconciler; wrap `If`/`For` in a `VStack` or `HStack` to nest them. (Tier 1 can relax this with per-row anchor pairs.)
 
@@ -81,5 +81,7 @@ Hooks (Tier 0): `list record sym field fmt match next-id for-key` plus one share
 | `type` | `size` | `text` (Int 1-9) | `font-size` | `fs-N` |
 | | `weight` | sym `regular` `medium` `bold` | `font-weight` | `fw-X` |
 | | `tone` | color (sym) | `color` | `tone-X` |
+
+The default theme's color roles: `bg` takes `surface`, `surface-alt`, `primary` or `danger`; `tone` takes `text`, `muted`, `primary`, `danger`, `on-primary` or `on-danger` (`keel schema` lists the keys of the theme in scope).
 
 `wrap` is an `HStack` prop (not a style-group prop); like `grow` it is a Bool that adds a class (`wrap`) when true. Values resolve through the active theme's scale, so valid keys come from the theme data.

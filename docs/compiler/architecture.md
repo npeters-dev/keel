@@ -72,7 +72,8 @@ type Tree struct { Src *Source; Nodes []Node; Roots []NodeID }
 
 The checker, formatter and codegen dispatch on the schema entry for each Kind (a registry), not on a growing `switch` over node types. Adding a form should be one table entry plus its codegen and tests. This also ports cleanly to Rust.
 
-## Package layout (planned)
+## Package layout
+What exists today; entries marked Tier 1 are not built.
 
 ```
 cmd/keel/            main: calls internal/cli
@@ -88,6 +89,8 @@ internal/gen/        emitters
 internal/runtime/    embedded JS runtime
 internal/engine/     Project, op registry, envelope, mutations, op trace, atomic writes, text forms (Result.Text)
 internal/archtest/   import-direction test
+internal/doctest/    tests that run the docs' keel blocks and compare the catalogue with the schema table
+internal/testutil/   golden-file helpers shared by tests
 internal/cli/        thin adapters: args -> engine op -> json/text
 internal/mcp/        (Tier 1) MCP server: tools from the op registry, resources
 internal/dev/        (Tier 1) dev server: build cache, live reload, /api/<op>
