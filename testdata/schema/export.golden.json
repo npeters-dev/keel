@@ -1,0 +1,2698 @@
+{
+  "version": 1,
+  "universalProps": [
+    {
+      "key": "id",
+      "type": {
+        "kind": "Value",
+        "type": {
+          "kind": "Str"
+        },
+        "const": true
+      },
+      "doc": "Stable address for tools; unique within the file."
+    },
+    {
+      "key": "note",
+      "type": {
+        "kind": "Value",
+        "type": {
+          "kind": "Str"
+        },
+        "const": true
+      },
+      "doc": "A comment; the only comment mechanism."
+    }
+  ],
+  "file": {
+    "head": "file",
+    "class": "File",
+    "doc": "A Keel file: an optional version node, type and theme declarations, then exactly one App.",
+    "example": "(keel :version 1)\n\n(type :name Todo (Record :id Int :text Str :done Bool))\n\n(App :title \"Todos\" (Text :text \"Hello\"))",
+    "propOrder": [
+      "id",
+      "note"
+    ],
+    "children": [
+      {
+        "role": "version",
+        "accept": {
+          "heads": [
+            "keel"
+          ]
+        },
+        "min": 0,
+        "max": 1
+      },
+      {
+        "role": "decl",
+        "accept": {
+          "heads": [
+            "type",
+            "theme"
+          ]
+        },
+        "min": 0,
+        "max": -1
+      },
+      {
+        "role": "app",
+        "accept": {
+          "heads": [
+            "App"
+          ]
+        },
+        "min": 1,
+        "max": 1
+      }
+    ]
+  },
+  "kinds": [
+    {
+      "head": "App",
+      "class": "UI",
+      "doc": "The application root: declarations (state, derived, action) followed by exactly one UI root.",
+      "example": "(App :title \"Counter\" (state :name count :type Int :init 0) (Text :text \"Hello\"))",
+      "propOrder": [
+        "id",
+        "title",
+        "note"
+      ],
+      "props": [
+        {
+          "key": "title",
+          "type": {
+            "kind": "Value",
+            "type": {
+              "kind": "Str"
+            },
+            "const": true
+          },
+          "doc": "Document title."
+        }
+      ],
+      "children": [
+        {
+          "role": "decl",
+          "accept": {
+            "heads": [
+              "state",
+              "derived",
+              "action"
+            ]
+          },
+          "min": 0,
+          "max": -1
+        },
+        {
+          "role": "root",
+          "accept": {
+            "classes": [
+              "UI"
+            ]
+          },
+          "min": 1,
+          "max": 1
+        }
+      ],
+      "emit": "app"
+    },
+    {
+      "head": "VStack",
+      "class": "UI",
+      "doc": "Lays its children out vertically.",
+      "example": "(VStack :gap 2 (Text :text \"a\") (Text :text \"b\"))",
+      "propOrder": [
+        "id",
+        "padding",
+        "margin",
+        "w",
+        "h",
+        "grow",
+        "bg",
+        "radius",
+        "elevation",
+        "gap",
+        "align",
+        "justify",
+        "note"
+      ],
+      "uses": [
+        "box",
+        "flow"
+      ],
+      "children": [
+        {
+          "role": "child",
+          "accept": {
+            "classes": [
+              "UI"
+            ]
+          },
+          "min": 0,
+          "max": -1
+        }
+      ],
+      "html": {
+        "tag": "div",
+        "class": "v-stack"
+      }
+    },
+    {
+      "head": "HStack",
+      "class": "UI",
+      "doc": "Lays its children out horizontally; wrap allows them to flow onto more lines.",
+      "example": "(HStack :gap 2 :wrap true (Text :text \"a\") (Text :text \"b\"))",
+      "propOrder": [
+        "id",
+        "wrap",
+        "padding",
+        "margin",
+        "w",
+        "h",
+        "grow",
+        "bg",
+        "radius",
+        "elevation",
+        "gap",
+        "align",
+        "justify",
+        "note"
+      ],
+      "props": [
+        {
+          "key": "wrap",
+          "type": {
+            "kind": "Value",
+            "type": {
+              "kind": "Bool"
+            },
+            "const": true
+          },
+          "doc": "Allow children to wrap onto several lines."
+        }
+      ],
+      "uses": [
+        "box",
+        "flow"
+      ],
+      "children": [
+        {
+          "role": "child",
+          "accept": {
+            "classes": [
+              "UI"
+            ]
+          },
+          "min": 0,
+          "max": -1
+        }
+      ],
+      "html": {
+        "tag": "div",
+        "class": "h-stack"
+      }
+    },
+    {
+      "head": "Text",
+      "class": "UI",
+      "doc": "A paragraph of text.",
+      "example": "(Text :size 5 :text \"Hello\")",
+      "propOrder": [
+        "id",
+        "text",
+        "padding",
+        "margin",
+        "w",
+        "h",
+        "grow",
+        "bg",
+        "radius",
+        "elevation",
+        "size",
+        "weight",
+        "tone",
+        "note"
+      ],
+      "props": [
+        {
+          "key": "text",
+          "type": {
+            "kind": "Value",
+            "type": {
+              "kind": "Str"
+            }
+          },
+          "required": true,
+          "doc": "The text to show."
+        }
+      ],
+      "uses": [
+        "box",
+        "type"
+      ],
+      "html": {
+        "tag": "p"
+      }
+    },
+    {
+      "head": "Heading",
+      "class": "UI",
+      "doc": "A heading; level 1 to 6 picks the element and the default size.",
+      "example": "(Heading :level 1 :text \"Title\")",
+      "propOrder": [
+        "id",
+        "level",
+        "text",
+        "padding",
+        "margin",
+        "w",
+        "h",
+        "grow",
+        "bg",
+        "radius",
+        "elevation",
+        "size",
+        "weight",
+        "tone",
+        "note"
+      ],
+      "props": [
+        {
+          "key": "level",
+          "type": {
+            "kind": "IntRange",
+            "lo": 1,
+            "hi": 6
+          },
+          "required": true,
+          "doc": "Heading level."
+        },
+        {
+          "key": "text",
+          "type": {
+            "kind": "Value",
+            "type": {
+              "kind": "Str"
+            }
+          },
+          "required": true,
+          "doc": "The heading text."
+        }
+      ],
+      "uses": [
+        "box",
+        "type"
+      ],
+      "emit": "heading"
+    },
+    {
+      "head": "Button",
+      "class": "UI",
+      "doc": "A button with a visible label that runs an action when clicked.",
+      "example": "(Button :label \"Go\" :on-click (set n (+ n 1)))",
+      "propOrder": [
+        "id",
+        "label",
+        "disabled",
+        "on-click",
+        "padding",
+        "margin",
+        "w",
+        "h",
+        "grow",
+        "bg",
+        "radius",
+        "elevation",
+        "note"
+      ],
+      "props": [
+        {
+          "key": "label",
+          "type": {
+            "kind": "Value",
+            "type": {
+              "kind": "Str"
+            }
+          },
+          "required": true,
+          "a11y": true,
+          "doc": "Visible text; also the accessible name."
+        },
+        {
+          "key": "disabled",
+          "type": {
+            "kind": "Value",
+            "type": {
+              "kind": "Bool"
+            }
+          },
+          "doc": "Disable the button."
+        },
+        {
+          "key": "on-click",
+          "type": {
+            "kind": "Handler"
+          },
+          "required": true,
+          "doc": "The action to run."
+        }
+      ],
+      "uses": [
+        "box"
+      ],
+      "interactive": true,
+      "html": {
+        "tag": "button",
+        "attrs": [
+          [
+            "type",
+            "button"
+          ]
+        ]
+      }
+    },
+    {
+      "head": "IconButton",
+      "class": "UI",
+      "doc": "A button that shows an icon; the label is its accessible name.",
+      "example": "(IconButton :label \"Delete\" :icon (sym trash) :on-click (set n 0))",
+      "propOrder": [
+        "id",
+        "label",
+        "icon",
+        "disabled",
+        "on-click",
+        "padding",
+        "margin",
+        "w",
+        "h",
+        "grow",
+        "bg",
+        "radius",
+        "elevation",
+        "note"
+      ],
+      "props": [
+        {
+          "key": "label",
+          "type": {
+            "kind": "Value",
+            "type": {
+              "kind": "Str"
+            }
+          },
+          "required": true,
+          "a11y": true,
+          "doc": "Accessible name (aria-label)."
+        },
+        {
+          "key": "icon",
+          "type": {
+            "kind": "OneOf",
+            "values": [
+              "trash",
+              "plus",
+              "check",
+              "close"
+            ]
+          },
+          "required": true,
+          "doc": "Which icon to show."
+        },
+        {
+          "key": "disabled",
+          "type": {
+            "kind": "Value",
+            "type": {
+              "kind": "Bool"
+            }
+          },
+          "doc": "Disable the button."
+        },
+        {
+          "key": "on-click",
+          "type": {
+            "kind": "Handler"
+          },
+          "required": true,
+          "doc": "The action to run."
+        }
+      ],
+      "uses": [
+        "box"
+      ],
+      "interactive": true,
+      "emit": "icon-button"
+    },
+    {
+      "head": "Input",
+      "class": "UI",
+      "doc": "A single-line text input bound to a writable Str path.",
+      "example": "(Input :label \"Name\" :bind draft :on-submit (set draft \"\"))",
+      "propOrder": [
+        "id",
+        "label",
+        "bind",
+        "on-submit",
+        "padding",
+        "margin",
+        "w",
+        "h",
+        "grow",
+        "bg",
+        "radius",
+        "elevation",
+        "note"
+      ],
+      "props": [
+        {
+          "key": "label",
+          "type": {
+            "kind": "Value",
+            "type": {
+              "kind": "Str"
+            }
+          },
+          "required": true,
+          "a11y": true,
+          "doc": "Accessible name (aria-label)."
+        },
+        {
+          "key": "bind",
+          "type": {
+            "kind": "Path",
+            "type": {
+              "kind": "Str"
+            },
+            "writable": true
+          },
+          "required": true,
+          "doc": "The writable state the input edits."
+        },
+        {
+          "key": "on-submit",
+          "type": {
+            "kind": "Handler"
+          },
+          "doc": "Action to run when Enter is pressed."
+        }
+      ],
+      "uses": [
+        "box"
+      ],
+      "interactive": true,
+      "emit": "input"
+    },
+    {
+      "head": "Checkbox",
+      "class": "UI",
+      "doc": "A labelled checkbox bound to a writable Bool path.",
+      "example": "(Checkbox :label \"Done\" :bind done)",
+      "propOrder": [
+        "id",
+        "label",
+        "bind",
+        "padding",
+        "margin",
+        "w",
+        "h",
+        "grow",
+        "bg",
+        "radius",
+        "elevation",
+        "note"
+      ],
+      "props": [
+        {
+          "key": "label",
+          "type": {
+            "kind": "Value",
+            "type": {
+              "kind": "Str"
+            }
+          },
+          "required": true,
+          "a11y": true,
+          "doc": "Visible label and accessible name."
+        },
+        {
+          "key": "bind",
+          "type": {
+            "kind": "Path",
+            "type": {
+              "kind": "Bool"
+            },
+            "writable": true
+          },
+          "required": true,
+          "doc": "The writable state the checkbox edits."
+        }
+      ],
+      "uses": [
+        "box"
+      ],
+      "interactive": true,
+      "emit": "checkbox"
+    },
+    {
+      "head": "If",
+      "class": "UI",
+      "doc": "Shows its then branch while the test is true, otherwise its optional else branch.",
+      "example": "(If :test (= n 0) (then (Text :text \"zero\")) (else (Text :text \"more\")))",
+      "propOrder": [
+        "id",
+        "test",
+        "note"
+      ],
+      "props": [
+        {
+          "key": "test",
+          "type": {
+            "kind": "Value",
+            "type": {
+              "kind": "Bool"
+            }
+          },
+          "required": true,
+          "doc": "The condition."
+        }
+      ],
+      "children": [
+        {
+          "role": "then",
+          "accept": {
+            "heads": [
+              "then"
+            ]
+          },
+          "min": 1,
+          "max": 1
+        },
+        {
+          "role": "else",
+          "accept": {
+            "heads": [
+              "else"
+            ]
+          },
+          "min": 0,
+          "max": 1
+        }
+      ],
+      "emit": "if"
+    },
+    {
+      "head": "For",
+      "class": "UI",
+      "doc": "Repeats its body once per list item, keyed so rows keep their identity.",
+      "example": "(For :each todos :as t :key (field t id) (Text :text (field t text)))",
+      "propOrder": [
+        "id",
+        "each",
+        "as",
+        "key",
+        "note"
+      ],
+      "props": [
+        {
+          "key": "each",
+          "type": {
+            "kind": "Value",
+            "type": {
+              "kind": "List",
+              "elem": {
+                "kind": "Var",
+                "name": "T"
+              }
+            }
+          },
+          "required": true,
+          "doc": "The list to repeat over."
+        },
+        {
+          "key": "as",
+          "type": {
+            "kind": "Name"
+          },
+          "required": true,
+          "doc": "The name of the current item inside the body and :key."
+        },
+        {
+          "key": "key",
+          "type": {
+            "kind": "Value",
+            "type": {
+              "kind": "Any"
+            }
+          },
+          "required": true,
+          "doc": "A plain field path of the item that identifies it, such as (field t id)."
+        }
+      ],
+      "children": [
+        {
+          "role": "body",
+          "accept": {
+            "classes": [
+              "UI"
+            ],
+            "except": [
+              "If",
+              "For"
+            ]
+          },
+          "min": 1,
+          "max": 1
+        }
+      ],
+      "binds": [
+        {
+          "prop": "as",
+          "type": {
+            "kind": "ElemOf",
+            "prop": "each"
+          }
+        }
+      ],
+      "rule": "for-key",
+      "emit": "for"
+    },
+    {
+      "head": "then",
+      "class": "Struct",
+      "doc": "The branch of an If shown while its test is true.",
+      "example": "(then (Text :text \"yes\"))",
+      "propOrder": [
+        "id",
+        "note"
+      ],
+      "children": [
+        {
+          "role": "body",
+          "accept": {
+            "classes": [
+              "UI"
+            ]
+          },
+          "min": 1,
+          "max": 1
+        }
+      ]
+    },
+    {
+      "head": "else",
+      "class": "Struct",
+      "doc": "The branch of an If shown while its test is false.",
+      "example": "(else (Text :text \"no\"))",
+      "propOrder": [
+        "id",
+        "note"
+      ],
+      "children": [
+        {
+          "role": "body",
+          "accept": {
+            "classes": [
+              "UI"
+            ]
+          },
+          "min": 1,
+          "max": 1
+        }
+      ]
+    },
+    {
+      "head": "case",
+      "class": "Struct",
+      "doc": "One arm of a match: a (sym variant) pattern and the value for it.",
+      "example": "(case (sym all) todos)",
+      "propOrder": [
+        "id",
+        "note"
+      ],
+      "children": [
+        {
+          "role": "pattern",
+          "accept": {
+            "heads": [
+              "sym"
+            ]
+          },
+          "min": 1,
+          "max": 1
+        },
+        {
+          "role": "value",
+          "accept": {
+            "classes": [
+              "Expr"
+            ],
+            "atoms": [
+              "Int",
+              "Str",
+              "Bool",
+              "Ident"
+            ],
+            "type": {
+              "kind": "Var",
+              "name": "T"
+            }
+          },
+          "min": 1,
+          "max": 1
+        }
+      ]
+    },
+    {
+      "head": "param",
+      "class": "Struct",
+      "doc": "A typed parameter of an action.",
+      "example": "(param :name t :type Todo)",
+      "propOrder": [
+        "id",
+        "name",
+        "type",
+        "note"
+      ],
+      "props": [
+        {
+          "key": "name",
+          "type": {
+            "kind": "Name"
+          },
+          "required": true,
+          "doc": "The parameter name."
+        },
+        {
+          "key": "type",
+          "type": {
+            "kind": "TypeExpr"
+          },
+          "required": true,
+          "doc": "The parameter type."
+        }
+      ],
+      "binds": [
+        {
+          "prop": "name",
+          "type": {
+            "kind": "OfProp",
+            "prop": "type"
+          }
+        }
+      ]
+    },
+    {
+      "head": "type",
+      "class": "Decl",
+      "doc": "Names a type, usually a record.",
+      "example": "(type :name Todo (Record :id Int :text Str :done Bool))",
+      "propOrder": [
+        "id",
+        "name",
+        "note"
+      ],
+      "props": [
+        {
+          "key": "name",
+          "type": {
+            "kind": "Name"
+          },
+          "required": true,
+          "doc": "The type name."
+        }
+      ],
+      "children": [
+        {
+          "role": "definition",
+          "accept": {
+            "classes": [
+              "Type"
+            ],
+            "atoms": [
+              "Ident"
+            ]
+          },
+          "min": 1,
+          "max": 1
+        }
+      ],
+      "declares": {
+        "nameProp": "name",
+        "space": "type"
+      }
+    },
+    {
+      "head": "state",
+      "class": "Decl",
+      "doc": "Mutable application state with a constant initial value.",
+      "example": "(state :name count :type Int :init 0)",
+      "propOrder": [
+        "id",
+        "name",
+        "type",
+        "init",
+        "note"
+      ],
+      "props": [
+        {
+          "key": "name",
+          "type": {
+            "kind": "Name"
+          },
+          "required": true,
+          "doc": "The state name."
+        },
+        {
+          "key": "type",
+          "type": {
+            "kind": "TypeExpr"
+          },
+          "required": true,
+          "doc": "The state type."
+        },
+        {
+          "key": "init",
+          "type": {
+            "kind": "Value",
+            "type": {
+              "kind": "OfProp",
+              "prop": "type"
+            },
+            "const": true
+          },
+          "required": true,
+          "doc": "The initial value (a literal, list, record or sym)."
+        }
+      ],
+      "declares": {
+        "nameProp": "name",
+        "space": "value",
+        "type": {
+          "kind": "OfProp",
+          "prop": "type"
+        }
+      }
+    },
+    {
+      "head": "derived",
+      "class": "Decl",
+      "doc": "A value computed from state and other derived values.",
+      "example": "(derived :name total (+ a b))",
+      "propOrder": [
+        "id",
+        "name",
+        "note"
+      ],
+      "props": [
+        {
+          "key": "name",
+          "type": {
+            "kind": "Name"
+          },
+          "required": true,
+          "doc": "The derived value's name."
+        }
+      ],
+      "children": [
+        {
+          "role": "value",
+          "accept": {
+            "classes": [
+              "Expr"
+            ],
+            "atoms": [
+              "Int",
+              "Str",
+              "Bool",
+              "Ident"
+            ],
+            "type": {
+              "kind": "Any"
+            }
+          },
+          "min": 1,
+          "max": 1
+        }
+      ],
+      "declares": {
+        "nameProp": "name",
+        "space": "value",
+        "type": {
+          "kind": "OfChild",
+          "role": "value"
+        }
+      }
+    },
+    {
+      "head": "action",
+      "class": "Decl",
+      "doc": "A named, typed, inlined handler. Invoked as (name args...).",
+      "example": "(action :name reset (set count 0))",
+      "propOrder": [
+        "id",
+        "name",
+        "note"
+      ],
+      "props": [
+        {
+          "key": "name",
+          "type": {
+            "kind": "Name"
+          },
+          "required": true,
+          "doc": "The action name."
+        }
+      ],
+      "children": [
+        {
+          "role": "param",
+          "accept": {
+            "heads": [
+              "param"
+            ]
+          },
+          "min": 0,
+          "max": -1
+        },
+        {
+          "role": "body",
+          "accept": {
+            "classes": [
+              "Expr"
+            ],
+            "atoms": [
+              "Int",
+              "Str",
+              "Bool",
+              "Ident"
+            ],
+            "type": {
+              "kind": "Action"
+            }
+          },
+          "min": 1,
+          "max": 1
+        }
+      ],
+      "declares": {
+        "nameProp": "name",
+        "space": "value",
+        "callable": true
+      }
+    },
+    {
+      "head": "theme",
+      "class": "Decl",
+      "doc": "A set of design tokens. Tier 0 ships only the embedded default theme.",
+      "example": "(theme :name brand :extends default (token :category color :key (sym primary) :value \"#7c3aed\"))",
+      "propOrder": [
+        "id",
+        "name",
+        "extends",
+        "note"
+      ],
+      "props": [
+        {
+          "key": "name",
+          "type": {
+            "kind": "Name"
+          },
+          "required": true,
+          "doc": "The theme name."
+        },
+        {
+          "key": "extends",
+          "type": {
+            "kind": "Name"
+          },
+          "doc": "The theme this one builds on."
+        }
+      ],
+      "children": [
+        {
+          "role": "token",
+          "accept": {
+            "heads": [
+              "token"
+            ]
+          },
+          "min": 0,
+          "max": -1
+        }
+      ],
+      "declares": {
+        "nameProp": "name",
+        "space": "theme"
+      }
+    },
+    {
+      "head": "token",
+      "class": "Decl",
+      "doc": "One entry of a theme: a category, a key in that category and its CSS value.",
+      "example": "(token :category space :key 4 :value \"1rem\")",
+      "propOrder": [
+        "id",
+        "category",
+        "key",
+        "value",
+        "note"
+      ],
+      "props": [
+        {
+          "key": "category",
+          "type": {
+            "kind": "Name",
+            "values": [
+              "space",
+              "extent",
+              "text",
+              "radius",
+              "elevation",
+              "weight",
+              "color",
+              "font"
+            ]
+          },
+          "required": true,
+          "doc": "The token category."
+        },
+        {
+          "key": "key",
+          "type": {
+            "kind": "Value",
+            "type": {
+              "kind": "Any"
+            },
+            "const": true
+          },
+          "required": true,
+          "doc": "An Int or (sym name) key within the category."
+        },
+        {
+          "key": "value",
+          "type": {
+            "kind": "Value",
+            "type": {
+              "kind": "Str"
+            },
+            "const": true
+          },
+          "required": true,
+          "doc": "The CSS value."
+        }
+      ]
+    },
+    {
+      "head": "keel",
+      "class": "Decl",
+      "doc": "The language version of the file. The formatter always writes it first.",
+      "example": "(keel :version 1)",
+      "propOrder": [
+        "id",
+        "version",
+        "note"
+      ],
+      "props": [
+        {
+          "key": "version",
+          "type": {
+            "kind": "Value",
+            "type": {
+              "kind": "Int"
+            },
+            "const": true
+          },
+          "required": true,
+          "doc": "The language version."
+        }
+      ]
+    },
+    {
+      "head": "List",
+      "class": "Type",
+      "doc": "The type of lists with elements of one type.",
+      "example": "(List Todo)",
+      "propOrder": [
+        "id",
+        "note"
+      ],
+      "children": [
+        {
+          "role": "element",
+          "accept": {
+            "classes": [
+              "Type"
+            ],
+            "atoms": [
+              "Ident"
+            ]
+          },
+          "min": 1,
+          "max": 1
+        }
+      ]
+    },
+    {
+      "head": "Record",
+      "class": "Type",
+      "doc": "A record type: each prop is a field name and its type.",
+      "example": "(Record :id Int :text Str :done Bool)",
+      "propOrder": [
+        "id",
+        "note"
+      ],
+      "openProps": {
+        "kind": "TypeExpr"
+      }
+    },
+    {
+      "head": "Enum",
+      "class": "Type",
+      "doc": "A type with a closed set of named variants.",
+      "example": "(Enum all active done)",
+      "propOrder": [
+        "id",
+        "note"
+      ],
+      "children": [
+        {
+          "role": "variant",
+          "accept": {
+            "atoms": [
+              "Ident"
+            ]
+          },
+          "min": 1,
+          "max": -1
+        }
+      ]
+    },
+    {
+      "head": "list",
+      "class": "Expr",
+      "doc": "A list literal. The empty list needs an expected type.",
+      "example": "(list 1 2 3)",
+      "propOrder": [
+        "id",
+        "note"
+      ],
+      "children": [
+        {
+          "role": "item",
+          "accept": {
+            "classes": [
+              "Expr"
+            ],
+            "atoms": [
+              "Int",
+              "Str",
+              "Bool",
+              "Ident"
+            ],
+            "type": {
+              "kind": "Var",
+              "name": "T"
+            }
+          },
+          "min": 0,
+          "max": -1
+        }
+      ],
+      "result": {
+        "kind": "List",
+        "elem": {
+          "kind": "Var",
+          "name": "T"
+        }
+      },
+      "rule": "list"
+    },
+    {
+      "head": "record",
+      "class": "Expr",
+      "doc": "A record literal: each prop is a field and its value; all fields are required.",
+      "example": "(record :id 1 :text \"x\" :done false)",
+      "propOrder": [
+        "id",
+        "note"
+      ],
+      "openProps": {
+        "kind": "Value",
+        "type": {
+          "kind": "Any"
+        }
+      },
+      "result": {
+        "kind": "Any"
+      },
+      "rule": "record"
+    },
+    {
+      "head": "sym",
+      "class": "Expr",
+      "doc": "An enum variant or token name, checked against the expected type.",
+      "example": "(sym active)",
+      "propOrder": [
+        "id",
+        "note"
+      ],
+      "children": [
+        {
+          "role": "name",
+          "accept": {
+            "atoms": [
+              "Ident"
+            ]
+          },
+          "min": 1,
+          "max": 1
+        }
+      ],
+      "result": {
+        "kind": "Any"
+      },
+      "rule": "sym"
+    },
+    {
+      "head": "field",
+      "class": "Expr",
+      "doc": "Reads a field of a record: (field t done).",
+      "example": "(field t done)",
+      "propOrder": [
+        "id",
+        "note"
+      ],
+      "children": [
+        {
+          "role": "record",
+          "accept": {
+            "classes": [
+              "Expr"
+            ],
+            "atoms": [
+              "Int",
+              "Str",
+              "Bool",
+              "Ident"
+            ],
+            "type": {
+              "kind": "Any"
+            }
+          },
+          "min": 1,
+          "max": 1
+        },
+        {
+          "role": "name",
+          "accept": {
+            "atoms": [
+              "Ident"
+            ]
+          },
+          "min": 1,
+          "max": 1
+        }
+      ],
+      "result": {
+        "kind": "Any"
+      },
+      "rule": "field"
+    },
+    {
+      "head": "+",
+      "class": "Expr",
+      "doc": "Adds two Ints.",
+      "example": "(+ count 1)",
+      "propOrder": [
+        "id",
+        "note"
+      ],
+      "children": [
+        {
+          "role": "arg",
+          "accept": {
+            "classes": [
+              "Expr"
+            ],
+            "atoms": [
+              "Int",
+              "Str",
+              "Bool",
+              "Ident"
+            ],
+            "type": {
+              "kind": "Int"
+            }
+          },
+          "min": 2,
+          "max": 2
+        }
+      ],
+      "result": {
+        "kind": "Int"
+      }
+    },
+    {
+      "head": "-",
+      "class": "Expr",
+      "doc": "Subtracts two Ints.",
+      "example": "(- count 1)",
+      "propOrder": [
+        "id",
+        "note"
+      ],
+      "children": [
+        {
+          "role": "arg",
+          "accept": {
+            "classes": [
+              "Expr"
+            ],
+            "atoms": [
+              "Int",
+              "Str",
+              "Bool",
+              "Ident"
+            ],
+            "type": {
+              "kind": "Int"
+            }
+          },
+          "min": 2,
+          "max": 2
+        }
+      ],
+      "result": {
+        "kind": "Int"
+      }
+    },
+    {
+      "head": "*",
+      "class": "Expr",
+      "doc": "Multiplies two Ints.",
+      "example": "(* a b)",
+      "propOrder": [
+        "id",
+        "note"
+      ],
+      "children": [
+        {
+          "role": "arg",
+          "accept": {
+            "classes": [
+              "Expr"
+            ],
+            "atoms": [
+              "Int",
+              "Str",
+              "Bool",
+              "Ident"
+            ],
+            "type": {
+              "kind": "Int"
+            }
+          },
+          "min": 2,
+          "max": 2
+        }
+      ],
+      "result": {
+        "kind": "Int"
+      }
+    },
+    {
+      "head": "div",
+      "class": "Expr",
+      "doc": "Integer division, truncating toward zero.",
+      "example": "(div a b)",
+      "propOrder": [
+        "id",
+        "note"
+      ],
+      "children": [
+        {
+          "role": "arg",
+          "accept": {
+            "classes": [
+              "Expr"
+            ],
+            "atoms": [
+              "Int",
+              "Str",
+              "Bool",
+              "Ident"
+            ],
+            "type": {
+              "kind": "Int"
+            }
+          },
+          "min": 2,
+          "max": 2
+        }
+      ],
+      "result": {
+        "kind": "Int"
+      }
+    },
+    {
+      "head": "mod",
+      "class": "Expr",
+      "doc": "Integer remainder.",
+      "example": "(mod a b)",
+      "propOrder": [
+        "id",
+        "note"
+      ],
+      "children": [
+        {
+          "role": "arg",
+          "accept": {
+            "classes": [
+              "Expr"
+            ],
+            "atoms": [
+              "Int",
+              "Str",
+              "Bool",
+              "Ident"
+            ],
+            "type": {
+              "kind": "Int"
+            }
+          },
+          "min": 2,
+          "max": 2
+        }
+      ],
+      "result": {
+        "kind": "Int"
+      }
+    },
+    {
+      "head": "=",
+      "class": "Expr",
+      "doc": "Structural equality of two values of the same type.",
+      "example": "(= remaining 0)",
+      "propOrder": [
+        "id",
+        "note"
+      ],
+      "children": [
+        {
+          "role": "arg",
+          "accept": {
+            "classes": [
+              "Expr"
+            ],
+            "atoms": [
+              "Int",
+              "Str",
+              "Bool",
+              "Ident"
+            ],
+            "type": {
+              "kind": "Var",
+              "name": "T"
+            }
+          },
+          "min": 2,
+          "max": 2
+        }
+      ],
+      "result": {
+        "kind": "Bool"
+      }
+    },
+    {
+      "head": "!=",
+      "class": "Expr",
+      "doc": "Structural inequality of two values of the same type.",
+      "example": "(!= (trim draft) \"\")",
+      "propOrder": [
+        "id",
+        "note"
+      ],
+      "children": [
+        {
+          "role": "arg",
+          "accept": {
+            "classes": [
+              "Expr"
+            ],
+            "atoms": [
+              "Int",
+              "Str",
+              "Bool",
+              "Ident"
+            ],
+            "type": {
+              "kind": "Var",
+              "name": "T"
+            }
+          },
+          "min": 2,
+          "max": 2
+        }
+      ],
+      "result": {
+        "kind": "Bool"
+      }
+    },
+    {
+      "head": "<",
+      "class": "Expr",
+      "doc": "Compares two Ints.",
+      "example": "(< a b)",
+      "propOrder": [
+        "id",
+        "note"
+      ],
+      "children": [
+        {
+          "role": "arg",
+          "accept": {
+            "classes": [
+              "Expr"
+            ],
+            "atoms": [
+              "Int",
+              "Str",
+              "Bool",
+              "Ident"
+            ],
+            "type": {
+              "kind": "Int"
+            }
+          },
+          "min": 2,
+          "max": 2
+        }
+      ],
+      "result": {
+        "kind": "Bool"
+      }
+    },
+    {
+      "head": "<=",
+      "class": "Expr",
+      "doc": "Compares two Ints.",
+      "example": "(<= a b)",
+      "propOrder": [
+        "id",
+        "note"
+      ],
+      "children": [
+        {
+          "role": "arg",
+          "accept": {
+            "classes": [
+              "Expr"
+            ],
+            "atoms": [
+              "Int",
+              "Str",
+              "Bool",
+              "Ident"
+            ],
+            "type": {
+              "kind": "Int"
+            }
+          },
+          "min": 2,
+          "max": 2
+        }
+      ],
+      "result": {
+        "kind": "Bool"
+      }
+    },
+    {
+      "head": ">",
+      "class": "Expr",
+      "doc": "Compares two Ints.",
+      "example": "(> a b)",
+      "propOrder": [
+        "id",
+        "note"
+      ],
+      "children": [
+        {
+          "role": "arg",
+          "accept": {
+            "classes": [
+              "Expr"
+            ],
+            "atoms": [
+              "Int",
+              "Str",
+              "Bool",
+              "Ident"
+            ],
+            "type": {
+              "kind": "Int"
+            }
+          },
+          "min": 2,
+          "max": 2
+        }
+      ],
+      "result": {
+        "kind": "Bool"
+      }
+    },
+    {
+      "head": ">=",
+      "class": "Expr",
+      "doc": "Compares two Ints.",
+      "example": "(>= a b)",
+      "propOrder": [
+        "id",
+        "note"
+      ],
+      "children": [
+        {
+          "role": "arg",
+          "accept": {
+            "classes": [
+              "Expr"
+            ],
+            "atoms": [
+              "Int",
+              "Str",
+              "Bool",
+              "Ident"
+            ],
+            "type": {
+              "kind": "Int"
+            }
+          },
+          "min": 2,
+          "max": 2
+        }
+      ],
+      "result": {
+        "kind": "Bool"
+      }
+    },
+    {
+      "head": "and",
+      "class": "Expr",
+      "doc": "True if both are true.",
+      "example": "(and a b)",
+      "propOrder": [
+        "id",
+        "note"
+      ],
+      "children": [
+        {
+          "role": "arg",
+          "accept": {
+            "classes": [
+              "Expr"
+            ],
+            "atoms": [
+              "Int",
+              "Str",
+              "Bool",
+              "Ident"
+            ],
+            "type": {
+              "kind": "Bool"
+            }
+          },
+          "min": 2,
+          "max": 2
+        }
+      ],
+      "result": {
+        "kind": "Bool"
+      }
+    },
+    {
+      "head": "or",
+      "class": "Expr",
+      "doc": "True if either is true.",
+      "example": "(or a b)",
+      "propOrder": [
+        "id",
+        "note"
+      ],
+      "children": [
+        {
+          "role": "arg",
+          "accept": {
+            "classes": [
+              "Expr"
+            ],
+            "atoms": [
+              "Int",
+              "Str",
+              "Bool",
+              "Ident"
+            ],
+            "type": {
+              "kind": "Bool"
+            }
+          },
+          "min": 2,
+          "max": 2
+        }
+      ],
+      "result": {
+        "kind": "Bool"
+      }
+    },
+    {
+      "head": "not",
+      "class": "Expr",
+      "doc": "Negates a Bool.",
+      "example": "(not done)",
+      "propOrder": [
+        "id",
+        "note"
+      ],
+      "children": [
+        {
+          "role": "arg",
+          "accept": {
+            "classes": [
+              "Expr"
+            ],
+            "atoms": [
+              "Int",
+              "Str",
+              "Bool",
+              "Ident"
+            ],
+            "type": {
+              "kind": "Bool"
+            }
+          },
+          "min": 1,
+          "max": 1
+        }
+      ],
+      "result": {
+        "kind": "Bool"
+      }
+    },
+    {
+      "head": "fmt",
+      "class": "Expr",
+      "doc": "Formats values into a string: each {} in the constant format string takes the next argument.",
+      "example": "(fmt \"{} left\" remaining)",
+      "propOrder": [
+        "id",
+        "note"
+      ],
+      "children": [
+        {
+          "role": "format",
+          "accept": {
+            "atoms": [
+              "Str"
+            ]
+          },
+          "min": 1,
+          "max": 1
+        },
+        {
+          "role": "arg",
+          "accept": {
+            "classes": [
+              "Expr"
+            ],
+            "atoms": [
+              "Int",
+              "Str",
+              "Bool",
+              "Ident"
+            ],
+            "type": {
+              "kind": "Displayable"
+            }
+          },
+          "min": 0,
+          "max": -1
+        }
+      ],
+      "result": {
+        "kind": "Str"
+      },
+      "rule": "fmt"
+    },
+    {
+      "head": "trim",
+      "class": "Expr",
+      "doc": "Removes leading and trailing whitespace.",
+      "example": "(trim draft)",
+      "propOrder": [
+        "id",
+        "note"
+      ],
+      "children": [
+        {
+          "role": "arg",
+          "accept": {
+            "classes": [
+              "Expr"
+            ],
+            "atoms": [
+              "Int",
+              "Str",
+              "Bool",
+              "Ident"
+            ],
+            "type": {
+              "kind": "Str"
+            }
+          },
+          "min": 1,
+          "max": 1
+        }
+      ],
+      "result": {
+        "kind": "Str"
+      }
+    },
+    {
+      "head": "count",
+      "class": "Expr",
+      "doc": "The number of items in a list.",
+      "example": "(count todos)",
+      "propOrder": [
+        "id",
+        "note"
+      ],
+      "children": [
+        {
+          "role": "list",
+          "accept": {
+            "classes": [
+              "Expr"
+            ],
+            "atoms": [
+              "Int",
+              "Str",
+              "Bool",
+              "Ident"
+            ],
+            "type": {
+              "kind": "List",
+              "elem": {
+                "kind": "Var",
+                "name": "T"
+              }
+            }
+          },
+          "min": 1,
+          "max": 1
+        }
+      ],
+      "result": {
+        "kind": "Int"
+      }
+    },
+    {
+      "head": "next-id",
+      "class": "Expr",
+      "doc": "The next unused id for a list of records with an Int id field (max + 1, or 1).",
+      "example": "(next-id todos)",
+      "propOrder": [
+        "id",
+        "note"
+      ],
+      "children": [
+        {
+          "role": "list",
+          "accept": {
+            "classes": [
+              "Expr"
+            ],
+            "atoms": [
+              "Int",
+              "Str",
+              "Bool",
+              "Ident"
+            ],
+            "type": {
+              "kind": "List",
+              "elem": {
+                "kind": "Var",
+                "name": "T"
+              }
+            }
+          },
+          "min": 1,
+          "max": 1
+        }
+      ],
+      "result": {
+        "kind": "Int"
+      },
+      "rule": "next-id"
+    },
+    {
+      "head": "where",
+      "class": "Expr",
+      "doc": "The items of a list for which the predicate holds. The item is named by :as.",
+      "example": "(where :in todos :as t (not (field t done)))",
+      "propOrder": [
+        "id",
+        "in",
+        "as",
+        "note"
+      ],
+      "props": [
+        {
+          "key": "in",
+          "type": {
+            "kind": "Value",
+            "type": {
+              "kind": "List",
+              "elem": {
+                "kind": "Var",
+                "name": "T"
+              }
+            }
+          },
+          "required": true,
+          "doc": "The list to filter."
+        },
+        {
+          "key": "as",
+          "type": {
+            "kind": "Name"
+          },
+          "required": true,
+          "doc": "The name of the current item inside the predicate."
+        }
+      ],
+      "children": [
+        {
+          "role": "predicate",
+          "accept": {
+            "classes": [
+              "Expr"
+            ],
+            "atoms": [
+              "Int",
+              "Str",
+              "Bool",
+              "Ident"
+            ],
+            "type": {
+              "kind": "Bool"
+            }
+          },
+          "min": 1,
+          "max": 1
+        }
+      ],
+      "result": {
+        "kind": "List",
+        "elem": {
+          "kind": "Var",
+          "name": "T"
+        }
+      },
+      "binds": [
+        {
+          "prop": "as",
+          "type": {
+            "kind": "ElemOf",
+            "prop": "in"
+          }
+        }
+      ]
+    },
+    {
+      "head": "if",
+      "class": "Expr",
+      "doc": "A conditional value: (if cond then else). Both branches have the same type.",
+      "example": "(if done 1 0)",
+      "propOrder": [
+        "id",
+        "note"
+      ],
+      "children": [
+        {
+          "role": "test",
+          "accept": {
+            "classes": [
+              "Expr"
+            ],
+            "atoms": [
+              "Int",
+              "Str",
+              "Bool",
+              "Ident"
+            ],
+            "type": {
+              "kind": "Bool"
+            }
+          },
+          "min": 1,
+          "max": 1
+        },
+        {
+          "role": "then",
+          "accept": {
+            "classes": [
+              "Expr"
+            ],
+            "atoms": [
+              "Int",
+              "Str",
+              "Bool",
+              "Ident"
+            ],
+            "type": {
+              "kind": "Var",
+              "name": "T"
+            }
+          },
+          "min": 1,
+          "max": 1
+        },
+        {
+          "role": "else",
+          "accept": {
+            "classes": [
+              "Expr"
+            ],
+            "atoms": [
+              "Int",
+              "Str",
+              "Bool",
+              "Ident"
+            ],
+            "type": {
+              "kind": "Var",
+              "name": "T"
+            }
+          },
+          "min": 1,
+          "max": 1
+        }
+      ],
+      "result": {
+        "kind": "Var",
+        "name": "T"
+      }
+    },
+    {
+      "head": "match",
+      "class": "Expr",
+      "doc": "Selects a value by enum variant. It must cover every variant.",
+      "example": "(match filter (case (sym all) todos) (case (sym done) todos))",
+      "propOrder": [
+        "id",
+        "note"
+      ],
+      "children": [
+        {
+          "role": "scrutinee",
+          "accept": {
+            "classes": [
+              "Expr"
+            ],
+            "atoms": [
+              "Int",
+              "Str",
+              "Bool",
+              "Ident"
+            ],
+            "type": {
+              "kind": "Any"
+            }
+          },
+          "min": 1,
+          "max": 1
+        },
+        {
+          "role": "case",
+          "accept": {
+            "heads": [
+              "case"
+            ]
+          },
+          "min": 1,
+          "max": -1
+        }
+      ],
+      "result": {
+        "kind": "Var",
+        "name": "T"
+      },
+      "rule": "match"
+    },
+    {
+      "head": "set",
+      "class": "Expr",
+      "doc": "Action: assigns a value to a writable path.",
+      "example": "(set count (+ count 1))",
+      "propOrder": [
+        "id",
+        "note"
+      ],
+      "children": [
+        {
+          "role": "path",
+          "accept": {
+            "classes": [
+              "Expr"
+            ],
+            "atoms": [
+              "Int",
+              "Str",
+              "Bool",
+              "Ident"
+            ],
+            "type": {
+              "kind": "Var",
+              "name": "T"
+            }
+          },
+          "min": 1,
+          "max": 1
+        },
+        {
+          "role": "value",
+          "accept": {
+            "classes": [
+              "Expr"
+            ],
+            "atoms": [
+              "Int",
+              "Str",
+              "Bool",
+              "Ident"
+            ],
+            "type": {
+              "kind": "Var",
+              "name": "T"
+            }
+          },
+          "min": 1,
+          "max": 1
+        }
+      ],
+      "result": {
+        "kind": "Action"
+      },
+      "rule": "mutation-path"
+    },
+    {
+      "head": "push",
+      "class": "Expr",
+      "doc": "Action: appends an item to a writable list path.",
+      "example": "(push todos (record :id 1 :text \"x\" :done false))",
+      "propOrder": [
+        "id",
+        "note"
+      ],
+      "children": [
+        {
+          "role": "path",
+          "accept": {
+            "classes": [
+              "Expr"
+            ],
+            "atoms": [
+              "Int",
+              "Str",
+              "Bool",
+              "Ident"
+            ],
+            "type": {
+              "kind": "List",
+              "elem": {
+                "kind": "Var",
+                "name": "T"
+              }
+            }
+          },
+          "min": 1,
+          "max": 1
+        },
+        {
+          "role": "item",
+          "accept": {
+            "classes": [
+              "Expr"
+            ],
+            "atoms": [
+              "Int",
+              "Str",
+              "Bool",
+              "Ident"
+            ],
+            "type": {
+              "kind": "Var",
+              "name": "T"
+            }
+          },
+          "min": 1,
+          "max": 1
+        }
+      ],
+      "result": {
+        "kind": "Action"
+      },
+      "rule": "mutation-path"
+    },
+    {
+      "head": "remove",
+      "class": "Expr",
+      "doc": "Action: removes the item whose key equals the given item's key (the id field unless :by names another).",
+      "example": "(remove todos t)",
+      "propOrder": [
+        "id",
+        "by",
+        "note"
+      ],
+      "props": [
+        {
+          "key": "by",
+          "type": {
+            "kind": "Name"
+          },
+          "doc": "The key field; defaults to id."
+        }
+      ],
+      "children": [
+        {
+          "role": "path",
+          "accept": {
+            "classes": [
+              "Expr"
+            ],
+            "atoms": [
+              "Int",
+              "Str",
+              "Bool",
+              "Ident"
+            ],
+            "type": {
+              "kind": "List",
+              "elem": {
+                "kind": "Var",
+                "name": "T"
+              }
+            }
+          },
+          "min": 1,
+          "max": 1
+        },
+        {
+          "role": "item",
+          "accept": {
+            "classes": [
+              "Expr"
+            ],
+            "atoms": [
+              "Int",
+              "Str",
+              "Bool",
+              "Ident"
+            ],
+            "type": {
+              "kind": "Var",
+              "name": "T"
+            }
+          },
+          "min": 1,
+          "max": 1
+        }
+      ],
+      "result": {
+        "kind": "Action"
+      },
+      "rule": "mutation-path"
+    },
+    {
+      "head": "toggle",
+      "class": "Expr",
+      "doc": "Action: flips a writable Bool path.",
+      "example": "(toggle (field t done))",
+      "propOrder": [
+        "id",
+        "note"
+      ],
+      "children": [
+        {
+          "role": "path",
+          "accept": {
+            "classes": [
+              "Expr"
+            ],
+            "atoms": [
+              "Int",
+              "Str",
+              "Bool",
+              "Ident"
+            ],
+            "type": {
+              "kind": "Bool"
+            }
+          },
+          "min": 1,
+          "max": 1
+        }
+      ],
+      "result": {
+        "kind": "Action"
+      },
+      "rule": "mutation-path"
+    },
+    {
+      "head": "do",
+      "class": "Expr",
+      "doc": "Action: runs steps in order; each step sees the writes of the previous ones.",
+      "example": "(do (set a 1) (set b 2))",
+      "propOrder": [
+        "id",
+        "note"
+      ],
+      "children": [
+        {
+          "role": "step",
+          "accept": {
+            "classes": [
+              "Expr"
+            ],
+            "atoms": [
+              "Int",
+              "Str",
+              "Bool",
+              "Ident"
+            ],
+            "type": {
+              "kind": "Action"
+            }
+          },
+          "min": 1,
+          "max": -1
+        }
+      ],
+      "result": {
+        "kind": "Action"
+      }
+    },
+    {
+      "head": "when",
+      "class": "Expr",
+      "doc": "Action: runs the action only if the condition is true.",
+      "example": "(when (!= (trim draft) \"\") (set draft \"\"))",
+      "propOrder": [
+        "id",
+        "note"
+      ],
+      "children": [
+        {
+          "role": "test",
+          "accept": {
+            "classes": [
+              "Expr"
+            ],
+            "atoms": [
+              "Int",
+              "Str",
+              "Bool",
+              "Ident"
+            ],
+            "type": {
+              "kind": "Bool"
+            }
+          },
+          "min": 1,
+          "max": 1
+        },
+        {
+          "role": "action",
+          "accept": {
+            "classes": [
+              "Expr"
+            ],
+            "atoms": [
+              "Int",
+              "Str",
+              "Bool",
+              "Ident"
+            ],
+            "type": {
+              "kind": "Action"
+            }
+          },
+          "min": 1,
+          "max": 1
+        }
+      ],
+      "result": {
+        "kind": "Action"
+      }
+    }
+  ],
+  "groups": [
+    {
+      "name": "box",
+      "doc": "Box model and surface props.",
+      "props": [
+        {
+          "key": "padding",
+          "type": {
+            "kind": "Token",
+            "categories": [
+              "space"
+            ]
+          },
+          "css": "padding",
+          "class": "p",
+          "doc": "Inner spacing."
+        },
+        {
+          "key": "margin",
+          "type": {
+            "kind": "Token",
+            "categories": [
+              "space"
+            ]
+          },
+          "css": "margin",
+          "class": "m",
+          "doc": "Outer spacing."
+        },
+        {
+          "key": "w",
+          "type": {
+            "kind": "Token",
+            "categories": [
+              "space",
+              "extent"
+            ]
+          },
+          "css": "width",
+          "class": "w",
+          "doc": "Width: a space step or (sym full) (sym fit)."
+        },
+        {
+          "key": "h",
+          "type": {
+            "kind": "Token",
+            "categories": [
+              "space",
+              "extent"
+            ]
+          },
+          "css": "height",
+          "class": "h",
+          "doc": "Height: a space step or (sym full) (sym fit)."
+        },
+        {
+          "key": "grow",
+          "type": {
+            "kind": "Value",
+            "type": {
+              "kind": "Bool"
+            },
+            "const": true
+          },
+          "css": "flex-grow",
+          "class": "grow",
+          "doc": "Grow to fill free space in a stack."
+        },
+        {
+          "key": "bg",
+          "type": {
+            "kind": "Token",
+            "categories": [
+              "color"
+            ]
+          },
+          "css": "background-color",
+          "class": "bg",
+          "doc": "Background color role."
+        },
+        {
+          "key": "radius",
+          "type": {
+            "kind": "Token",
+            "categories": [
+              "radius"
+            ]
+          },
+          "css": "border-radius",
+          "class": "r",
+          "doc": "Corner radius."
+        },
+        {
+          "key": "elevation",
+          "type": {
+            "kind": "Token",
+            "categories": [
+              "elevation"
+            ]
+          },
+          "css": "box-shadow",
+          "class": "e",
+          "doc": "Shadow depth."
+        }
+      ]
+    },
+    {
+      "name": "flow",
+      "doc": "Layout flow of a stack.",
+      "props": [
+        {
+          "key": "gap",
+          "type": {
+            "kind": "Token",
+            "categories": [
+              "space"
+            ]
+          },
+          "css": "gap",
+          "class": "gap",
+          "doc": "Space between children."
+        },
+        {
+          "key": "align",
+          "type": {
+            "kind": "OneOf",
+            "values": [
+              "start",
+              "center",
+              "end",
+              "stretch"
+            ]
+          },
+          "css": "align-items",
+          "class": "al",
+          "doc": "Cross-axis alignment."
+        },
+        {
+          "key": "justify",
+          "type": {
+            "kind": "OneOf",
+            "values": [
+              "start",
+              "center",
+              "end",
+              "between"
+            ]
+          },
+          "css": "justify-content",
+          "class": "ju",
+          "doc": "Main-axis distribution."
+        }
+      ]
+    },
+    {
+      "name": "type",
+      "doc": "Typography.",
+      "props": [
+        {
+          "key": "size",
+          "type": {
+            "kind": "Token",
+            "categories": [
+              "text"
+            ]
+          },
+          "css": "font-size",
+          "class": "fs",
+          "doc": "Font size step."
+        },
+        {
+          "key": "weight",
+          "type": {
+            "kind": "Token",
+            "categories": [
+              "weight"
+            ]
+          },
+          "css": "font-weight",
+          "class": "fw",
+          "doc": "Font weight."
+        },
+        {
+          "key": "tone",
+          "type": {
+            "kind": "Token",
+            "categories": [
+              "color"
+            ]
+          },
+          "css": "color",
+          "class": "tone",
+          "doc": "Text color role."
+        }
+      ]
+    }
+  ],
+  "categories": [
+    {
+      "name": "space",
+      "keys": "int",
+      "doc": "Spacing steps for gap, padding, margin and sizes."
+    },
+    {
+      "name": "extent",
+      "keys": "sym",
+      "doc": "Size keywords for width and height: full, fit."
+    },
+    {
+      "name": "text",
+      "keys": "int",
+      "doc": "Font size steps."
+    },
+    {
+      "name": "radius",
+      "keys": "int",
+      "doc": "Corner radius steps."
+    },
+    {
+      "name": "elevation",
+      "keys": "int",
+      "doc": "Shadow depth steps."
+    },
+    {
+      "name": "weight",
+      "keys": "sym",
+      "doc": "Font weights: regular, medium, bold."
+    },
+    {
+      "name": "color",
+      "keys": "sym",
+      "doc": "Semantic color roles: surface, text, primary, ..."
+    },
+    {
+      "name": "font",
+      "keys": "sym",
+      "doc": "Font stacks: body, mono."
+    }
+  ]
+}
