@@ -274,13 +274,13 @@ func TestRender(t *testing.T) {
 }
 
 func TestCheckStagesStructureBeforeTypes(t *testing.T) {
-	// a structure error: the type error in the same file is not reported yet
+	// a structure error no longer hides the type errors elsewhere in the file
 	p, _ := project(t, map[string]string{
 		"s.keel": `(App (state :name n :type Int :init "x") (Buton :label "x" :on-click (set n 1)))`,
 		"p.keel": `(App (state :name n :type Int :init "x") (Text :text "x")`,
 		"t.keel": `(App (state :name n :type Int :init "x") (Text :text n))`,
 	})
-	for file, want := range map[string]string{"s.keel": "E0101", "p.keel": "E0004", "t.keel": "E0201 E0201"} {
+	for file, want := range map[string]string{"s.keel": "E0201 E0101", "p.keel": "E0004", "t.keel": "E0201 E0201"} {
 		r := call(t, p, "check", map[string]any{"file": file}).(*engine.CheckResult)
 		if got := strings.Join(codes(r.Diagnostics), " "); got != want {
 			t.Errorf("%s: codes %q, want %q", file, got, want)
@@ -322,48 +322,70 @@ func TestSchemaHasEveryKind(t *testing.T) {
 	}
 }
 
-// Type errors appear only after parse and structure errors are fixed; the
-// result says so instead of leaving the agent to find out.
-func TestResultsSayWhichStageWasSkipped(t *testing.T) {
+// The type pass runs on the parts of a file that have no structure errors, so
+// one check shows every error; the result says which checking was skipped
+// (all of it after parse errors, the parts with errors after structure errors).
+func TestResultsSayWhichCheckingWasSkipped(t *testing.T) {
 	p, _ := project(t, map[string]string{
 		"s.keel": `(App (state :name n :type Int :init "x") (Buton :label "x" :on-click (set n 1)))`,
 		"t.keel": `(App (state :name n :type Int :init "x") (Text :text n))`,
+		"p.keel": `(App (state :name n :type Int :init "x") (Text :text "x")`,
 	})
 	s := call(t, p, "check", map[string]any{"file": "s.keel"}).(*engine.CheckResult)
-	if len(s.Skipped) != 1 || s.Skipped[0] != "types" || !strings.Contains(s.Text(), "type checking did not run") {
-		t.Errorf("structure error: skipped %v\n%s", s.Skipped, s.Text())
+	if len(s.Skipped) != 1 || s.Skipped[0] != "types-partial" || !strings.Contains(s.Text(), "skipped the parts with errors") || s.Counts.Error != 2 {
+		t.Errorf("structure error: skipped %v errors %d\n%s", s.Skipped, s.Counts.Error, s.Text())
 	}
 	ty := call(t, p, "check", map[string]any{"file": "t.keel"}).(*engine.CheckResult)
-	if len(ty.Skipped) != 0 || strings.Contains(ty.Text(), "did not run") {
-		t.Errorf("type errors: skipped %v", ty.Skipped)
+	if len(ty.Skipped) != 0 || strings.Contains(ty.Text(), "did not run") || strings.Contains(ty.Text(), "skipped") {
+		t.Errorf("type errors only: skipped %v", ty.Skipped)
+	}
+	pe := call(t, p, "check", map[string]any{"file": "p.keel"}).(*engine.CheckResult)
+	if len(pe.Skipped) != 1 || pe.Skipped[0] != "types" || !strings.Contains(pe.Text(), "type checking did not run") {
+		t.Errorf("parse error: skipped %v\n%s", pe.Skipped, pe.Text())
 	}
 	m := mustMutation(t, call(t, p, "patch", map[string]any{"file": "s.keel", "path": "App/Buton[0]", "form": `(Buton :label "y" :on-click (set n 1))`}))
-	if len(m.Skipped) != 1 || !strings.Contains(m.Text(), "type checking did not run") {
+	if len(m.Skipped) != 1 || m.Skipped[0] != "types-partial" || !strings.Contains(m.Text(), "skipped the parts with errors") {
 		t.Errorf("a rejected mutation: %v", m.Skipped)
 	}
 }
 
 // The schema lists the keys of the theme in scope, so an agent need not guess
-// the color roles or the spacing steps.
+// the color roles or the spacing steps. They are part of the one JSON
+// document, in the text form as well.
 func TestSchemaListsTheTokenKeys(t *testing.T) {
 	p, _ := counter(t)
 	r := call(t, p, "schema", nil).(*engine.SchemaResult)
-	if got := strings.Join(r.Tokens["weight"], " "); got != "regular medium bold" {
+	var doc struct {
+		Version int                 `json:"version"`
+		Tokens  map[string][]string `json:"tokens"`
+	}
+	if err := json.Unmarshal(r.Schema, &doc); err != nil {
+		t.Fatalf("the schema is not one JSON document: %v", err)
+	}
+	if doc.Version != 1 {
+		t.Errorf("version %d", doc.Version)
+	}
+	if got := strings.Join(doc.Tokens["weight"], " "); got != "regular medium bold" {
 		t.Errorf("weight keys %q", got)
 	}
-	if got := strings.Join(r.Tokens["color"], " "); !strings.Contains(got, "surface-alt") || !strings.Contains(got, "on-primary") || !strings.Contains(got, "danger") {
+	if got := strings.Join(doc.Tokens["color"], " "); !strings.Contains(got, "surface-alt") || !strings.Contains(got, "on-primary") || !strings.Contains(got, "danger") {
 		t.Errorf("color keys %q", got)
 	}
-	if got := r.Tokens["space"]; len(got) != 13 || got[0] != "0" || got[12] != "12" {
+	if got := doc.Tokens["space"]; len(got) != 13 || got[0] != "0" || got[12] != "12" {
 		t.Errorf("space keys %v", got)
 	}
-	if len(r.Tokens) != 8 {
-		t.Errorf("%d categories", len(r.Tokens))
+	if len(doc.Tokens) != 8 {
+		t.Errorf("%d categories", len(doc.Tokens))
 	}
-	if one := call(t, p, "schema", map[string]any{"kind": "Button"}).(*engine.SchemaResult); one.Tokens != nil {
-		t.Error("a single kind carries no tokens")
+	// the text form is that same document and nothing else
+	var again map[string]any
+	if err := json.Unmarshal([]byte(r.Text()), &again); err != nil {
+		t.Errorf("the text form is not a single JSON document: %v", err)
 	}
-	if !strings.Contains(r.Text(), "token keys color: ") {
-		t.Error("the text form lists them")
+	// a single kind carries no tokens
+	one := call(t, p, "schema", map[string]any{"kind": "Button"}).(*engine.SchemaResult)
+	var kind map[string]any
+	if err := json.Unmarshal(one.Schema, &kind); err != nil || kind["tokens"] != nil {
+		t.Errorf("one kind: tokens %v err %v", kind["tokens"], err)
 	}
 }

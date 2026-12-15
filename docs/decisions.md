@@ -48,7 +48,7 @@
 | Scale interface | `theme.Scale` (name, categories, keys, resolve, reserved contract). The checker defines the interface it consumes itself, so `check` never imports `theme`. | 2026-12-15 |
 | Token values | Must be string literals that are safe to write into a CSS declaration (E0311). | 2026-12-15 |
 | Token keys | `schema.TokenKey`: an Int step or a symbol; Int categories `space text radius elevation`, symbol categories `extent weight color font`. | 2026-12-15 |
-| Staged checking | Parse, then structure, then types; each stage runs only if the previous found no errors (after parse errors the structure pass still runs on the partial tree). One mistake, one diagnostic. | 2026-12-15 |
+| Staged checking | Parse, then structure, then types. Parse errors stop the type pass (the structure pass still runs on the partial tree). Structure errors do not: the type pass skips what contains them and checks the rest, so one run shows every error (changed after the mini eval; it first ran only on a structurally valid tree). One mistake, one diagnostic. | 2026-12-15 |
 | Nominal and structural types | Declared records and enums are compared by name (so they may be recursive); inline ones structurally. | 2026-12-15 |
 | Params are copies | An action parameter cannot be written; actions that change a row take the state, not the row. | 2026-12-15 |
 | Key field writes | The `For :key` field cannot be written through a row (E0402); the row itself is only written field by field. | 2026-12-15 |
@@ -79,7 +79,8 @@
 | CLI confinement | Paths are confined to `--root` for every interface; only `build -o` of the command line may write elsewhere. | 2026-12-15 |
 | Import direction | Enforced by `internal/archtest` (every package must be classified). | 2026-12-15 |
 | CLI file argument | Optional for every command except `write`, as in the ops (found by the mini eval). `keel help <command>` shows the flags. | 2026-12-15 |
-| Skipped stages | Results carry `skipped: ["types"]` when the type pass did not run because of earlier errors. | 2026-12-15 |
+| Skipped checking | Results carry `skipped: ["types"]` (parse errors) or `["types-partial"]` (structure errors: the parts with errors were skipped). | 2026-12-15 |
+| Skipped declarations | A declaration with a structure error keeps its name with the type `invalid` (matches everything); an action call is not checked against it; E0208 stays quiet for an `invalid` expected type. Nodes rejected without being examined are opaque to the type pass. | 2026-12-15 |
 | Enum variant hint | E0202 for a bare name that is a variant of the expected enum carries the fix `(sym name)`. | 2026-12-15 |
 | Mini eval | Five tasks, one trial each, all passed; run by fresh subagents with a private copy of the docs. It tests the tooling, not the thesis ([../eval/run-1.md](../eval/run-1.md)). | 2026-12-15 |
 | Kanban example | `examples/kanban.keel` is exactly what an agent produced from `eval/tasks/kanban/task.md` with only the docs and the CLI, including its repetition; its behavior script doubles as its scenario test. | 2026-12-15 |

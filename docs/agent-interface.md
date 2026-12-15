@@ -18,7 +18,7 @@ Response fields shared by all ops:
 ```json
 { "ok": true, "sourceHash": "...", "diagnostics": [ ... ] }
 ```
-`diagnostics` is always an array. `skipped` (only when set) names checking stages that did not run because an earlier one found errors, currently `["types"]`: the type pass runs only on a file without parse and structure errors, so more errors can appear after these are fixed. `sourceHash` is the hash of the file on disk when the op ran (the first 16 hex digits of its SHA-256); it is absent for ops without a file. Mutating ops add `applied`, `newHash`, an `outline` slice around the edit and, from Tier 1, `touched`.
+`diagnostics` is always an array. `skipped` (only when set) says which checking did not happen because of errors: `["types"]` after parse errors (the type pass did not run) and `["types-partial"]` after structure errors (it checked everything free of them and skipped the declarations, expressions and UI nodes that contain one). More errors can appear in the skipped parts once the errors are fixed. `sourceHash` is the hash of the file on disk when the op ran (the first 16 hex digits of its SHA-256); it is absent for ops without a file. Mutating ops add `applied`, `newHash`, an `outline` slice around the edit and, from Tier 1, `touched`.
 
 - `ok`: the op ran and the file is free of errors afterwards (with `strict`, also free of warnings).
 - `applied`: the file on disk changed.
@@ -41,7 +41,7 @@ Every input is decoded strictly: an unknown field or a wrong type is `K0004`, an
 | `fmt` | `file` or `source` | `source` (canonical), `changed` | no |
 | `render` | `file`, `path?` | `path`, `html`: the generated HTML of the node's element (default: the whole `index.html`), not evaluated | no |
 | `build` | `file`, `outDir?` (default `dist`) | `files [{path, bytes}]` | writes outputs only |
-| `schema` | `kind?` or `diagnostics?` | `schema` (all kinds, or one kind with its example), with the whole schema also `tokens` (the keys of the default theme per category: `space`, `color`, ...), or `catalogue` (the diagnostic codes) | no |
+| `schema` | `kind?` or `diagnostics?` | `schema` (all kinds, or one kind with its example), which for the whole schema includes a `tokens` member (the keys of the default theme per category: `space`, `color`, ...), or `catalogue` (the diagnostic codes) | no |
 | `explain` (Tier 1) | `code` | `{code, meaning, causes[], fixExample}` | no |
 | `spec` (Tier 1) | none | `{text}`: the compact language spec | no |
 

@@ -55,11 +55,18 @@ func (c *checker) checkUI(app ir.NodeID) {
 // as then or else. Declarations are checked elsewhere.
 func (c *checker) uiChild(id ir.NodeID, sc *scope) {
 	n := c.node(id)
-	if n.Kind != ir.List {
+	if n.Kind != ir.List || c.opaque[id] {
 		return
 	}
 	k, ok := schema.Lookup(n.Head)
 	if !ok || (k.Class != schema.ClassUI && k.Class != schema.ClassStruct) {
+		return
+	}
+	if len(k.Binds) > 0 && (c.taint[id] || c.propTainted(n)) {
+		// A node that binds a name (a For) and has a structure error: its
+		// children use a name that cannot be trusted, so they are not
+		// checked. Everything else is checked part by part; a prop whose
+		// value has an error is skipped in checkProp.
 		return
 	}
 	inner := c.checkPropsAt(id, k, newTenv(), sc, true)

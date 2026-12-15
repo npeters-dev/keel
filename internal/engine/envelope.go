@@ -17,8 +17,10 @@ type Envelope struct {
 	// a later mutation passes as ifHash.
 	SourceHash  string            `json:"sourceHash,omitempty"`
 	Diagnostics []diag.Diagnostic `json:"diagnostics"`
-	// Skipped names the checking stages that did not run because an earlier
-	// one found errors ("types"): more errors may appear once these are fixed.
+	// Skipped says which checking did not happen because of errors: "types"
+	// (parse errors, the type pass did not run) or "types-partial" (structure
+	// errors, the type pass skipped the parts that contain them). More errors
+	// may appear once the errors are fixed.
 	Skipped []string `json:"skipped,omitempty"`
 
 	file string // the project-relative file, for the trace
@@ -28,27 +30,34 @@ func envelopeFor(u *Unit) Envelope {
 	return Envelope{OK: !diag.HasErrors(u.Diags), SourceHash: u.Hash, Diagnostics: u.Diags, Skipped: skipped(u), file: u.Path}
 }
 
-// skipped lists the stages that did not run. The type pass runs only on a
-// file without parse and structure errors.
+// skipped lists the checking that did not happen. After parse errors the
+// type pass does not run ("types"); after structure errors it runs on the
+// parts that are free of them ("types-partial").
 func skipped(u *Unit) []string {
-	if u.Typed == nil && diag.HasErrors(u.Diags) {
+	switch {
+	case !diag.HasErrors(u.Diags):
+		return nil
+	case u.Typed == nil:
 		return []string{"types"}
+	case u.Typed.Partial:
+		return []string{"types-partial"}
 	}
 	return nil
 }
 
 func skippedText(s []string) string {
-	if len(s) == 0 {
-		return ""
-	}
-	names := make([]string, len(s))
-	for i, st := range s {
-		names[i] = map[string]string{"types": "type checking"}[st]
-		if names[i] == "" {
-			names[i] = st
+	var b strings.Builder
+	for _, st := range s {
+		switch st {
+		case "types":
+			b.WriteString("note: type checking did not run because of the errors above; more errors may appear once they are fixed\n")
+		case "types-partial":
+			b.WriteString("note: type checking skipped the parts with errors above; more errors may appear in them once they are fixed\n")
+		default:
+			b.WriteString("note: " + st + " did not run because of the errors above\n")
 		}
 	}
-	return "note: " + strings.Join(names, " and ") + " did not run because of the errors above; more errors may appear once they are fixed\n"
+	return b.String()
 }
 
 // Passed reports whether the op succeeded without errors in the file. It

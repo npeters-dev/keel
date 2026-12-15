@@ -1,8 +1,9 @@
 package engine
 
 import (
+	"bytes"
 	"encoding/json"
-	"sort"
+	"errors"
 	"strings"
 
 	"github.com/npeters-dev/keel/internal/diag"
@@ -77,13 +78,12 @@ type SchemaInput struct {
 
 type SchemaResult struct {
 	Envelope
+	// Schema is one JSON document. The whole schema also carries "tokens":
+	// the keys of the theme in scope per category (`"space": ["0", "1", ...]`,
+	// `"color": ["surface", ...]`); a key is the number or the name inside
+	// (sym ...), and the form of each category is in "categories".
 	Schema    json.RawMessage     `json:"schema,omitempty"`
 	Catalogue []diag.CatalogEntry `json:"catalogue,omitempty"`
-	// Tokens lists the keys of the theme in scope per category (with the
-	// whole schema): `space: ["0", "1", ...]`, `color: ["surface", ...]`. A
-	// key is the number or the name inside (sym ...); the form of each
-	// category is in the schema's categories.
-	Tokens map[string][]string `json:"tokens,omitempty"`
 }
 
 func (r *SchemaResult) Text() string {
@@ -93,18 +93,6 @@ func (r *SchemaResult) Text() string {
 			b.WriteString(c.Code + " " + string(c.Severity) + "  " + c.Title + "\n")
 		}
 		return b.String()
-	}
-	if r.Tokens != nil {
-		cats := make([]string, 0, len(r.Tokens))
-		for c := range r.Tokens {
-			cats = append(cats, c)
-		}
-		sort.Strings(cats)
-		var b strings.Builder
-		for _, c := range cats {
-			b.WriteString("token keys " + c + ": " + strings.Join(r.Tokens[c], " ") + "\n")
-		}
-		return string(r.Schema) + b.String()
 	}
 	return string(r.Schema)
 }
@@ -134,19 +122,39 @@ func schemaOp() Op {
 				if err != nil {
 					return nil, errIO(err)
 				}
-				res.Schema = out
-				res.Tokens = map[string][]string{}
-				th := theme.Default()
-				for _, cat := range th.Categories() {
-					keys := []string{}
-					for _, k := range th.Keys(cat) {
-						keys = append(keys, k.String())
-					}
-					res.Tokens[cat] = keys
+				withTokens, err := addTokens(out, theme.Default())
+				if err != nil {
+					return nil, errIO(err)
 				}
+				res.Schema = withTokens
 			}
 			return res, nil
 		})
+}
+
+// addTokens adds the theme's token keys, per category, as a "tokens" member
+// at the end of the schema's JSON object, keeping the schema's own layout.
+func addTokens(schemaJSON []byte, th *theme.Theme) ([]byte, error) {
+	tokens := map[string][]string{}
+	for _, cat := range th.Categories() {
+		keys := []string{}
+		for _, k := range th.Keys(cat) {
+			keys = append(keys, k.String())
+		}
+		tokens[cat] = keys
+	}
+	var buf bytes.Buffer
+	enc := json.NewEncoder(&buf)
+	enc.SetIndent("  ", "  ")
+	if err := enc.Encode(tokens); err != nil {
+		return nil, err
+	}
+	body := bytes.TrimRight(schemaJSON, " \n")
+	if len(body) == 0 || body[len(body)-1] != '}' {
+		return nil, errors.New("the schema is not a JSON object")
+	}
+	body = bytes.TrimRight(body[:len(body)-1], " \n")
+	return append(append(body, []byte(",\n  \"tokens\": ")...), append(bytes.TrimRight(buf.Bytes(), "\n"), []byte("\n}\n")...)...), nil
 }
 
 // ---- fmt

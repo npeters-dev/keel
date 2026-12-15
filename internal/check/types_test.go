@@ -139,11 +139,17 @@ func TestTypeRules(t *testing.T) {
 }
 
 func TestStagedChecking(t *testing.T) {
-	// a structure error hides type errors: no cascade of both kinds
+	// a structure error does not hide the type errors elsewhere in the file:
+	// one run shows both, and the result says it is partial
 	tree, _ := syntax.Parse(ir.NewSource("t", []byte(`(App (state :name n :type Int :init "x") (Buton))`)))
 	typed, ds := check.Check(tree, theme.Default())
-	if typed != nil || codes(ds) != "E0101" {
+	if typed == nil || !typed.Partial || codes(ds) != "E0201 E0101" {
 		t.Errorf("typed=%v codes=%q", typed != nil, codes(ds))
+	}
+	// a clean file is not partial
+	tree, _ = syntax.Parse(ir.NewSource("t", []byte(`(App (Text :text "x"))`)))
+	if typed, ds := check.Check(tree, theme.Default()); typed == nil || typed.Partial || len(ds) != 0 {
+		t.Errorf("clean file: partial=%v diagnostics=%v", typed != nil && typed.Partial, ds)
 	}
 }
 
@@ -204,6 +210,20 @@ func FuzzCheck(f *testing.F) {
 		}
 	}
 	f.Add(`(App (derived :name a (+ a 1)) (Text :text "x"))`)
+	// structure errors in some parts: the type pass must skip them, not trip
+	for _, s := range []string{
+		"(App (Buton))", "(For :each a :as t :key (field t id) (Text :text \"x\"))",
+		"(App (state :name n :type Int :init \"x\") (derived :name d) (action :name a (a)) (Text :text d))",
+		"(type :name T) (App (state :name t :type T :init (record)) (Text :text \"x\"))",
+		"(App (VStack (For :each xs :as 5 (Text :text t))))", "(App (If :test true (then) (else)))",
+		"(App (action :name a (param :name p) (set p 1)) (Button :label \"x\" :on-click (a)))",
+	} {
+		f.Add(s)
+	}
+	if b, err := os.ReadFile("../../eval/tasks/fix-errors/start.keel"); err == nil {
+		f.Add(string(b))
+	}
+	// the tree may have parse errors too: Check must cope with whatever it gets
 	f.Fuzz(func(t *testing.T, s string) {
 		tree, _ := syntax.Parse(ir.NewSource("f", []byte(s)))
 		_, ds := check.Check(tree, theme.Default())
@@ -344,5 +364,46 @@ func TestPropDepsAreRecordedPerRoot(t *testing.T) {
 	}
 	if handlerHasDeps {
 		t.Error("handlers read state at event time and have no reactive deps")
+	}
+}
+
+// A declaration or node with a structure error is skipped by the type pass,
+// and uses of a skipped declaration must not cascade into more errors.
+func TestSkippedDeclarationsDoNotCascade(t *testing.T) {
+	wrap := func(body string) string { return `(App ` + body + `)` }
+	cases := []struct{ name, src, want string }{
+		{"a state with an unknown prop is still a name",
+			wrap(`(state :name n :type Int :init 0 :bogus 1) (derived :name d (+ n 1)) (Text :text (fmt "{}" d))`), "E0102"},
+		{"a derived without an expression is still a name",
+			wrap(`(derived :name d) (Text :text (fmt "{}" d))`), "E0105"},
+		{"an action with an unknown prop can be called with any arguments",
+			wrap(`(state :name n :type Int :init 0) (action :name a :bogus 1 (param :name p :type Int) (set n p)) (VStack (Button :label "x" :on-click (a)) (Button :label "y" :on-click (a 1 2)))`), "E0102"},
+		{"a type with a structure error is still a name",
+			`(type :name T :bogus 1 (Record :a Int)) ` + wrap(`(state :name t :type T :init (record :a 1)) (Text :text "x")`), "E0102"},
+		{"a For without a key still binds its row",
+			wrap(`(state :name xs :type (List (Record :id Int :name Str)) :init (list)) (VStack (For :each xs :as t (Text :text (field t name))))`), "E0103"},
+		{"a For whose :as has a bad value does not break its body",
+			wrap(`(state :name xs :type (List (Record :id Int :name Str)) :init (list)) (VStack (For :each xs :as 5 :key (field t id) (Text :text (field t name))))`), "E0104"},
+		{"a valid sibling of a broken node is still checked",
+			wrap(`(state :name n :type Int :init 0) (VStack (Buton :label "x") (Text :text n))`), "E0101 E0201"},
+		{"an expression with an arity error is not also type checked",
+			wrap(`(Text :text (+ 1))`), "E0105"},
+		{"a state whose initial value has a structure error is not also checked",
+			wrap(`(state :name n :type (Enum a b) :init (sym)) (Text :text "x")`), "E0105"},
+		{"a skipped state does not hide an error in a good one",
+			wrap(`(state :name n :type (Enum a b) :init (sym)) (state :name m :type Int :init "x") (Text :text "x")`), "E0105 E0201"},
+		{"a node with an unknown prop still has its other props checked",
+			wrap(`(state :name n :type Int :init 0) (VStack (Text :text n) (Text :text n :bogus 1))`), "E0201 E0201 E0102"},
+		{"an error inside a prop value skips only that prop",
+			wrap(`(state :name n :type Int :init 0) (VStack (Button :label (fmt) :on-click (set n "x")) (Text :text n))`), "E0105 E0201 E0201"},
+	}
+	for _, c := range cases {
+		typed, ds := typeCheck(t, c.name, c.src)
+		if typed == nil {
+			t.Errorf("%s: no Typed", c.name)
+		}
+		if got := codes(ds); got != c.want {
+			t.Errorf("%s:\n  got  %q\n  want %q\n  %v", c.name, got, c.want, ds)
+		}
 	}
 }

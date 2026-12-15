@@ -18,7 +18,7 @@ const entryDef = `"entry":{"type":"object","required":["path","kind","summary"],
 const envelopeProps = `"ok":{"type":"boolean","description":"the op ran and the file is free of errors"},` +
 	`"sourceHash":{"type":"string","description":"hash of the file on disk; pass it as ifHash to a later mutation"},` +
 	`"diagnostics":{"type":"array","items":{"$ref":"#/$defs/diagnostic"}},` +
-	`"skipped":{"type":"array","items":{"type":"string"},"description":"checking stages that did not run because of earlier errors (types)"}`
+	`"skipped":{"type":"array","items":{"type":"string"},"description":"checking that did not happen because of errors: types (the type pass did not run) or types-partial (it skipped the parts with structure errors)"}`
 
 func output(defs, required, props string) string {
 	return `{"type":"object","required":["ok","diagnostics"` + required + `],"properties":{` + envelopeProps + props + `},"$defs":{` + diagnosticDef + defs + `}}`
@@ -42,8 +42,7 @@ var (
 
 	schemaInputSchema  = input(``, `"kind":{"type":"string","description":"one kind, or \"file\""},"diagnostics":{"type":"boolean","description":"the catalogue of diagnostic codes instead of the schema"}`)
 	schemaOutputSchema = output(`,"catalogueEntry":{"type":"object","required":["code","severity","title"],"properties":{"code":{"type":"string"},"severity":{"type":"string"},"title":{"type":"string"}}}`, ``,
-		`,"schema":{"type":"object"},"catalogue":{"type":"array","items":{"$ref":"#/$defs/catalogueEntry"}},`+
-			`"tokens":{"type":"object","description":"the keys of the theme in scope, per category (with the whole schema)"}`)
+		`,"schema":{"type":"object","description":"one JSON document; the whole schema has a tokens member: the keys of the theme in scope per category"},"catalogue":{"type":"array","items":{"$ref":"#/$defs/catalogueEntry"}}`)
 
 	outlineInputSchema = input(``, fileProp+`,"path":{"type":"string","description":"start here instead of at the file"},`+
 		`"depth":{"type":"integer","description":"levels to show, the start node is level 1 (default 3)"},"limit":{"type":"integer","description":"maximum entries (default 200)"}`)

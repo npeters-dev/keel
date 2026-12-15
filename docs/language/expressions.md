@@ -74,7 +74,7 @@ Bidirectional. `state` and `param` carry explicit types; `derived` types are inf
 Generated code represents Int as a JavaScript number (literals are limited to 2^53-1), lists as arrays, records as objects and enum variants as strings. `div` and `mod` raise a `RangeError` when the divisor is zero. The keys of a `For` must be unique among the items of the list it iterates; a duplicate key raises an `Error` at run time (the checker cannot see list contents). See [../compiler/codegen.md](../compiler/codegen.md).
 
 ## Type rules (as implemented)
-Checking is staged: parse errors stop everything but the structure pass, and the type pass runs only on a structurally valid tree, so one mistake is reported once.
+Checking is staged, but a stage does not hide the next: parse errors stop the type pass, structure errors only make it skip the parts that contain them (see [diagnostics.md](diagnostics.md)), so one run shows every error and one mistake is reported once.
 
 - **Types are nominal when declared and structural when inline.** `(type :name Todo (Record ...))` makes a type named `Todo` that equals only itself; an inline `(Record ...)` or `(Enum ...)` equals any inline type with the same fields or variants. A declared record or enum may refer to itself (for example through a `List`). The basic types are `Int`, `Str`, `Bool`; `Action` is not a value type. The names `Int Str Bool Action List Record Enum` cannot be declared.
 - **Expected types flow inward.** A declared type, a field type, an action parameter or an earlier operand is the expected type of the next expression. `(list)`, `(record ...)` and `(sym ...)` need an expected type (E0208); an item of a non-empty `(list ...)` fixes the element type when none is expected.

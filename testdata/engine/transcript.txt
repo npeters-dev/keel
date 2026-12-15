@@ -5,7 +5,7 @@ E0101 error App/VStack[0]/Buton[0] 1:14  unknown kind "Buton" in slot "child" of
   found: Buton
   legal: VStack HStack Text Heading Button IconButton Input Checkbox If For
   fix: did you mean Button?
-note: type checking did not run because of the errors above; more errors may appear once they are fixed
+note: type checking skipped the parts with errors above; more errors may appear in them once they are fixed
 1 errors, 0 warnings
 ### 02 outline {"file":"counter.keel"}
 keel  :version 1

@@ -46,18 +46,26 @@ type Typed struct {
 	DerivedOrder []string
 	// ForSources maps each For node to its write-back source.
 	ForSources map[ir.NodeID]ForSource
+	// Partial is set when the tree had structure errors: the declarations,
+	// expressions and UI nodes that contain them were not type checked, so
+	// the side tables are incomplete.
+	Partial bool
 }
 
-// Check runs the structure pass and, if the tree is structurally valid,
-// the type pass. Type diagnostics appear only once the structure is right,
-// so a mistake never produces a cascade of both kinds.
+// Check runs the structure pass and then the type pass. Where the structure
+// pass found errors, the type pass skips the declarations, expressions and
+// UI nodes that contain them (they are already reported) and checks the
+// rest, so one run shows every error and a mistake is still reported once.
+// A skipped declaration keeps its name with the type Invalid, which matches
+// everything, so uses of it do not cascade. Typed.Partial says the result is
+// incomplete.
 func Check(t *ir.Tree, sc Scale) (*Typed, []diag.Diagnostic) {
-	ds := Structure(t)
-	if diag.HasErrors(ds) {
-		return nil, ds
-	}
-	typed, more := TypeCheck(t, sc)
+	ds, taint, opaque := structureTaint(t)
+	typed, more := typeCheck(t, sc, taint, opaque)
 	ds = append(ds, more...)
 	diag.Sort(ds)
+	if len(ds) > diag.Limit {
+		ds = ds[:diag.Limit]
+	}
 	return typed, ds
 }

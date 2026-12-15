@@ -35,6 +35,9 @@ type global struct {
 	// action
 	params []paramInfo
 	body   ir.NodeID
+	// opaque: the declaration has structure errors and was not checked; its
+	// type is Invalid and a call is not checked against its parameters.
+	opaque bool
 }
 
 type typeEntry struct {
@@ -71,12 +74,36 @@ type checker struct {
 
 	forSources map[ir.NodeID]*forVar
 	derivedSrc map[string]sourceResult
+
+	// taint holds the nodes the structure pass reported on. A declaration,
+	// expression or UI node that contains one is not checked (it is already
+	// wrong); a declaration that is skipped still declares its name, with
+	// the type Invalid, so that uses of it do not cascade.
+	taint     map[ir.NodeID]bool
+	taintMemo map[ir.NodeID]bool
+	// opaque holds the nodes the structure pass rejected without looking
+	// inside (an unknown kind, a node not allowed where it sits): nothing
+	// below them was examined, so nothing below them is checked.
+	opaque map[ir.NodeID]bool
+
+	// noExpected is positive while checking an expression whose expected
+	// type is Invalid: a literal that needs an expected type (E0208) stays
+	// quiet, since the cause is already reported.
+	noExpected int
 }
 
-// TypeCheck runs the type pass. The tree must be structurally valid
-// (Structure reported no errors); Check enforces that order.
+// TypeCheck runs the type pass on a structurally valid tree (Structure
+// reported no errors). Check runs both passes and also handles a tree with
+// structure errors.
 func TypeCheck(t *ir.Tree, sc Scale) (*Typed, []diag.Diagnostic) {
+	return typeCheck(t, sc, nil, nil)
+}
+
+// typeCheck is TypeCheck that skips the nodes in taint and opaque (see
+// checker.taint).
+func typeCheck(t *ir.Tree, sc Scale, taint, opaque map[ir.NodeID]bool) (*Typed, []diag.Diagnostic) {
 	c := &checker{
+		taint: taint, opaque: opaque, taintMemo: map[ir.NodeID]bool{},
 		t: t, src: t.Src, sc: sc, sink: diag.NewSink(),
 		types:       map[string]*typeEntry{},
 		globals:     map[string]*global{},
@@ -91,6 +118,7 @@ func TypeCheck(t *ir.Tree, sc Scale) (*Typed, []diag.Diagnostic) {
 			Calls:      map[ir.NodeID]ir.NodeID{},
 			Deps:       map[ir.NodeID][]string{},
 			ForSources: map[ir.NodeID]ForSource{},
+			Partial:    len(taint) > 0,
 		},
 	}
 	c.run()
@@ -105,6 +133,45 @@ func (c *checker) report(id ir.NodeID, d diag.Diagnostic) {
 }
 
 func (c *checker) node(id ir.NodeID) *ir.Node { return c.t.Node(id) }
+
+// reportNeedsExpected reports E0208 unless the missing expected type is
+// itself the consequence of an earlier error.
+func (c *checker) reportNeedsExpected(id ir.NodeID, d diag.Diagnostic) {
+	if c.noExpected == 0 {
+		c.report(id, d)
+	}
+}
+
+// tainted reports whether id or anything below it was reported on by the
+// structure pass.
+func (c *checker) tainted(id ir.NodeID) bool {
+	if len(c.taint) == 0 || id == 0 {
+		return false
+	}
+	if v, ok := c.taintMemo[id]; ok {
+		return v
+	}
+	n := c.node(id)
+	bad := c.taint[id]
+	for _, p := range n.Props {
+		bad = bad || c.tainted(p.Value)
+	}
+	for _, ch := range n.Children {
+		bad = bad || c.tainted(ch)
+	}
+	c.taintMemo[id] = bad
+	return bad
+}
+
+// propTainted reports whether the value of any prop of n is tainted.
+func (c *checker) propTainted(n *ir.Node) bool {
+	for _, p := range n.Props {
+		if c.tainted(p.Value) {
+			return true
+		}
+	}
+	return false
+}
 
 func (c *checker) label(id ir.NodeID) ir.Span { return labelSpan(c.src, c.node(id)) }
 
@@ -132,7 +199,7 @@ func (c *checker) appNode() (ir.NodeID, bool) {
 func (c *checker) run() {
 	c.declareTypes()
 	app, ok := c.appNode()
-	if !ok {
+	if !ok || c.opaque[app] {
 		return
 	}
 	c.declareGlobals(app)

@@ -26,7 +26,7 @@ func ruleList(c *checker, id ir.NodeID, k *schema.KindDef, expected Type, sc *sc
 	}
 	if len(n.Children) == 0 {
 		if elem == nil {
-			c.report(id, diag.E0208NeedsExpected(c.src, c.label(id), "an empty list",
+			c.reportNeedsExpected(id, diag.E0208NeedsExpected(c.src, c.label(id), "an empty list",
 				"use it where a list type is known, such as a state initializer or a typed field"))
 			return Invalid
 		}
@@ -54,7 +54,7 @@ func ruleRecord(c *checker, id ir.NodeID, k *schema.KindDef, expected Type, sc *
 	rec, ok := expected.(*RecordType)
 	if !ok {
 		if expected == nil {
-			c.report(id, diag.E0208NeedsExpected(c.src, c.label(id), "a record literal",
+			c.reportNeedsExpected(id, diag.E0208NeedsExpected(c.src, c.label(id), "a record literal",
 				"use it where a record type is known, such as (push todos (record ...)) or a typed state"))
 		} else {
 			c.report(id, diag.E0201TypeMismatch(c.src, c.label(id), expected.String(), "a record", ""))
@@ -101,7 +101,7 @@ func ruleSym(c *checker, id ir.NodeID, k *schema.KindDef, expected Type, sc *sco
 	enum, ok := expected.(*EnumType)
 	if !ok {
 		if expected == nil {
-			c.report(id, diag.E0208NeedsExpected(c.src, c.label(id), "a symbol",
+			c.reportNeedsExpected(id, diag.E0208NeedsExpected(c.src, c.label(id), "a symbol",
 				"use it where an enum is expected, such as a state of an (Enum ...) type"))
 		} else {
 			c.report(id, diag.E0201TypeMismatch(c.src, c.label(id), expected.String(), "a symbol", ""))

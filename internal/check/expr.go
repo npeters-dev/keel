@@ -32,6 +32,12 @@ func init() {
 // expr infers (and, where an expected type is known, checks against) the
 // type of an expression and records it.
 func (c *checker) expr(id ir.NodeID, expected Type, sc *scope) Type {
+	if expected == Invalid {
+		// The expected type is unknown because of an earlier mistake (or a
+		// skipped declaration): do not ask for it again.
+		c.noExpected++
+		defer func() { c.noExpected-- }()
+	}
 	if IsInvalid(expected) {
 		expected = nil
 	}
@@ -122,6 +128,12 @@ func (c *checker) call(id ir.NodeID, sc *scope) Type {
 		return Invalid
 	}
 	c.out.Calls[id] = g.node
+	if g.opaque {
+		for _, ch := range n.Children {
+			c.expr(ch, nil, sc)
+		}
+		return Action
+	}
 	if c.curAction != "" {
 		if c.calls[c.curAction] == nil {
 			c.calls[c.curAction] = map[string]ir.NodeID{}

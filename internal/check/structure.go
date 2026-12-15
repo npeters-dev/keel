@@ -18,10 +18,19 @@ import (
 // and duplicate :id values and declaration names. It does not resolve
 // references or check types.
 func Structure(t *ir.Tree) []diag.Diagnostic {
+	ds, _, _ := structureTaint(t)
+	return ds
+}
+
+// structureTaint is Structure that also returns the nodes it reported on
+// (the type pass skips everything that contains one of them) and the nodes
+// it rejected without looking inside (the type pass skips those, contents
+// and all).
+func structureTaint(t *ir.Tree) (ds []diag.Diagnostic, bad, opaque map[ir.NodeID]bool) {
 	s := newStructure(t)
 	s.children(0, schema.File(), t.Roots, true)
 	s.duplicates()
-	return s.sink.All()
+	return s.sink.All(), s.bad, s.opaque
 }
 
 // StructureNode checks one node and its descendants against their kinds,
@@ -38,11 +47,13 @@ type structure struct {
 	t       *ir.Tree
 	src     *ir.Source
 	sink    *diag.Sink
-	actions map[string]bool // names of declared actions, which may be called
+	actions map[string]bool    // names of declared actions, which may be called
+	bad     map[ir.NodeID]bool // nodes a diagnostic was reported on
+	opaque  map[ir.NodeID]bool // nodes rejected without descending into them
 }
 
 func newStructure(t *ir.Tree) *structure {
-	s := &structure{t: t, src: t.Src, sink: diag.NewSink(), actions: map[string]bool{}}
+	s := &structure{t: t, src: t.Src, sink: diag.NewSink(), actions: map[string]bool{}, bad: map[ir.NodeID]bool{}, opaque: map[ir.NodeID]bool{}}
 	t.WalkAll(func(n *ir.Node) {
 		if n.Kind == ir.List && n.Head == "action" {
 			if v, ok := n.Prop("name"); ok && t.Node(v).Kind == ir.Ident {
@@ -56,8 +67,16 @@ func newStructure(t *ir.Tree) *structure {
 func (s *structure) report(id ir.NodeID, d diag.Diagnostic) {
 	if id != 0 {
 		d.Path = path.Of(s.t, id)
+		s.bad[id] = true
 	}
 	s.sink.Add(d)
+}
+
+// reject marks a node whose contents the structure pass does not examine:
+// it is not allowed where it sits, or its kind is unknown, or it has no head.
+func (s *structure) reject(id ir.NodeID) {
+	s.opaque[id] = true
+	s.bad[id] = true
 }
 
 // headIdent is the span of the head identifier of a list node.
@@ -159,10 +178,12 @@ func (s *structure) node(id ir.NodeID, pos position) {
 		if at, ok := atomOf(n); ok && pos.accept.AcceptsAtom(at) {
 			return
 		}
+		s.reject(id)
 		s.report(id, diag.E0104NotAllowed(s.src, n.Span, describe(n), pos.where, s.legalFor(pos.accept)))
 		return
 	}
 	if n.Head == "" {
+		s.reject(id)
 		return // already reported by the parser (E0006)
 	}
 	k, ok := schema.Lookup(n.Head)
@@ -170,6 +191,7 @@ func (s *structure) node(id ir.NodeID, pos position) {
 	case ok && pos.accept.AcceptsKind(k):
 		s.checkKind(id, k)
 	case ok:
+		s.reject(id)
 		s.report(id, diag.E0104NotAllowed(s.src, s.label(n), n.Head, pos.where, s.legalHeads(pos.accept)))
 	case s.isAction(n) && acceptsClass(pos.accept, schema.ClassExpr):
 		s.actionCall(id)
@@ -180,6 +202,7 @@ func (s *structure) node(id ir.NodeID, pos position) {
 
 func (s *structure) unknownKind(id ir.NodeID, where string, legal []string) {
 	n := s.t.Node(id)
+	s.reject(id)
 	suggest := closest(n.Head, legal)
 	s.report(id, diag.E0101UnknownKind(s.src, s.label(n), s.headIdent(n), n.Head, where, legal, suggest))
 }
@@ -188,6 +211,9 @@ func (s *structure) unknownKind(id ir.NodeID, where string, legal []string) {
 func (s *structure) descend(id ir.NodeID) {
 	n := s.t.Node(id)
 	if n.Kind != ir.List || n.Head == "" {
+		if n.Kind == ir.List {
+			s.reject(id)
+		}
 		return
 	}
 	if k, ok := schema.Lookup(n.Head); ok {
@@ -328,6 +354,7 @@ func (s *structure) children(owner ir.NodeID, k *schema.KindDef, kids []ir.NodeI
 	for _, id := range kids {
 		n := s.t.Node(id)
 		if n.Kind == ir.List && n.Head == "" {
+			s.reject(id)
 			skipped++
 			continue
 		}
@@ -421,6 +448,7 @@ func (s *structure) children(owner ir.NodeID, k *schema.KindDef, kids []ir.NodeI
 // notAllowed reports a child that no slot accepts.
 func (s *structure) notAllowed(id ir.NodeID, k *schema.KindDef, file bool, where func(schema.Slot) string, slots []schema.Slot) {
 	n := s.t.Node(id)
+	s.reject(id)
 	var legal []string
 	for _, sl := range slots {
 		legal = append(legal, s.legalFor(sl.Accept)...)

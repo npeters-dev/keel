@@ -22,11 +22,18 @@ var reservedTypeNames = map[string]bool{
 func (c *checker) declareTypes() {
 	for _, r := range c.t.Roots {
 		n := c.node(r)
-		if n.Kind != ir.List || n.Head != "type" || len(n.Children) == 0 {
+		if n.Kind != ir.List || n.Head != "type" || (len(n.Children) == 0 && !c.tainted(r)) {
 			continue
 		}
 		name, nameNode, ok := c.propIdent(n, "name")
 		if !ok {
+			continue
+		}
+		if c.tainted(r) {
+			if _, dup := c.types[name]; !dup && !reservedTypeNames[name] {
+				c.types[name] = &typeEntry{node: r, typ: Invalid}
+				c.typeOrder = append(c.typeOrder, name)
+			}
 			continue
 		}
 		if reservedTypeNames[name] {
@@ -146,6 +153,22 @@ func (c *checker) declareGlobals(app ir.NodeID) {
 			continue // reported by the structure pass
 		}
 		g := &global{name: name, node: id}
+		if c.tainted(id) {
+			g.opaque, g.typ, g.phase = true, Invalid, 2
+			switch {
+			case k.Declares.Callable:
+				g.kind = gAction
+			default:
+				if _, isProp := schema.OfPropName(k.Declares.Type); isProp {
+					g.kind = gState
+				} else {
+					g.kind = gDerived
+				}
+			}
+			c.globals[name] = g
+			c.order = append(c.order, name)
+			continue
+		}
 		switch {
 		case k.Declares.Callable:
 			g.kind = gAction
@@ -194,7 +217,7 @@ func (c *checker) declareAction(g *global, n *ir.Node) {
 func (c *checker) checkStates() {
 	for _, name := range c.order {
 		g := c.globals[name]
-		if g.kind != gState {
+		if g.kind != gState || g.opaque {
 			continue
 		}
 		init, ok := c.node(g.node).Prop("init")

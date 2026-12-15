@@ -65,7 +65,7 @@ No language ceiling was hit in run 1: every task was written with the existing f
 - Needed: see all errors of a file at once.
 - Workaround: fix, re-run, repeat (one extra round in `fix-errors`; the agent guessed the cause).
 - Recurrence: 1.
-- Done: results now carry `skipped: ["types"]` and a note in the text form. Candidate beyond that: type check the subtrees that are structurally valid.
+- Done: the type pass now checks every part that is free of structure errors, so one run shows every error (the four errors of `fix-errors` appear together); results carry `skipped: ["types-partial"]` and a note for the parts that were skipped, and `["types"]` after parse errors.
 
 ### Two diagnostics for one misspelled required prop
 - Date: 2026-12-15
@@ -144,4 +144,4 @@ No language ceiling was hit in run 1: every task was written with the existing f
 - Needed: an example of filtering a list in place (`set` with `where`); a quick start; (wish) a `keel new` template.
 - Done: the first two (expressions.md, README). `keel new` not built.
 - Recurrence: 1 each.
-- Also from `kanban`: the catalogue does not list the colour keys (`tone (sym muted)` was known only from the Todo; `keel schema` has them), and it describes the `For` key as a field path while the checker wants exactly `(field row name)` on the row variable. Both were fixed in the documentation audit (the catalogue lists the color roles and the `For` key rule), and `keel schema` now also returns the token keys of the theme in scope (`tokens`), which the docs had promised.
+- Also from `kanban`: the catalogue does not list the colour keys (`tone (sym muted)` was known only from the Todo; `keel schema` has them), and it describes the `For` key as a field path while the checker wants exactly `(field row name)` on the row variable. Both were fixed in the documentation audit (the catalogue lists the color roles and the `For` key rule), and `keel schema` now also includes the token keys of the theme in scope (a `tokens` member of the one JSON document), which the docs had promised.

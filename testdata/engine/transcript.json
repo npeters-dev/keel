@@ -54,7 +54,7 @@
     }
   ],
   "skipped": [
-    "types"
+    "types-partial"
   ],
   "counts": {
     "error": 1,

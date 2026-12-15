@@ -71,6 +71,9 @@ func (c *checker) checkPropsAt(id ir.NodeID, k *schema.KindDef, env *tenv, sc *s
 }
 
 func (c *checker) checkProp(id ir.NodeID, k *schema.KindDef, p ir.Prop, env *tenv, sc *scope, root bool) {
+	if c.tainted(p.Value) {
+		return // already reported by the structure pass
+	}
 	pd, ok := k.Prop(p.Key)
 	var pt schema.PropType
 	switch {
