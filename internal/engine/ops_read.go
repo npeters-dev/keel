@@ -2,6 +2,7 @@ package engine
 
 import (
 	"encoding/json"
+	"sort"
 	"strings"
 
 	"github.com/npeters-dev/keel/internal/diag"
@@ -9,6 +10,7 @@ import (
 	"github.com/npeters-dev/keel/internal/ir"
 	"github.com/npeters-dev/keel/internal/schema"
 	"github.com/npeters-dev/keel/internal/syntax"
+	"github.com/npeters-dev/keel/internal/theme"
 )
 
 // ---- check
@@ -77,6 +79,11 @@ type SchemaResult struct {
 	Envelope
 	Schema    json.RawMessage     `json:"schema,omitempty"`
 	Catalogue []diag.CatalogEntry `json:"catalogue,omitempty"`
+	// Tokens lists the keys of the theme in scope per category (with the
+	// whole schema): `space: ["0", "1", ...]`, `color: ["surface", ...]`. A
+	// key is the number or the name inside (sym ...); the form of each
+	// category is in the schema's categories.
+	Tokens map[string][]string `json:"tokens,omitempty"`
 }
 
 func (r *SchemaResult) Text() string {
@@ -86,6 +93,18 @@ func (r *SchemaResult) Text() string {
 			b.WriteString(c.Code + " " + string(c.Severity) + "  " + c.Title + "\n")
 		}
 		return b.String()
+	}
+	if r.Tokens != nil {
+		cats := make([]string, 0, len(r.Tokens))
+		for c := range r.Tokens {
+			cats = append(cats, c)
+		}
+		sort.Strings(cats)
+		var b strings.Builder
+		for _, c := range cats {
+			b.WriteString("token keys " + c + ": " + strings.Join(r.Tokens[c], " ") + "\n")
+		}
+		return string(r.Schema) + b.String()
 	}
 	return string(r.Schema)
 }
@@ -116,6 +135,15 @@ func schemaOp() Op {
 					return nil, errIO(err)
 				}
 				res.Schema = out
+				res.Tokens = map[string][]string{}
+				th := theme.Default()
+				for _, cat := range th.Categories() {
+					keys := []string{}
+					for _, k := range th.Keys(cat) {
+						keys = append(keys, k.String())
+					}
+					res.Tokens[cat] = keys
+				}
 			}
 			return res, nil
 		})

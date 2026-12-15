@@ -27,6 +27,7 @@
   (derived :name chosen (if flag "yes" "no"))
   (derived :name same (fmt "{} {}" (= items items) (= items opens)))
   (derived :name nested (fmt "{}" (field (field cfg b) c)))
+  (derived :name mode-label (fmt "mode {}" mode))
   (action :name bump (set n (+ n 1)))
   (action :name next-mode (set mode (sym b)))
   (action :name add
@@ -53,6 +54,7 @@
     (Text :text chosen)
     (Text :text same)
     (Text :text nested)
+    (Text :text mode-label)
     (HStack :wrap true :gap 1 :align (sym stretch) :justify (sym between)
       (Button :label "bump" :on-click (bump))
       (Button :label "mode" :on-click (next-mode))

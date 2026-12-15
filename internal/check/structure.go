@@ -222,6 +222,10 @@ func (s *structure) actionCall(id ir.NodeID) {
 func (s *structure) checkKind(id ir.NodeID, k *schema.KindDef) {
 	n := s.t.Node(id)
 
+	// the props that an unknown prop was probably meant to be: a misspelled
+	// required prop is one mistake, and the rename fix of E0102 covers it
+	renamed := map[string]bool{}
+
 	for _, p := range n.Props {
 		pd, ok := k.Prop(p.Key)
 		var pt schema.PropType
@@ -237,6 +241,9 @@ func (s *structure) checkKind(id ir.NodeID, k *schema.KindDef) {
 			}
 			suggest := closest(":"+p.Key, legal)
 			s.report(id, diag.E0102UnknownProp(s.src, p.KeySpan, k.Head, p.Key, legal, suggest))
+			if suggest != "" {
+				renamed[strings.TrimPrefix(suggest, ":")] = true
+			}
 			continue
 		}
 		s.node(p.Value, position{accept: pt.Shape(), where: fmt.Sprintf("prop :%s of %s", p.Key, k.Head)})
@@ -251,7 +258,7 @@ func (s *structure) checkKind(id ir.NodeID, k *schema.KindDef) {
 		if !pd.Required {
 			continue
 		}
-		if _, present := n.Prop(pd.Key); present {
+		if _, present := n.Prop(pd.Key); present || renamed[pd.Key] {
 			continue
 		}
 		if pd.A11y {

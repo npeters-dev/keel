@@ -342,3 +342,28 @@ func TestResultsSayWhichStageWasSkipped(t *testing.T) {
 		t.Errorf("a rejected mutation: %v", m.Skipped)
 	}
 }
+
+// The schema lists the keys of the theme in scope, so an agent need not guess
+// the color roles or the spacing steps.
+func TestSchemaListsTheTokenKeys(t *testing.T) {
+	p, _ := counter(t)
+	r := call(t, p, "schema", nil).(*engine.SchemaResult)
+	if got := strings.Join(r.Tokens["weight"], " "); got != "regular medium bold" {
+		t.Errorf("weight keys %q", got)
+	}
+	if got := strings.Join(r.Tokens["color"], " "); !strings.Contains(got, "surface-alt") || !strings.Contains(got, "on-primary") || !strings.Contains(got, "danger") {
+		t.Errorf("color keys %q", got)
+	}
+	if got := r.Tokens["space"]; len(got) != 13 || got[0] != "0" || got[12] != "12" {
+		t.Errorf("space keys %v", got)
+	}
+	if len(r.Tokens) != 8 {
+		t.Errorf("%d categories", len(r.Tokens))
+	}
+	if one := call(t, p, "schema", map[string]any{"kind": "Button"}).(*engine.SchemaResult); one.Tokens != nil {
+		t.Error("a single kind carries no tokens")
+	}
+	if !strings.Contains(r.Text(), "token keys color: ") {
+		t.Error("the text form lists them")
+	}
+}

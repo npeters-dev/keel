@@ -115,6 +115,7 @@ func TestTypeRules(t *testing.T) {
 		{"record without type", wrap(`(derived :name d (record :a 1))`), "E0208"},
 		{"fmt too few args", wrap(`(state :name n :type Int :init 0) (derived :name d (fmt "{} {}" n))`), "E0210"},
 		{"fmt too many args", wrap(`(state :name n :type Int :init 0) (derived :name d (fmt "x" n))`), "E0210"},
+		{"fmt enum arg is fine", wrap(`(state :name m :type (Enum a b) :init (sym a)) (derived :name d (fmt "{}" m))`), ""},
 		{"fmt list arg", wrap(`(state :name xs :type (List Int) :init (list)) (derived :name d (fmt "{}" xs))`), "E0211"},
 		{"call with too few args", todo + wrap(`(action :name a (param :name t :type Todo) (set t t)) (action :name b (a))`), "E0401 E0212"},
 		{"record missing field", todo + wrap(`(state :name t :type Todo :init (record :id 1))`), "E0213"},

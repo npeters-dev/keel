@@ -203,3 +203,22 @@ func FuzzStructure(f *testing.F) {
 		}
 	})
 }
+
+// A misspelled required prop is one mistake: E0102 names the right prop and
+// carries the rename, so E0103 for the same prop is not reported on top
+// (found by the mini eval: `:on-clik` gave both).
+func TestMisspelledRequiredPropIsOneDiagnostic(t *testing.T) {
+	cases := []struct{ name, src, want string }{
+		{"near miss", `(App (state :name n :type Int :init 0) (Button :label "x" :on-clik (set n 1)))`, "E0102"},
+		{"near miss of a label", `(App (Text :txt "x"))`, "E0102"},
+		{"far from any prop", `(App (state :name n :type Int :init 0) (Button :label "x" :zzzzzzzz (set n 1)))`, "E0103 E0102"},
+		{"missing and unrelated unknown", `(App (state :name n :type Int :init 0) (Button :label "x" :on-clik (set n 1) :bogus 1))`, "E0102 E0102"},
+		{"really missing", `(App (state :name n :type Int :init 0) (Button :label "x"))`, "E0103"},
+		{"an accessible name that is misspelled", `(App (state :name n :type Int :init 0) (Button :lable "x" :on-click (set n 1)))`, "E0102"},
+	}
+	for _, c := range cases {
+		if got := codes(checkText(t, c.name, c.src)); got != c.want {
+			t.Errorf("%s: got %q want %q", c.name, got, c.want)
+		}
+	}
+}

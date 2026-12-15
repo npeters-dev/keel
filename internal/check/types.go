@@ -176,5 +176,11 @@ func sameSet(a, b []string) bool {
 // records: everything except Action.
 func isValueType(t Type) bool { return t != Action }
 
-// displayable reports whether fmt can show a value of type t.
-func displayable(t Type) bool { return t == Int || t == Str || t == Bool }
+// displayable reports whether fmt can show a value of type t: Int, Str, Bool
+// and the variants of an enum.
+func displayable(t Type) bool {
+	if _, ok := t.(*EnumType); ok {
+		return true // shown as the variant's name
+	}
+	return t == Int || t == Str || t == Bool
+}

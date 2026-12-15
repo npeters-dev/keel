@@ -130,7 +130,7 @@ func usage() string {
 	b.WriteString(`
 flags of every command:
   --root DIR       the project root; every file path is inside it (default .)
-  --format F       text or json (default text on a terminal, json otherwise)
+  --format F       text (the default) or json; call defaults to json
   --trace FILE     append one JSON line per op (also KEEL_TRACE)
 
 A file may be left out when the project has exactly one .keel file with an
@@ -183,6 +183,8 @@ func Run(args []string, stdin io.Reader, stdout, stderr io.Writer) int {
 // session is what the shared flags and the environment decide.
 type session struct {
 	root, format, trace string
+	jsonByDefault       bool // call takes JSON in, so it gives JSON out
+	fmtCheck            bool // fmt --check
 	stdin               io.Reader
 	stdout, stderr      io.Writer
 }
@@ -211,21 +213,12 @@ func parse(fs *flag.FlagSet, args []string) ([]string, error) {
 	}
 }
 
-func isTerminal(w io.Writer) bool {
-	f, ok := w.(*os.File)
-	if !ok {
-		return false
-	}
-	st, err := f.Stat()
-	return err == nil && st.Mode()&os.ModeCharDevice != 0
-}
-
 func (s *session) project() (*engine.Project, int) {
 	switch s.format {
 	case "":
-		s.format = "json"
-		if isTerminal(s.stdout) {
-			s.format = "text"
+		s.format = "text"
+		if s.jsonByDefault {
+			s.format = "json"
 		}
 	case "json", "text":
 	default:
@@ -251,6 +244,7 @@ func commandFlags(c command, s *session, stderr io.Writer) (fs *flag.FlagSet, in
 	}
 	if c.name == "fmt" {
 		fs.BoolVar(write, "w", false, "rewrite the file in place")
+		fs.BoolVar(&s.fmtCheck, "check", false, "exit 1 if the file is not canonical; print nothing else")
 	}
 	return fs, in, write
 }
@@ -333,9 +327,38 @@ func runCommand(c command, args []string, stdin io.Reader, stdout, stderr io.Wri
 		}
 	}
 	if c.op == "fmt" && write {
+		if s.fmtCheck {
+			fmt.Fprintln(stderr, "keel: --check and -w cannot be combined")
+			return exitUsage
+		}
 		return s.formatInPlace(p, in)
 	}
+	if c.op == "fmt" && s.fmtCheck {
+		return s.formatCheck(p, in)
+	}
 	return s.call(p, c.op, in)
+}
+
+// formatCheck is fmt that only reports whether the file is canonical.
+func (s *session) formatCheck(p *engine.Project, in map[string]any) int {
+	res, e := callOp(p, "fmt", in)
+	if e != nil {
+		return s.fail(e)
+	}
+	f := res.(*engine.FmtResult)
+	changed := f.OK && f.Changed
+	f.Source = ""
+	if changed {
+		f.OK = false
+		if s.format == "text" {
+			fmt.Fprintln(s.stdout, "not canonical: keel fmt -w rewrites it")
+			return exitDiag
+		}
+	}
+	if s.format == "text" && f.OK {
+		return exitOK
+	}
+	return s.print(f)
 }
 
 // formatInPlace is fmt followed by write: the op layer never writes in fmt.
@@ -410,6 +433,7 @@ func (s *session) fail(e *engine.Error) int {
 // runCall runs any op with its JSON input.
 func runCall(args []string, stdin io.Reader, stdout, stderr io.Writer) int {
 	s := &session{stdin: stdin, stdout: stdout, stderr: stderr}
+	s.jsonByDefault = true
 	fs := newFlagSet("call", s, stderr)
 	pos, err := parse(fs, args)
 	if err != nil {

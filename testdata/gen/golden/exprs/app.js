@@ -120,6 +120,7 @@ const d_picked = drv(() => ((m) => m === "a" ? "A" : m === "b" ? "B" : "C")(s_mo
 const d_chosen = drv(() => (s_flag.v ? "yes" : "no"));
 const d_same = drv(() => ("" + (eq(s_items.v, s_items.v)) + " " + (eq(s_items.v, get(d_opens)))));
 const d_nested = drv(() => ("" + (s_cfg.v.b.c)));
+const d_mode_hlabel = drv(() => ("mode " + (s_mode.v)));
 link(s_n, d_arith);
 link(s_n, d_cmp);
 link(s_s, d_cmp);
@@ -134,6 +135,7 @@ link(s_flag, d_chosen);
 link(s_items, d_same);
 link(d_opens, d_same);
 link(s_cfg, d_nested);
+link(s_mode, d_mode_hlabel);
 // ---- actions ----
 function a_bump() {
 put(s_n, (s_n.v + 1));
@@ -232,6 +234,7 @@ const n0_5 = r0.childNodes[0].childNodes[6];
 const n0_6 = r0.childNodes[0].childNodes[7];
 const n0_7 = r0.childNodes[0].childNodes[8];
 const n0_8 = r0.childNodes[0].childNodes[9];
+const n0_9 = r0.childNodes[0].childNodes[10];
 bind([d_arith], () => { n0_0.textContent = get(d_arith); });
 bind([d_cmp], () => { n0_1.textContent = get(d_cmp); });
 bind([d_logic], () => { n0_2.textContent = get(d_logic); });
@@ -241,6 +244,7 @@ bind([d_picked], () => { n0_5.textContent = get(d_picked); });
 bind([d_chosen], () => { n0_6.textContent = get(d_chosen); });
 bind([d_same], () => { n0_7.textContent = get(d_same); });
 bind([d_nested], () => { n0_8.textContent = get(d_nested); });
+bind([d_mode_hlabel], () => { n0_9.textContent = get(d_mode_hlabel); });
 app.appendChild(r0);
 on(app, "click", H);
 })();

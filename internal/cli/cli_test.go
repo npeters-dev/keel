@@ -11,7 +11,22 @@ import (
 	"github.com/npeters-dev/keel/internal/cli"
 )
 
+// run asks for JSON unless the test names a format: most tests decode the
+// result. runRaw is the command line as typed, with the default format.
 func run(stdin string, args ...string) (code int, stdout, stderr string) {
+	if len(args) > 0 && args[0] != "help" {
+		named := false
+		for _, a := range args {
+			named = named || a == "--format" || a == "--help" || a == "-h"
+		}
+		if !named {
+			args = append(append([]string{}, args...), "--format", "json")
+		}
+	}
+	return runRaw(stdin, args...)
+}
+
+func runRaw(stdin string, args ...string) (code int, stdout, stderr string) {
 	var out, errb bytes.Buffer
 	code = cli.Run(args, strings.NewReader(stdin), &out, &errb)
 	return code, out.String(), errb.String()
@@ -51,7 +66,7 @@ func decode(t testing.TB, s string) map[string]any {
 	return m
 }
 
-func TestCheckIsJSONWhenNotOnATerminal(t *testing.T) {
+func TestCheckIsJSONWhenAsked(t *testing.T) {
 	dir := counter(t)
 	code, out, _ := run("", "check", "--root", dir, "app.keel")
 	m := decode(t, out)
@@ -403,5 +418,58 @@ func TestCommandHelp(t *testing.T) {
 	// the main help points at the per-command help
 	if _, out, _ := run("", "help"); !strings.Contains(out, "keel help <command>") {
 		t.Errorf("help:\n%s", out)
+	}
+}
+
+// Text is the default, also off a terminal (four of six eval agents were
+// surprised by JSON); call, which takes JSON, gives JSON.
+func TestTextIsTheDefaultFormat(t *testing.T) {
+	dir := project(t, map[string]string{"app.keel": `(App   (Text :text "y"))`, "bad.keel": `(App (Buton))`})
+	if code, out, _ := runRaw("", "check", "--root", dir, "app.keel"); code != 0 || out != "ok\n" {
+		t.Errorf("check: exit %d %q", code, out)
+	}
+	if code, out, _ := runRaw("", "fmt", "--root", dir, "app.keel"); code != 0 || out != "(keel :version 1)\n\n(App (Text :text \"y\"))\n" {
+		t.Errorf("fmt prints source by default: exit %d %q", code, out)
+	}
+	if code, out, _ := runRaw("", "check", "--root", dir, "bad.keel"); code != 1 || !strings.Contains(out, "E0101 error") {
+		t.Errorf("diagnostics as text: exit %d %q", code, out)
+	}
+	if code, out, errs := runRaw("", "inspect", "--root", dir, "app.keel", "App/Nope"); code != 2 || out != "" || !strings.Contains(errs, "K0005") {
+		t.Errorf("op errors go to stderr as text: exit %d %q %q", code, out, errs)
+	}
+	if _, out, _ := runRaw("", "call", "--root", dir, "check", `{"file":"app.keel"}`); decode(t, out)["ok"] != true {
+		t.Errorf("call gives JSON: %q", out)
+	}
+	if _, out, _ := runRaw("", "call", "--root", dir, "--format", "text", "check", `{"file":"app.keel"}`); out != "ok\n" {
+		t.Errorf("call --format text: %q", out)
+	}
+	if _, out, _ := runRaw("", "check", "--root", dir, "--format", "json", "app.keel"); decode(t, out)["ok"] != true {
+		t.Errorf("--format json: %q", out)
+	}
+}
+
+func TestFmtCheck(t *testing.T) {
+	dir := project(t, map[string]string{
+		"loose.keel": `(App   (Text :text "y"))`,
+		"canon.keel": "(keel :version 1)\n\n(App (Text :text \"y\"))\n",
+		"bad.keel":   `(App (Text`,
+	})
+	if code, out, _ := runRaw("", "fmt", "--check", "--root", dir, "canon.keel"); code != 0 || out != "" {
+		t.Errorf("canonical: exit %d %q", code, out)
+	}
+	if code, out, _ := runRaw("", "fmt", "--check", "--root", dir, "loose.keel"); code != 1 || !strings.Contains(out, "not canonical") || strings.Contains(out, "keel :version") {
+		t.Errorf("not canonical: exit %d %q", code, out)
+	}
+	if code, out, _ := runRaw("", "fmt", "--check", "--format", "json", "--root", dir, "loose.keel"); code != 1 || decode(t, out)["changed"] != true || decode(t, out)["ok"] != false || decode(t, out)["source"] != nil {
+		t.Errorf("json: exit %d %q", code, out)
+	}
+	if code, out, _ := runRaw("", "fmt", "--check", "--root", dir, "bad.keel"); code != 1 || !strings.Contains(out, "E0004") {
+		t.Errorf("parse error: exit %d %q", code, out)
+	}
+	if code, _, _ := runRaw("", "fmt", "--check", "-w", "--root", dir, "loose.keel"); code != 2 {
+		t.Errorf("--check with -w: exit %d", code)
+	}
+	if b, _ := os.ReadFile(filepath.Join(dir, "loose.keel")); string(b) != `(App   (Text :text "y"))` {
+		t.Error("--check must not write")
 	}
 }

@@ -43,8 +43,8 @@
       "endLine": 6,
       "endCol": 35
     },
-    "message": "fmt can display Int, Str and Bool, found (List Int)",
-    "expected": "Int, Str or Bool",
+    "message": "fmt can display Int, Str, Bool and enum values, found (List Int)",
+    "expected": "Int, Str, Bool or an enum",
     "found": "(List Int)"
   }
 ]

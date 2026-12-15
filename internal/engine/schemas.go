@@ -42,7 +42,8 @@ var (
 
 	schemaInputSchema  = input(``, `"kind":{"type":"string","description":"one kind, or \"file\""},"diagnostics":{"type":"boolean","description":"the catalogue of diagnostic codes instead of the schema"}`)
 	schemaOutputSchema = output(`,"catalogueEntry":{"type":"object","required":["code","severity","title"],"properties":{"code":{"type":"string"},"severity":{"type":"string"},"title":{"type":"string"}}}`, ``,
-		`,"schema":{"type":"object"},"catalogue":{"type":"array","items":{"$ref":"#/$defs/catalogueEntry"}}`)
+		`,"schema":{"type":"object"},"catalogue":{"type":"array","items":{"$ref":"#/$defs/catalogueEntry"}},`+
+			`"tokens":{"type":"object","description":"the keys of the theme in scope, per category (with the whole schema)"}`)
 
 	outlineInputSchema = input(``, fileProp+`,"path":{"type":"string","description":"start here instead of at the file"},`+
 		`"depth":{"type":"integer","description":"levels to show, the start node is level 1 (default 3)"},"limit":{"type":"integer","description":"maximum entries (default 200)"}`)

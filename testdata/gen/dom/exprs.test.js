@@ -5,7 +5,7 @@ const { load } = require("./minidom.js");
 
 const page = load(process.argv[2]);
 const P = page.tag("p");
-const [arith, cmp, logic, shown, info, picked, chosen, same, nested] = P;
+const [arith, cmp, logic, shown, info, picked, chosen, same, nested, modeLabel] = P;
 const btn = label => page.tag("button").find(b => b.textContent === label);
 const click = label => page.click(btn(label));
 const texts = () => P.map(p => p.textContent);
@@ -20,6 +20,7 @@ assert.deepEqual(texts(), [
   "A", "no",
   "true false",           // structural equality of lists
   "2",                    // (field (field cfg b) c)
+  "mode a",               // an enum value is shown as its variant name
 ]);
 
 click("bump"); // n = 8
@@ -29,6 +30,7 @@ assert.equal(shown.textContent, "[hi] 8");
 
 click("mode");
 assert.equal(picked.textContent, "B");
+assert.equal(modeLabel.textContent, "mode b");
 
 click("flip"); // flag = true
 assert.equal(logic.textContent, "true true false");

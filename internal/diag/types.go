@@ -104,8 +104,8 @@ func E0210FmtCount(src *ir.Source, sp ir.Span, placeholders, args int) Diagnosti
 
 // E0211 fmt argument that cannot be displayed.
 func E0211NotDisplayable(src *ir.Source, sp ir.Span, found string) Diagnostic {
-	d := New(src, "E0211", sp, fmt.Sprintf("fmt can display Int, Str and Bool, found %s", found))
-	d.Expected = "Int, Str or Bool"
+	d := New(src, "E0211", sp, fmt.Sprintf("fmt can display Int, Str, Bool and enum values, found %s", found))
+	d.Expected = "Int, Str, Bool or an enum"
 	d.Found = found
 	return d
 }
