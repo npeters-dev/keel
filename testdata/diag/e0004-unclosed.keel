@@ -1,0 +1,3 @@
+(App :title "x"
+  (VStack
+    (Text :text "a")

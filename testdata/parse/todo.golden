@@ -1,0 +1,137 @@
+#1 List type @0-55
+  :name #2 Ident Todo @12-16
+  #3 List Record @17-54
+    :id #4 Ident Int @29-32
+    :text #5 Ident Str @39-42
+    :done #6 Ident Bool @49-53
+#7 List App @57-1303
+  :title #8 Str "Todos" @69-76
+  #9 List state @79-130
+    :name #10 Ident todos @92-97
+    :type #11 List List @105-116
+      #12 Ident Todo @111-115
+    :init #13 List list @123-129
+  #14 List state @133-172
+    :name #15 Ident draft @146-151
+    :type #16 Ident Str @159-162
+    :init #17 Str "" @169-171
+  #18 List state @175-240
+    :name #19 Ident filter @188-194
+    :type #20 List Enum @201-223
+      #21 Ident all @207-210
+      #22 Ident active @211-217
+      #23 Ident done @218-222
+    :init #24 List sym @230-239
+      #25 Ident all @235-238
+  #26 List derived @244-454
+    :name #27 Ident visible @259-266
+    #28 List match @271-453
+      #29 Ident filter @278-284
+      #30 List case @291-316
+        #31 List sym @297-306
+          #32 Ident all @302-305
+        #33 Ident todos @310-315
+      #34 List case @323-387
+        #35 List sym @329-341
+          #36 Ident active @334-340
+        #37 List where @342-386
+          :in #38 Ident todos @353-358
+          :as #39 Ident t @363-364
+          #40 List not @365-385
+            #41 List field @370-384
+              #42 Ident t @377-378
+              #43 Ident done @379-383
+      #44 List case @394-452
+        #45 List sym @400-410
+          #46 Ident done @405-409
+        #47 List where @413-451
+          :in #48 Ident todos @424-429
+          :as #49 Ident t @434-435
+          #50 List field @436-450
+            #51 Ident t @443-444
+            #52 Ident done @445-449
+  #53 List derived @457-539
+    :name #54 Ident remaining @472-481
+    #55 List count @486-538
+      #56 List where @493-537
+        :in #57 Ident todos @504-509
+        :as #58 Ident t @514-515
+        #59 List not @516-536
+          #60 List field @521-535
+            #61 Ident t @528-529
+            #62 Ident done @530-534
+  #63 List action @543-707
+    :name #64 Ident add-todo @557-565
+    #65 List when @570-706
+      #66 List != @576-596
+        #67 List trim @580-592
+          #68 Ident draft @586-591
+        #69 Str "" @593-595
+      #70 List do @603-705
+        #71 List push @607-679
+          #72 Ident todos @613-618
+          #73 List record @619-678
+            :id #74 List next-id @631-646
+              #75 Ident todos @640-645
+            :text #76 List trim @653-665
+              #77 Ident draft @659-664
+            :done #78 Bool false @672-677
+        #79 List set @690-704
+          #80 Ident draft @695-700
+          #81 Str "" @701-703
+  #82 List VStack @711-1302
+    :gap #83 Int 4 @724-725
+    :padding #84 Int 6 @735-736
+    #85 List Heading @741-773
+      :level #86 Int 1 @757-758
+      :text #87 Str "Todos" @765-772
+    #88 List HStack @778-949
+      :gap #89 Int 2 @791-792
+      :wrap #90 Bool true @799-803
+      #91 List Input @810-869
+        :label #92 Str "New todo" @824-834
+        :bind #93 Ident draft @841-846
+        :on-submit #94 List add-todo @858-868
+      #95 List Button @876-948
+        :label #96 Str "Add" @891-896
+        :disabled #97 List = @907-926
+          #98 List trim @910-922
+            #99 Ident draft @916-921
+          #100 Str "" @923-925
+        :on-click #101 List add-todo @937-947
+    #102 List For @954-1163
+      :each #103 Ident visible @965-972
+      :as #104 Ident t @977-978
+      :key #105 List field @984-996
+        #106 Ident t @991-992
+        #107 Ident id @993-995
+      #108 List HStack @1003-1162
+        :gap #109 Int 2 @1016-1017
+        #110 List Checkbox @1026-1079
+          :label #111 List field @1043-1057
+            #112 Ident t @1050-1051
+            #113 Ident text @1052-1056
+          :bind #114 List field @1064-1078
+            #115 Ident t @1071-1072
+            #116 Ident done @1073-1077
+        #117 List IconButton @1088-1161
+          :label #118 Str "Delete" @1107-1115
+          :icon #119 List sym @1122-1133
+            #120 Ident trash @1127-1132
+          :on-click #121 List remove @1144-1160
+            #122 Ident todos @1152-1157
+            #123 Ident t @1158-1159
+    #124 List If @1168-1301
+      :test #125 List = @1178-1193
+        #126 Ident remaining @1181-1190
+        #127 Int 0 @1191-1192
+      #128 List then @1200-1248
+        #129 List Text @1206-1247
+          :tone #130 List sym @1218-1229
+            #131 Ident muted @1223-1228
+          :text #132 Str "All done" @1236-1246
+      #133 List else @1255-1300
+        #134 List Text @1261-1299
+          :text #135 List fmt @1273-1298
+            #136 Str "{} left" @1278-1287
+            #137 Ident remaining @1288-1297

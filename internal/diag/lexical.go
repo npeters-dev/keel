@@ -61,12 +61,16 @@ func E0004Unclosed(src *ir.Source, open ir.Span, forms []string, eof int) Diagno
 	n := len(forms)
 	line, col := src.Position(open.Start)
 	d := New(src, "E0004", open, fmt.Sprintf("unclosed ( opened at %d:%d: %d closing ) missing at end of file", line, col, n))
+	noun := "parentheses"
+	if n == 1 {
+		noun = "parenthesis"
+	}
 	d.Expected = strings.Repeat(")", n)
 	d.Found = "end of file"
 	d.Legal = forms
 	d.Fix = &Fix{
 		Kind:       "insert",
-		Message:    fmt.Sprintf("insert %d closing parentheses at the end of the file", n),
+		Message:    fmt.Sprintf("insert %d closing %s at the end of the file", n, noun),
 		Suggestion: strings.Repeat(")", n),
 		Edits:      []Edit{{Start: eof, End: eof, Text: strings.Repeat(")", n)}},
 	}

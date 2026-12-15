@@ -1,0 +1,21 @@
+#1 List App @0-206
+  :title #2 Str "Counter" @12-21
+  #3 List state @24-61
+    :name #4 Ident count @37-42
+    :type #5 Ident Int @49-52
+    :init #6 Int 0 @59-60
+  #7 List VStack @64-205
+    :gap #8 Int 4 @77-78
+    :padding #9 Int 6 @88-89
+    #10 List Text @94-138
+      :size #11 Int 5 @106-107
+      :text #12 List fmt @114-137
+        #13 Str "Count: {}" @119-130
+        #14 Ident count @131-136
+    #15 List Button @143-204
+      :label #16 Str "Increment" @158-169
+      :on-click #17 List set @180-203
+        #18 Ident count @185-190
+        #19 List + @191-202
+          #20 Ident count @194-199
+          #21 Int 1 @200-201

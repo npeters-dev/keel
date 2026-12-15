@@ -1,0 +1,54 @@
+[
+  {
+    "code": "E0003",
+    "severity": "error",
+    "span": {
+      "start": 22,
+      "end": 28,
+      "line": 1,
+      "col": 23,
+      "endLine": 1,
+      "endCol": 29
+    },
+    "message": "t.done: field access is written (field t done); dots are not part of identifiers",
+    "found": "t.done",
+    "fix": {
+      "kind": "replace",
+      "message": "use the field form",
+      "suggestion": "(field t done)",
+      "edits": [
+        {
+          "start": 22,
+          "end": 28,
+          "text": "(field t done)"
+        }
+      ]
+    }
+  },
+  {
+    "code": "E0003",
+    "severity": "error",
+    "span": {
+      "start": 34,
+      "end": 39,
+      "line": 2,
+      "col": 4,
+      "endLine": 2,
+      "endCol": 9
+    },
+    "message": "a.b.c: field access is written (field (field a b) c); dots are not part of identifiers",
+    "found": "a.b.c",
+    "fix": {
+      "kind": "replace",
+      "message": "use the field form",
+      "suggestion": "(field (field a b) c)",
+      "edits": [
+        {
+          "start": 34,
+          "end": 39,
+          "text": "(field (field a b) c)"
+        }
+      ]
+    }
+  }
+]

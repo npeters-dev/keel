@@ -1,0 +1,7 @@
+#1 List a @0-28
+  :x #2 List b @6-23
+    :y #3 List c @12-17
+      #4 Int 1 @15-16
+    :z #5 Int 2 @21-22
+  #6 List d @24-27
+#7 List e @29-32

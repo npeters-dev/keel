@@ -1,0 +1,16 @@
+[
+  {
+    "code": "E0007",
+    "severity": "error",
+    "span": {
+      "start": 8,
+      "end": 14,
+      "line": 1,
+      "col": 9,
+      "endLine": 1,
+      "endCol": 15
+    },
+    "message": "prop :label has no value",
+    "expected": "a node after :label"
+  }
+]

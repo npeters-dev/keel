@@ -1,0 +1,21 @@
+[
+  {
+    "code": "E0008",
+    "severity": "error",
+    "span": {
+      "start": 25,
+      "end": 31,
+      "line": 1,
+      "col": 26,
+      "endLine": 1,
+      "endCol": 32
+    },
+    "message": "prop :label comes after a child: all props must come before all children",
+    "fix": {
+      "kind": "reorder",
+      "message": "move props before children (keel fmt does this)",
+      "prop": ":label",
+      "suggestion": "props first, then children"
+    }
+  }
+]

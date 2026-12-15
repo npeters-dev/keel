@@ -1,0 +1,2 @@
+(Button :label)
+(Button :on-click :label)

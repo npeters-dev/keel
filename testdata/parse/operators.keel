@@ -1,0 +1,4 @@
+(set (field t done) true)
+(!= (trim draft) "")
+(- 5 1)
+(+ -5 3)

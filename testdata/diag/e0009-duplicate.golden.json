@@ -1,0 +1,16 @@
+[
+  {
+    "code": "E0009",
+    "severity": "error",
+    "span": {
+      "start": 16,
+      "end": 21,
+      "line": 1,
+      "col": 17,
+      "endLine": 1,
+      "endCol": 22
+    },
+    "message": "duplicate prop :text",
+    "found": ":text"
+  }
+]

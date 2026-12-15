@@ -1,0 +1,16 @@
+[
+  {
+    "code": "E0001",
+    "severity": "error",
+    "span": {
+      "start": 17,
+      "end": 18,
+      "line": 1,
+      "col": 18,
+      "endLine": 1,
+      "endCol": 19
+    },
+    "message": "unexpected character '@'",
+    "found": "'@'"
+  }
+]

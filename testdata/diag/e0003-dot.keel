@@ -1,0 +1,2 @@
+(Text :text (fmt "{}" t.done))
+(x a.b.c)

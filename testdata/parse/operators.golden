@@ -1,0 +1,15 @@
+#1 List set @0-25
+  #2 List field @5-19
+    #3 Ident t @12-13
+    #4 Ident done @14-18
+  #5 Bool true @20-24
+#6 List != @26-46
+  #7 List trim @30-42
+    #8 Ident draft @36-41
+  #9 Str "" @43-45
+#10 List - @47-54
+  #11 Int 5 @50-51
+  #12 Int 1 @52-53
+#13 List + @55-63
+  #14 Int -5 @58-60
+  #15 Int 3 @61-62

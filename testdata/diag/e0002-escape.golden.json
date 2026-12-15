@@ -1,0 +1,21 @@
+[
+  {
+    "code": "E0002",
+    "severity": "error",
+    "span": {
+      "start": 14,
+      "end": 16,
+      "line": 1,
+      "col": 15,
+      "endLine": 1,
+      "endCol": 17
+    },
+    "message": "unknown escape sequence \\t in string",
+    "found": "\\t",
+    "legal": [
+      "\\\"",
+      "\\\\",
+      "\\n"
+    ]
+  }
+]

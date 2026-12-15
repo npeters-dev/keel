@@ -1,0 +1,7 @@
+#1 List VStack @0-64
+  :gap #2 Int 4 @13-14
+  :padding #3 Int 6 @24-25
+  #4 List Text @28-44
+    :text #5 Str "a" @40-43
+  #6 List Text @47-63
+    :text #7 Str "b" @59-62

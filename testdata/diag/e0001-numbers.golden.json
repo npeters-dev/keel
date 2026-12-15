@@ -1,0 +1,41 @@
+[
+  {
+    "code": "E0001",
+    "severity": "error",
+    "span": {
+      "start": 3,
+      "end": 6,
+      "line": 1,
+      "col": 4,
+      "endLine": 1,
+      "endCol": 7
+    },
+    "message": "Float literals are not supported yet; only Int"
+  },
+  {
+    "code": "E0001",
+    "severity": "error",
+    "span": {
+      "start": 7,
+      "end": 11,
+      "line": 1,
+      "col": 8,
+      "endLine": 1,
+      "endCol": 12
+    },
+    "message": "malformed integer \"3abc\""
+  },
+  {
+    "code": "E0001",
+    "severity": "error",
+    "span": {
+      "start": 12,
+      "end": 28,
+      "line": 1,
+      "col": 13,
+      "endLine": 1,
+      "endCol": 29
+    },
+    "message": "integer out of range: 9007199254740992 (limit 9007199254740991)"
+  }
+]

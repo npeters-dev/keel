@@ -1,0 +1,50 @@
+[
+  {
+    "code": "E0005",
+    "severity": "error",
+    "span": {
+      "start": 4,
+      "end": 5,
+      "line": 1,
+      "col": 5,
+      "endLine": 1,
+      "endCol": 6
+    },
+    "message": "unexpected ): there is no matching (",
+    "fix": {
+      "kind": "delete",
+      "message": "remove the extra )",
+      "edits": [
+        {
+          "start": 4,
+          "end": 5,
+          "text": ""
+        }
+      ]
+    }
+  },
+  {
+    "code": "E0005",
+    "severity": "error",
+    "span": {
+      "start": 9,
+      "end": 10,
+      "line": 2,
+      "col": 4,
+      "endLine": 2,
+      "endCol": 5
+    },
+    "message": "unexpected ): there is no matching (",
+    "fix": {
+      "kind": "delete",
+      "message": "remove the extra )",
+      "edits": [
+        {
+          "start": 9,
+          "end": 10,
+          "text": ""
+        }
+      ]
+    }
+  }
+]
