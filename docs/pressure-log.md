@@ -160,7 +160,7 @@ Counts are reports out of 12 (six tasks, two fresh agents each) unless said othe
 - Date: 2026-12-15
 - Needed: click a button or type into the page and see the result, to check what the code does.
 - Workaround: none. None of the 12 agents ran the page; all stopped at `check` and `build` and said so ("I did not run the page"). Two asked for it explicitly (`counter` trial 2, `kanban` trial 1: "a headless run").
-- Recurrence: 12 of 12 did not run it; 2 asked. Second round (another model): again 0 of 12 ran it and 2 asked; in the plain-web arm 9 of 12 asked for the smoke tool to click, and seven wrote their own DOM mock to test interactions. Behavior testing is wanted in both modes.
+- Recurrence: 12 of 12 did not run it; 2 asked. Second round (another model): again 0 of 12 ran it and 2 asked; in the plain-web arm 12 of 14 reports asked for the smoke tool to click, and about seven wrote their own interaction check or DOM mock. Behavior testing is wanted in both modes.
 - Candidate form: an op that runs the compiled page in a headless DOM and reports its text after a list of events. The generated pages already run under Node in the fake DOM of the tests, so a Go-free implementation exists; a Go-side evaluator is Tier 2 in [../scope.md](scope.md).
 
 ### `fmt --check` does not show what differs
