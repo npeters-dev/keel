@@ -82,4 +82,4 @@ Hooks (Tier 0): `list record sym field fmt match next-id for-key` plus one share
 | | `weight` | sym `regular` `medium` `bold` | `font-weight` | `fw-X` |
 | | `tone` | color (sym) | `color` | `tone-X` |
 
-`wrap` is an `HStack` prop (not a style-group prop). Values resolve through the active theme's scale, so valid keys come from the theme data.
+`wrap` is an `HStack` prop (not a style-group prop); like `grow` it is a Bool that adds a class (`wrap`) when true. Values resolve through the active theme's scale, so valid keys come from the theme data.

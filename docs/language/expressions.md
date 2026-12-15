@@ -70,6 +70,9 @@ Writes go back to the source list by the `For` `:key`, which must be a plain fie
 ## Typing approach
 Bidirectional. `state` and `param` carry explicit types; `derived` types are inferred; expected types flow into list/record/sym literals.
 
+## Runtime values
+Generated code represents Int as a JavaScript number (literals are limited to 2^53-1), lists as arrays, records as objects and enum variants as strings. `div` and `mod` raise a `RangeError` when the divisor is zero. See [../compiler/codegen.md](../compiler/codegen.md).
+
 ## Type rules (as implemented)
 Checking is staged: parse errors stop everything but the structure pass, and the type pass runs only on a structurally valid tree, so one mistake is reported once.
 

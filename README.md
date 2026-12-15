@@ -2,7 +2,7 @@
 
 Keel is an AI-first, strictly typed UI intermediate representation. You write `.keel` source, a uniform tree of nodes, and the compiler turns it into vanilla HTML, atomic CSS and small reactive JavaScript. There is no virtual DOM and no framework runtime beyond a tiny embedded one.
 
-> **Status: early implementation.** The design is written down in [`docs/`](docs/README.md). The lexer, parser, canonical formatter, schema table, default theme and the full checker (structure and types) exist (`keel fmt`, `keel check`, `keel schema`, `keel parse`); code generation is next. This is a proof of concept.
+> **Status: early implementation.** The design is written down in [`docs/`](docs/README.md). The compiler front end (parser, formatter, schema table, theme, structure and type checker) and code generation for the Counter exist (`keel fmt`, `keel check`, `keel build`, `keel schema`, `keel parse`); the Todo's `If`, `For` and inputs are next. This is a proof of concept.
 
 ## The idea
 

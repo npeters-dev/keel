@@ -15,6 +15,9 @@
 - `KEEL_UPDATE_GOLDEN=1 go test ./...` regenerates goldens (an environment variable, not a flag, so `go test ./...` works in packages without golden tests); review the diff before accepting.
 - Write the golden test before the code.
 
+## Tests that run generated code
+Generated pages are run under Node in a dependency-free fake DOM (`testdata/gen/dom/minidom.js`); a scenario file per program clicks through the page and asserts it. These tests skip when `node` is not on the PATH. Add a scenario whenever a new form gets code generation.
+
 ## Docs
 - Plain markdown only. No tool-specific frontmatter or commands.
 - Every doc starts with `# Title` and a header line: `> Authority: spec | informational | generated    Tier: 0 | 1 | 2 | mixed    Status: draft`.

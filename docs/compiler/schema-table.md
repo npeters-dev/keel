@@ -33,7 +33,7 @@ type KindDef struct {
   Binds       []Bind      // local names this node introduces into scope
   Declares    *Declares   // global names this node adds
   Interactive bool        // needs an accessible name
-  HTML        *HTMLSpec   // declarative tag, class and fixed attributes for simple kinds
+  HTML        *HTMLSpec   // declarative element: Tag, Class, Attrs, Content (the text prop), BoolAttrs
   Rule, Emit  string      // hook names, implemented outside the package
 }
 
@@ -44,6 +44,7 @@ type PropDef struct {
   A11y     bool    // a missing required prop is A0101 (accessible name), not E0103
   CSS      string  // style props: the CSS property
   Class    string  // style props: the atomic class prefix
+  CSSTrue  string  // Bool props with a Class: the CSS value applied when true
   Doc      string
 }
 

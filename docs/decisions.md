@@ -54,5 +54,12 @@
 | Key field writes | The `For :key` field cannot be written through a row (E0402); the row itself is only written field by field. | 2026-12-15 |
 | Type pass outputs | `check.Typed`: Types, Refs, Calls, Deps (per reactive root; none for handlers), DerivedOrder, ForSources. | 2026-12-15 |
 | `equality` hook | `=` and `!=` have their own rule so actions cannot be compared. | 2026-12-15 |
+| Output files | `index.html` (templates, empty `#app`), `app.css` (theme variables, base styles, used atomic classes sorted), `app.js` (runtime inlined). Client-built DOM. See [compiler/codegen.md](compiler/codegen.md). | 2026-12-15 |
+| Event attributes | `data-h-<event>="<n>"` per handler, one delegated listener per used event type on `#app`. | 2026-12-15 |
+| Declarative HTML mapping | `HTMLSpec` gained `Content` and `BoolAttrs`, and style-like Bool props carry `CSSTrue`, so simple kinds need no emitter. | 2026-12-15 |
+| Registries in codegen | Expressions and actions compile through registries keyed by head; UI kinds with an `Emit` hook through an emitter registry whose names are tested against the schema. | 2026-12-15 |
+| Unsupported is loud | Valid programs that use a form generation does not handle yet fail with node paths and write nothing. | 2026-12-15 |
+| Division by zero | `div` and `mod` raise `RangeError` at run time. | 2026-12-15 |
+| Node-run tests | Generated pages are run in a fake DOM under Node; skipped without node. | 2026-12-15 |
 | Golden updates | `KEEL_UPDATE_GOLDEN=1 go test ./...` (an environment variable, not a flag). | 2026-12-15 |
 | Concurrency | Optimistic via `ifHash` and `sourceHash`; atomic writes. | 2026-12-15 |
