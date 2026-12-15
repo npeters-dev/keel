@@ -17,7 +17,7 @@ Slots in order: `keel` (0..1), then any number of `type` / `theme`, then exactly
 | `Button` | `label: Str` (a11y), `disabled?: Bool`, `on-click: Action` | none | box | `<button type="button">` |
 | `IconButton` | `label: Str` (a11y, becomes aria-label), `icon: sym in {trash plus check close}`, `disabled?: Bool`, `on-click: Action` | none | box | `<button aria-label>` + inline icon |
 | `Input` | `label: Str` (a11y, aria-label), `bind: writable Str path`, `on-submit?: Action` | none | box | `<input type="text">` (emit hook) |
-| `Checkbox` | `label: Str` (a11y), `bind: writable Bool path` | none | box | `<label><input type="checkbox"> text</label>` (emit hook) |
+| `Checkbox` | `label: Str` (a11y), `bind: writable Bool path` | none | box | `<label><input type="checkbox"><span>text</span></label>` (emit hook) |
 | `If` | `test: Bool` | `then` 1, `else` 0..1 | none | anchor comments, no element (emit hook) |
 | `For` | `each: List T`, `as: Name`, `key: field path` | one UI that produces an element (not `If`, not `For`, never `App`) | none | anchor comments, no element (emit hook) |
 

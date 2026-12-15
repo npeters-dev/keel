@@ -39,8 +39,21 @@ Expressions compile through a registry keyed by head, actions through another; e
 ## Runtime
 `internal/runtime/runtime.js` is embedded verbatim. It holds signals, derived values with a dirty flag recomputed on demand, `link`, `put` (write and mark), `batch` and `flush`, `bind`, `tpl`, `on` (delegation), and the helpers `eq`, `nextId`, `setIn`, `div`, `mod`. There is no dependency tracking at run time: the compiler emits every edge. A test keeps its size under 2 KB (comments and indentation stripped).
 
+## Dynamic parts
+- **`If`** emits an anchor comment (`<!--if-->`) and one template per branch. `cond(anchor, deps, () => (test ? 0 : 1), [mountThen, mountElse])` mounts the chosen branch before the anchor.
+- **`For`** emits an anchor comment (`<!--for-->`) and one template for the row. `each(anchor, deps, () => list, it => it.<key>, item => row)` reconciles the rows by key; the row function builds a row object, mounts the row template inside a scope and registers the row for its root element.
+- **Row variables.** In a binding the row variable `t` is `row<id>.item.v`, where `<id>` is the node id of the `For`; the binding also subscribes to `row<id>.item`. In a handler the row is looked up from the DOM: the handler starts with `const row<id> = rowOf(el, <id>);`, and reads go through `rowNow(row, source, key)` when the rows come from a state list.
+- **Write-back.** `ForSources` says which state list the rows come from. A write to a field of a row, such as `:bind (field t done)`, compiles to `put(source, source.v.map(r => r.<key> === row.item.v.<key> ? setIn(r, ["done"], value) : r))`: the row with the same key is replaced and the others are kept, so unchanged rows are not touched.
+- **Controls.** `Input` is `<input type="text" aria-label>` with a value binding and an `input` handler that writes `el.value` through its `:bind`; `:on-submit` is the `submit` (Enter) handler. `Checkbox` is `<label><input type="checkbox"><span>text</span></label>` with a `checked` binding and a `change` handler writing `el.checked`. `IconButton` is a button with an `aria-label` and an inline SVG icon (`trash`, `plus`, `check`, `close`).
+
 ## Not supported yet
-Code generation fails, listing the node and path, for `Input`, `Checkbox`, `IconButton`, `If` and `For`, and for writes to the rows of a `For`. They arrive with Tier 0 step 6; the type checker already validates them.
+Nothing a checked Tier 0 program can contain. The generator still reports `UnsupportedError` (with node paths, writing nothing) for anything it does not compile; the checker keeps such programs out today, and Tier 1 forms will arrive the same way.
 
 ## Testing
-Generated pages are tested in three ways: golden files of the three outputs, determinism, and running the page for real under Node in a small dependency-free fake DOM (`testdata/gen/dom`), where scenarios click through the page and assert its text and the number of DOM writes. The Node scenarios are skipped if `node` is not installed.
+Generated pages are tested in four ways, all in `internal/gen`:
+- golden files of the three outputs for each program in the table, and determinism;
+- every program is run for real under Node in a small dependency-free fake DOM (`testdata/gen/dom`): a scenario of the same name clicks, types and checks through the page and asserts its text, its nodes and the number of DOM writes;
+- a mutation table breaks the generated code in specific ways (a subscription that is not removed, a reconciler that never moves rows, a write that is not flushed, a checkbox that always writes true, and so on) and requires the matching scenario to fail, so the scenarios are proven able to detect what they guard;
+- a fuzz target generates every program that checks clean.
+
+The Node tests are skipped if `node` is not installed.

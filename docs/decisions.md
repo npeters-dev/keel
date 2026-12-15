@@ -61,5 +61,12 @@
 | Unsupported is loud | Valid programs that use a form generation does not handle yet fail with node paths and write nothing. | 2026-12-15 |
 | Division by zero | `div` and `mod` raise `RangeError` at run time. | 2026-12-15 |
 | Node-run tests | Generated pages are run in a fake DOM under Node; skipped without node. | 2026-12-15 |
+| Scopes | Bindings register their own cleanup; rows and branches are mounted in scopes that are disposed when they leave, so nothing leaks or updates detached nodes. | 2026-12-15 |
+| Row access | A row variable is `row<id>.item.v` in bindings and a DOM lookup (`rowOf`) in delegated handlers; in handlers rows that can be written back are read from the source by key, so reads see earlier writes. | 2026-12-15 |
+| Write-back | A write to a row field replaces the row with the same key in the source list (`map` + `setIn`). | 2026-12-15 |
+| Duplicate keys | A duplicate `For` key raises at run time. | 2026-12-15 |
+| IME and Enter | `input` is ignored while composing and applied at `compositionend`; `submit` is Enter and ignores composition. | 2026-12-15 |
+| Runtime budget | 3 KB minified (now about 2.5 KB, 1.3 KB gzipped); the old 2 KB line predates the reconciler. | 2026-12-15 |
+| Mutation-checked scenarios | A table of 16 deliberate breakages must each make a scenario fail. | 2026-12-15 |
 | Golden updates | `KEEL_UPDATE_GOLDEN=1 go test ./...` (an environment variable, not a flag). | 2026-12-15 |
 | Concurrency | Optimistic via `ifHash` and `sourceHash`; atomic writes. | 2026-12-15 |

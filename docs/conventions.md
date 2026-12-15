@@ -16,7 +16,7 @@
 - Write the golden test before the code.
 
 ## Tests that run generated code
-Generated pages are run under Node in a dependency-free fake DOM (`testdata/gen/dom/minidom.js`); a scenario file per program clicks through the page and asserts it. These tests skip when `node` is not on the PATH. Add a scenario whenever a new form gets code generation.
+Generated pages are run under Node in a dependency-free fake DOM (`testdata/gen/dom/minidom.js`); a scenario file per program clicks through the page and asserts it. These tests skip when `node` is not on the PATH. Add a scenario whenever a new form gets code generation, and a mutant for each behavior it must keep (a table in `internal/gen/gen_test.go` breaks the generated code on purpose and requires the scenario to fail). A scenario that no mutant can break is not testing what it claims.
 
 ## Docs
 - Plain markdown only. No tool-specific frontmatter or commands.
