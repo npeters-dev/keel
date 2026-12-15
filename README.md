@@ -2,7 +2,7 @@
 
 Keel is an AI-first, strictly typed UI intermediate representation. You write `.keel` source, a uniform tree of nodes, and the compiler turns it into vanilla HTML, atomic CSS and small reactive JavaScript. There is no virtual DOM and no framework runtime beyond a tiny embedded one.
 
-> **Status: early implementation.** The design is written down in [`docs/`](docs/README.md). The compiler (parser, formatter, schema table, theme, structure and type checker, code generation) works end to end: the Counter and the Todo example build to a page and run and the engine layer exposes the agent operations (`check`, `outline`, `inspect`, `patch`, `insert`, `remove`, `move`, `write`, `fmt`, `render`, `build`, `schema`) through the `keel` command line. The mini eval is next. This is a proof of concept.
+> **Status: early implementation.** The design is written down in [`docs/`](docs/README.md). The compiler (parser, formatter, schema table, theme, structure and type checker, code generation) works end to end: the Counter and the Todo example build to a page and run and the engine layer exposes the agent operations (`check`, `outline`, `inspect`, `patch`, `insert`, `remove`, `move`, `write`, `fmt`, `render`, `build`, `schema`) through the `keel` command line. A small eval (five tasks, all passed by agents that had never seen Keel) is in [`eval/`](eval/README.md); it tests the tooling, not yet the thesis. This is a proof of concept.
 
 ## The idea
 
@@ -30,7 +30,25 @@ Keel is not meant to be a nicer framework for humans. The claim it tests is that
 
 Every node has the shape `(Head :prop value ... child ...)`. Props come first, then children. Enum and token values are written `(sym name)`; numeric tokens are plain integers. Styles are design tokens (`:gap 4`, `:tone (sym muted)`) resolved through a theme, never raw CSS. See [`examples/`](examples) for the Counter and a Todo app with derived state, named actions, `If`, `For` and write-through bindings.
 
-## Planned toolchain
+## Quick start
+
+```
+go build -o keel ./cmd/keel
+./keel write app.keel <<'END'
+(App :title "Counter"
+  (state :name count :type Int :init 0)
+  (VStack :gap 4 :padding 6
+    (Text :text (fmt "Count: {}" count))
+    (Button :label "Increment" :on-click (set count (+ count 1)))))
+END
+./keel check --format text        # diagnostics, or "ok"
+./keel build                      # writes dist/index.html, app.css, app.js
+./keel help                       # every command; "keel help <command>" for its flags
+```
+
+`write` checks and prints the file canonically before it writes, so the file on disk is always formatted and error-free. `--format text` is a compact form for reading; without it the output is JSON when not on a terminal. The language is described in [docs/language/](docs/language/).
+
+## Toolchain
 
 A `keel` CLI with JSON and compact text output, built on an engine layer shared with a later MCP server (`keel mcp`) and dev server (`keel dev`). Every operation is traceable to a JSONL log, which the eval harness uses to measure how agents fare:
 

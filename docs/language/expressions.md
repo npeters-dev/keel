@@ -41,7 +41,7 @@ Mutation forms return `Action`. Only handler props (`:on-click`, `:on-input`, `:
 (set path expr)  (push path expr)  (remove path item)  (remove :by field path item)
 (toggle path)    (do a b c)        (when cond action)  (if c actionA actionB)
 ```
-A path is an Ident or `(field path name)`. State initializers must be constants (literals, lists, records, syms); dependent values use `derived`.
+A path is an Ident or `(field path name)`. A list is filtered in place by setting it to a `where` over itself: `(set todos (where :in todos :as t (not (field t done))))` keeps the open todos. State initializers must be constants (literals, lists, records, syms); dependent values use `derived`.
 - `do`: steps run in order, each sees earlier writes; subscribers run once at handler end. Two `push` calls using `next-id` in one `do` get distinct ids.
 - `remove` removes the element whose key equals the item's key (default `id`, or `:by`). Never structural equality.
 

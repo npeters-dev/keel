@@ -53,7 +53,7 @@ Codes are assigned once and never reused. They live in `internal/diag/catalog.go
 | E0109 | Duplicate `:id` | |
 | E0110 | Duplicate declaration name | |
 | E0201 | Type mismatch | `expected` / `found`; also covers Action used in a value position, a value used where an Action is expected, and Int-range violations |
-| E0202 | Unresolved reference | `legal`: names in scope |
+| E0202 | Unresolved reference | `legal`: names in scope; a bare name that is a variant of the expected enum gets the fix `(sym name)` |
 | E0203 | Field access on a non-record | |
 | E0204 | Unknown field | `legal`: the record's fields |
 | E0205 | Non-exhaustive `match` | lists missing variants |

@@ -18,7 +18,7 @@ Response fields shared by all ops:
 ```json
 { "ok": true, "sourceHash": "...", "diagnostics": [ ... ] }
 ```
-`diagnostics` is always an array. `sourceHash` is the hash of the file on disk when the op ran (the first 16 hex digits of its SHA-256); it is absent for ops without a file. Mutating ops add `applied`, `newHash`, an `outline` slice around the edit and, from Tier 1, `touched`.
+`diagnostics` is always an array. `skipped` (only when set) names checking stages that did not run because an earlier one found errors, currently `["types"]`: the type pass runs only on a file without parse and structure errors, so more errors can appear after these are fixed. `sourceHash` is the hash of the file on disk when the op ran (the first 16 hex digits of its SHA-256); it is absent for ops without a file. Mutating ops add `applied`, `newHash`, an `outline` slice around the edit and, from Tier 1, `touched`.
 
 - `ok`: the op ran and the file is free of errors afterwards (with `strict`, also free of warnings).
 - `applied`: the file on disk changed.
@@ -98,17 +98,18 @@ Outlines are one line per node (`path  : type  summary`), `inspect` lists the pr
 ## Command line
 ```
 keel <command> [flags] [args]          flags may come before, between or after the arguments
-  check <file>                         outline <file> [--path P] [--depth N] [--limit N]
-  inspect <file> <path>                render <file> [--path P]
-  patch <file> <path> <form|->         insert <file> <parent> <form|-> [--position P]
-  remove <file> <path>                 move <file> <path> <to> [--position P]
-  write <file>   (source on stdin)     fmt [-w] <file|->
-  build [-o dir] <file>                schema [--kind K | --diagnostics]
-  call <op> [json|-]                   help
+  check [file]                         outline [file] [--path P] [--depth N] [--limit N]
+  inspect [file] <path>                render [file] [--path P]
+  patch [file] <path> <form|->         insert [file] <parent> <form|-> [--position P]
+  remove [file] <path>                 move [file] <path> <to> [--position P]
+  write <file>   (source on stdin)     fmt [-w] [file|-]
+  build [-o dir] [file]                schema [--kind K | --diagnostics]
+  call <op> [json|-]                   help [command]
 flags of every command: --root DIR (default .), --format text|json, --trace FILE;
 flags of mutating commands: --dry-run, --if-hash H (write also --overwrite)
 ```
 - One command per op, plus `call <op> [json]`, which runs any op with its JSON input exactly as MCP will, and `help`.
+- The file may be left out, as in the ops, when the project has exactly one `.keel` file with an `App` (`write` always names its file). `keel help <command>` and `keel <command> --help` list a command's flags.
 - Paths are relative to `--root`; a file outside it is `K0002` and the message says to use `--root`. `build -o` may write anywhere.
 - A form of `-` is read from stdin; `write` always reads its source from stdin; `fmt -` formats stdin.
 - `fmt -w` is the `fmt` op followed by a `write` with the hash it read, so it applies the mutation rules: it refuses a file that has errors (the diagnostics are printed). The ops themselves never write in `fmt`.

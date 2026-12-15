@@ -78,5 +78,9 @@
 | `keel parse` | Removed; `outline` with a large depth replaces it. | 2026-12-15 |
 | CLI confinement | Paths are confined to `--root` for every interface; only `build -o` of the command line may write elsewhere. | 2026-12-15 |
 | Import direction | Enforced by `internal/archtest` (every package must be classified). | 2026-12-15 |
+| CLI file argument | Optional for every command except `write`, as in the ops (found by the mini eval). `keel help <command>` shows the flags. | 2026-12-15 |
+| Skipped stages | Results carry `skipped: ["types"]` when the type pass did not run because of earlier errors. | 2026-12-15 |
+| Enum variant hint | E0202 for a bare name that is a variant of the expected enum carries the fix `(sym name)`. | 2026-12-15 |
+| Mini eval | Five tasks, one trial each, all passed; run by fresh subagents with a private copy of the docs. It tests the tooling, not the thesis ([../eval/run-1.md](../eval/run-1.md)). | 2026-12-15 |
 | Golden updates | `KEEL_UPDATE_GOLDEN=1 go test ./...` (an environment variable, not a flag). | 2026-12-15 |
 | Concurrency | Optimistic via `ifHash` and `sourceHash`; atomic writes. | 2026-12-15 |
