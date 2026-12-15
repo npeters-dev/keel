@@ -53,7 +53,7 @@ func (c *checker) expr1(id ir.NodeID, expected Type, sc *scope) Type {
 	case ir.Bool:
 		return Bool
 	case ir.Ident:
-		return c.ident(id, sc)
+		return c.ident(id, expected, sc)
 	case ir.List:
 		if n.Head == "" {
 			return Invalid
@@ -73,7 +73,7 @@ func (c *checker) expr1(id ir.NodeID, expected Type, sc *scope) Type {
 }
 
 // ident resolves a reference to a local, state or derived value.
-func (c *checker) ident(id ir.NodeID, sc *scope) Type {
+func (c *checker) ident(id ir.NodeID, expected Type, sc *scope) Type {
 	n := c.node(id)
 	name := n.Text
 	if l := sc.lookup(name); l != nil {
@@ -97,6 +97,14 @@ func (c *checker) ident(id ir.NodeID, sc *scope) Type {
 		}
 	}
 	legal := c.visibleNames(sc)
+	if en, ok := expected.(*EnumType); ok {
+		for _, v := range en.Variants {
+			if v == name {
+				c.report(id, diag.E0202Variant(c.src, n.Span, name, en.String(), legal))
+				return Invalid
+			}
+		}
+	}
 	c.report(id, diag.E0202Unresolved(c.src, n.Span, "name", name, legal, closest(name, legal)))
 	return Invalid
 }

@@ -1,0 +1,7 @@
+(App
+  (state :name filter :type (Enum all active done) :init (sym all))
+  (derived :name label (match filter (case (sym all) "a") (case (sym active) "b") (case (sym done) "c")))
+  (VStack
+    (Button :label "Active" :on-click (set filter active))
+    (Button :label "Other" :on-click (set filter nope))
+    (Text :text label)))

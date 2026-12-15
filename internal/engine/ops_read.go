@@ -31,7 +31,7 @@ func (r *CheckResult) Text() string {
 	if len(r.Diagnostics) == 0 {
 		return "ok\n"
 	}
-	return diagnosticsText(r.Diagnostics) + itoa(r.Counts.Error) + " errors, " + itoa(r.Counts.Warning) + " warnings\n"
+	return diagnosticsText(r.Diagnostics) + skippedText(r.Skipped) + itoa(r.Counts.Error) + " errors, " + itoa(r.Counts.Warning) + " warnings\n"
 }
 
 func checkOp() Op {

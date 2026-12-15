@@ -53,6 +53,9 @@
       }
     }
   ],
+  "skipped": [
+    "types"
+  ],
   "counts": {
     "error": 1,
     "warning": 0

@@ -321,3 +321,24 @@ func TestSchemaHasEveryKind(t *testing.T) {
 		t.Errorf("version %d kinds %d err %v", s.Version, len(s.Kinds), err)
 	}
 }
+
+// Type errors appear only after parse and structure errors are fixed; the
+// result says so instead of leaving the agent to find out.
+func TestResultsSayWhichStageWasSkipped(t *testing.T) {
+	p, _ := project(t, map[string]string{
+		"s.keel": `(App (state :name n :type Int :init "x") (Buton :label "x" :on-click (set n 1)))`,
+		"t.keel": `(App (state :name n :type Int :init "x") (Text :text n))`,
+	})
+	s := call(t, p, "check", map[string]any{"file": "s.keel"}).(*engine.CheckResult)
+	if len(s.Skipped) != 1 || s.Skipped[0] != "types" || !strings.Contains(s.Text(), "type checking did not run") {
+		t.Errorf("structure error: skipped %v\n%s", s.Skipped, s.Text())
+	}
+	ty := call(t, p, "check", map[string]any{"file": "t.keel"}).(*engine.CheckResult)
+	if len(ty.Skipped) != 0 || strings.Contains(ty.Text(), "did not run") {
+		t.Errorf("type errors: skipped %v", ty.Skipped)
+	}
+	m := mustMutation(t, call(t, p, "patch", map[string]any{"file": "s.keel", "path": "App/Buton[0]", "form": `(Buton :label "y" :on-click (set n 1))`}))
+	if len(m.Skipped) != 1 || !strings.Contains(m.Text(), "type checking did not run") {
+		t.Errorf("a rejected mutation: %v", m.Skipped)
+	}
+}

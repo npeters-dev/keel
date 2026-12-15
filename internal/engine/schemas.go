@@ -17,7 +17,8 @@ const entryDef = `"entry":{"type":"object","required":["path","kind","summary"],
 // envelopeProps are the fields of every response.
 const envelopeProps = `"ok":{"type":"boolean","description":"the op ran and the file is free of errors"},` +
 	`"sourceHash":{"type":"string","description":"hash of the file on disk; pass it as ifHash to a later mutation"},` +
-	`"diagnostics":{"type":"array","items":{"$ref":"#/$defs/diagnostic"}}`
+	`"diagnostics":{"type":"array","items":{"$ref":"#/$defs/diagnostic"}},` +
+	`"skipped":{"type":"array","items":{"type":"string"},"description":"checking stages that did not run because of earlier errors (types)"}`
 
 func output(defs, required, props string) string {
 	return `{"type":"object","required":["ok","diagnostics"` + required + `],"properties":{` + envelopeProps + props + `},"$defs":{` + diagnosticDef + defs + `}}`

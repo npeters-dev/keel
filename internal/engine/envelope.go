@@ -17,12 +17,38 @@ type Envelope struct {
 	// a later mutation passes as ifHash.
 	SourceHash  string            `json:"sourceHash,omitempty"`
 	Diagnostics []diag.Diagnostic `json:"diagnostics"`
+	// Skipped names the checking stages that did not run because an earlier
+	// one found errors ("types"): more errors may appear once these are fixed.
+	Skipped []string `json:"skipped,omitempty"`
 
 	file string // the project-relative file, for the trace
 }
 
 func envelopeFor(u *Unit) Envelope {
-	return Envelope{OK: !diag.HasErrors(u.Diags), SourceHash: u.Hash, Diagnostics: u.Diags, file: u.Path}
+	return Envelope{OK: !diag.HasErrors(u.Diags), SourceHash: u.Hash, Diagnostics: u.Diags, Skipped: skipped(u), file: u.Path}
+}
+
+// skipped lists the stages that did not run. The type pass runs only on a
+// file without parse and structure errors.
+func skipped(u *Unit) []string {
+	if u.Typed == nil && diag.HasErrors(u.Diags) {
+		return []string{"types"}
+	}
+	return nil
+}
+
+func skippedText(s []string) string {
+	if len(s) == 0 {
+		return ""
+	}
+	names := make([]string, len(s))
+	for i, st := range s {
+		names[i] = map[string]string{"types": "type checking"}[st]
+		if names[i] == "" {
+			names[i] = st
+		}
+	}
+	return "note: " + strings.Join(names, " and ") + " did not run because of the errors above; more errors may appear once they are fixed\n"
 }
 
 // Passed reports whether the op succeeded without errors in the file. It
@@ -42,7 +68,7 @@ func (e Envelope) Text() string {
 	if len(e.Diagnostics) == 0 {
 		return "ok\n"
 	}
-	return diagnosticsText(e.Diagnostics)
+	return diagnosticsText(e.Diagnostics) + skippedText(e.Skipped)
 }
 
 func (e Envelope) traceInfo() traceInfo {

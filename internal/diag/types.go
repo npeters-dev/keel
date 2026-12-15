@@ -37,6 +37,21 @@ func E0202Unresolved(src *ir.Source, sp ir.Span, what, name string, legal []stri
 	return d
 }
 
+// E0202Variant is E0202 for a bare name where a value of an enum type was
+// expected and the name is one of its variants: the fix is to write it as
+// (sym name).
+func E0202Variant(src *ir.Source, sp ir.Span, name, enum string, legal []string) Diagnostic {
+	d := E0202Unresolved(src, sp, "name", name, legal, "")
+	d.Message += fmt.Sprintf(": %q is a variant of %s, written (sym %s)", name, enum, name)
+	d.Fix = &Fix{
+		Kind:       "wrap",
+		Message:    "enum values are written (sym " + name + ")",
+		Suggestion: "(sym " + name + ")",
+		Edits:      []Edit{{Start: sp.Start, End: sp.End, Text: "(sym " + name + ")"}},
+	}
+	return d
+}
+
 // E0203 field access on a value that is not a record.
 func E0203NotRecord(src *ir.Source, sp ir.Span, found string) Diagnostic {
 	d := New(src, "E0203", sp, fmt.Sprintf("field access needs a record, found %s", found))

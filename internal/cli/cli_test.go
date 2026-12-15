@@ -343,3 +343,65 @@ func TestEveryOpHasACommand(t *testing.T) {
 		}
 	}
 }
+
+// The docs say the file is optional when the project has one app; the
+// command line must agree (found by the mini eval).
+func TestTheFileMayBeLeftOut(t *testing.T) {
+	dir := counter(t)
+	if code, out, _ := run("", "check", "--root", dir); code != 0 || decode(t, out)["ok"] != true {
+		t.Errorf("check: exit %d %s", code, out)
+	}
+	if code, out, _ := run("", "outline", "--root", dir, "--depth", "1"); code != 0 || !strings.Contains(out, `"App"`) {
+		t.Errorf("outline: exit %d %s", code, out)
+	}
+	if code, out, _ := run("", "inspect", "--root", dir, "state:count", "--format", "text"); code != 0 || !strings.HasPrefix(out, "state:count") {
+		t.Errorf("inspect <path>: exit %d %s", code, out)
+	}
+	if code, _, _ := run("", "patch", "--root", dir, "App/VStack[0]/Button[1]/:label", `"Plus"`); code != 0 {
+		t.Errorf("patch <path> <form>: exit %d", code)
+	}
+	if b, _ := os.ReadFile(filepath.Join(dir, "app.keel")); !strings.Contains(string(b), `"Plus"`) {
+		t.Errorf("file:\n%s", b)
+	}
+	if code, out, _ := run("", "fmt", "--root", dir, "--format", "text"); code != 0 || !strings.HasPrefix(out, "(keel :version 1)") {
+		t.Errorf("fmt: exit %d %s", code, out)
+	}
+	// write has no default: it would create a file
+	if code, _, _ := run(`(App (Text :text "x"))`, "write", "--root", dir); code != 2 {
+		t.Errorf("write without a file: exit %d", code)
+	}
+	// with two apps there is nothing to default to
+	two := project(t, map[string]string{"a.keel": example(t, "counter"), "b.keel": example(t, "counter")})
+	if code, out, _ := run("", "check", "--root", two); code != 2 || !strings.Contains(out, "several") {
+		t.Errorf("two apps: exit %d %s", code, out)
+	}
+}
+
+func TestCommandHelp(t *testing.T) {
+	t.Setenv("KEEL_TRACE", filepath.Join(t.TempDir(), "secret-trace.jsonl"))
+	for _, args := range [][]string{{"help", "insert"}, {"insert", "--help"}, {"insert", "-h"}} {
+		code, out, _ := run("", args...)
+		if code != 0 {
+			t.Fatalf("%v: exit %d", args, code)
+		}
+		for _, want := range []string{"usage: keel insert", "--position", "--dry-run", "--if-hash", "--root", "--format", "Insert a new child"} {
+			if !strings.Contains(out, want) {
+				t.Errorf("%v: help lacks %q:\n%s", args, want, out)
+			}
+		}
+		if strings.Contains(out, "secret-trace") {
+			t.Errorf("%v: help must not print defaults taken from the environment:\n%s", args, out)
+		}
+	}
+	if code, out, _ := run("", "help", "fmt"); code != 0 || !strings.Contains(out, "-w ") {
+		t.Errorf("fmt help: %d %s", code, out)
+	}
+	code, _, errs := run("", "insert", "--bogus")
+	if code != 2 || !strings.Contains(errs, "usage: keel insert") {
+		t.Errorf("bad flag: exit %d %q", code, errs)
+	}
+	// the main help points at the per-command help
+	if _, out, _ := run("", "help"); !strings.Contains(out, "keel help <command>") {
+		t.Errorf("help:\n%s", out)
+	}
+}

@@ -40,7 +40,7 @@ func (r *MutationResult) Text() string {
 		b.WriteString("rejected, nothing written\n")
 	}
 	b.WriteString(entriesText(r.Outline))
-	b.WriteString(diagnosticsText(r.Diagnostics))
+	b.WriteString(diagnosticsText(r.Diagnostics) + skippedText(r.Skipped))
 	if r.Source != "" {
 		b.WriteString("source:\n" + r.Source)
 	}
@@ -120,7 +120,7 @@ func (p *Project) mutateTree(file, ifHash string, dryRun bool, form *string, app
 func (p *Project) finish(abs, rel, oldHash string, out []byte, dryRun bool, focus string) (Result, *Error) {
 	nu := analyze(rel, out)
 	res := &MutationResult{
-		Envelope: Envelope{OK: !diag.HasErrors(nu.Diags), SourceHash: oldHash, Diagnostics: nu.Diags, file: rel},
+		Envelope: Envelope{OK: !diag.HasErrors(nu.Diags), SourceHash: oldHash, Diagnostics: nu.Diags, Skipped: skipped(nu), file: rel},
 		NewHash:  nu.Hash, Outline: []Entry{}, DiagnosticsOf: "result",
 	}
 	if !res.OK {

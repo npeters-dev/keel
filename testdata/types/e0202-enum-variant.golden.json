@@ -1,0 +1,52 @@
+[
+  {
+    "code": "E0202",
+    "severity": "error",
+    "path": "App/VStack[0]/Button[0]/:on-click/$1",
+    "span": {
+      "start": 239,
+      "end": 245,
+      "line": 5,
+      "col": 51,
+      "endLine": 5,
+      "endCol": 57
+    },
+    "message": "unknown name \"active\": \"active\" is a variant of (Enum all active done), written (sym active)",
+    "found": "active",
+    "legal": [
+      "filter",
+      "label"
+    ],
+    "fix": {
+      "kind": "wrap",
+      "message": "enum values are written (sym active)",
+      "suggestion": "(sym active)",
+      "edits": [
+        {
+          "start": 239,
+          "end": 245,
+          "text": "(sym active)"
+        }
+      ]
+    }
+  },
+  {
+    "code": "E0202",
+    "severity": "error",
+    "path": "App/VStack[0]/Button[1]/:on-click/$1",
+    "span": {
+      "start": 297,
+      "end": 301,
+      "line": 6,
+      "col": 50,
+      "endLine": 6,
+      "endCol": 54
+    },
+    "message": "unknown name \"nope\"",
+    "found": "nope",
+    "legal": [
+      "filter",
+      "label"
+    ]
+  }
+]

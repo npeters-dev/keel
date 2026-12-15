@@ -81,20 +81,20 @@ func positioned(f *flags) {
 }
 
 var commands = []command{
-	{name: "check", op: "check", args: "<file>", pos: []string{"file"}},
-	{name: "outline", op: "outline", args: "<file>", pos: []string{"file"}, flags: func(f *flags) {
+	{name: "check", op: "check", args: "[file]", pos: []string{"file"}},
+	{name: "outline", op: "outline", args: "[file]", pos: []string{"file"}, flags: func(f *flags) {
 		f.str("path", "path", "start at this node")
 		f.num("depth", "depth", "levels to show (default 3)")
 		f.num("limit", "limit", "maximum entries (default 200)")
 	}},
-	{name: "inspect", op: "inspect", args: "<file> <path>", pos: []string{"file", "path"}},
-	{name: "patch", op: "patch", args: "<file> <path> <form|->", pos: []string{"file", "path", "form"}, flags: mutating},
-	{name: "insert", op: "insert", args: "<file> <parent> <form|->", pos: []string{"file", "parent", "form"}, flags: func(f *flags) {
+	{name: "inspect", op: "inspect", args: "[file] <path>", pos: []string{"file", "path"}},
+	{name: "patch", op: "patch", args: "[file] <path> <form|->", pos: []string{"file", "path", "form"}, flags: mutating},
+	{name: "insert", op: "insert", args: "[file] <parent> <form|->", pos: []string{"file", "parent", "form"}, flags: func(f *flags) {
 		mutating(f)
 		positioned(f)
 	}},
-	{name: "remove", op: "remove", args: "<file> <path>", pos: []string{"file", "path"}, flags: mutating},
-	{name: "move", op: "move", args: "<file> <path> <to>", pos: []string{"file", "path", "to"}, flags: func(f *flags) {
+	{name: "remove", op: "remove", args: "[file] <path>", pos: []string{"file", "path"}, flags: mutating},
+	{name: "move", op: "move", args: "[file] <path> <to>", pos: []string{"file", "path", "to"}, flags: func(f *flags) {
 		mutating(f)
 		positioned(f)
 	}},
@@ -102,11 +102,11 @@ var commands = []command{
 		mutating(f)
 		f.boolean("overwrite", "overwrite", "replace an existing file without --if-hash")
 	}},
-	{name: "fmt", op: "fmt", args: "[-w] <file|->", pos: []string{"file"}},
-	{name: "render", op: "render", args: "<file>", pos: []string{"file"}, flags: func(f *flags) {
+	{name: "fmt", op: "fmt", args: "[-w] [file|-]", pos: []string{"file"}},
+	{name: "render", op: "render", args: "[file]", pos: []string{"file"}, flags: func(f *flags) {
 		f.str("path", "path", "render this node only")
 	}},
-	{name: "build", op: "build", args: "<file>", pos: []string{"file"}, flags: func(f *flags) {
+	{name: "build", op: "build", args: "[file]", pos: []string{"file"}, flags: func(f *flags) {
 		f.str("o", "outDir", "output directory (default dist)")
 	}},
 	{name: "schema", op: "schema", args: "", flags: func(f *flags) {
@@ -133,8 +133,11 @@ flags of every command:
   --format F       text or json (default text on a terminal, json otherwise)
   --trace FILE     append one JSON line per op (also KEEL_TRACE)
 
-A form, or "-", is Keel source; "-" reads it from stdin. Exit codes: 0 ok,
-1 the file has errors (diagnostics printed), 2 the op failed or bad usage.
+A file may be left out when the project has exactly one .keel file with an
+App. A form, or "-", is Keel source; "-" reads it from stdin.
+Run "keel help <command>" for the flags of one command.
+Exit codes: 0 ok, 1 the file has errors (diagnostics printed), 2 the op
+failed or bad usage.
 `)
 	return b.String()
 }
@@ -155,6 +158,14 @@ func Run(args []string, stdin io.Reader, stdout, stderr io.Writer) int {
 	name, rest := args[0], args[1:]
 	switch name {
 	case "help", "-h", "--help":
+		if len(rest) == 1 {
+			for _, c := range commands {
+				if c.name == rest[0] {
+					fmt.Fprint(stdout, commandHelp(c))
+					return exitOK
+				}
+			}
+		}
 		fmt.Fprint(stdout, usage())
 		return exitOK
 	case "call":
@@ -229,32 +240,67 @@ func (s *session) project() (*engine.Project, int) {
 	return p, exitOK
 }
 
-func runCommand(c command, args []string, stdin io.Reader, stdout, stderr io.Writer) int {
-	s := &session{stdin: stdin, stdout: stdout, stderr: stderr}
-	fs := newFlagSet(c.name, s, stderr)
-	in := map[string]any{}
-	fl := &flags{fs: fs, in: in}
-	write := false
+// commandFlags builds the flag set of a command and the input its flags fill.
+func commandFlags(c command, s *session, stderr io.Writer) (fs *flag.FlagSet, in map[string]any, write *bool) {
+	fs = newFlagSet(c.name, s, stderr)
+	fs.Usage = func() {} // errors print a usage line, --help prints commandHelp
+	in = map[string]any{}
+	write = new(bool)
 	if c.flags != nil {
-		c.flags(fl)
+		c.flags(&flags{fs: fs, in: in})
 	}
 	if c.name == "fmt" {
-		fs.BoolVar(&write, "w", false, "rewrite the file in place")
+		fs.BoolVar(write, "w", false, "rewrite the file in place")
 	}
+	return fs, in, write
+}
+
+// commandHelp describes one command: its arguments, what its op does and
+// every flag, written the way the docs write them.
+func commandHelp(c command) string {
+	s := &session{}
+	fs, _, _ := commandFlags(c, s, io.Discard)
+	op, _ := engine.Lookup(c.op)
+	var b strings.Builder
+	fmt.Fprintf(&b, "usage: keel %s [flags] %s\n\n%s\n\nflags:\n", c.name, c.args, op.Doc)
+	fs.VisitAll(func(f *flag.Flag) {
+		name := "--" + f.Name
+		if f.Name == "w" || f.Name == "o" {
+			name = "-" + f.Name
+		}
+		fmt.Fprintf(&b, "  %-14s %s\n", name, f.Usage)
+	})
+	return b.String()
+}
+
+// fileOptional says whether a command may leave out its file argument; the
+// engine then picks the project's one .keel file with an App.
+func fileOptional(c command) bool { return len(c.pos) > 0 && c.pos[0] == "file" && c.op != "write" }
+
+func runCommand(c command, args []string, stdin io.Reader, stdout, stderr io.Writer) int {
+	s := &session{stdin: stdin, stdout: stdout, stderr: stderr}
+	fs, in, writeFlag := commandFlags(c, s, stderr)
 	pos, err := parse(fs, args)
 	if err != nil {
 		if errors.Is(err, flag.ErrHelp) {
+			fmt.Fprint(stdout, commandHelp(c))
 			return exitOK
 		}
+		fmt.Fprintf(stderr, "usage: keel %s [flags] %s   (keel help %s)\n", c.name, c.args, c.name)
 		return exitUsage
 	}
-	if len(pos) != len(c.pos) {
-		fmt.Fprintf(stderr, "usage: keel %s %s\n", c.name, c.args)
+	fields := c.pos
+	if len(pos) == len(c.pos)-1 && fileOptional(c) {
+		fields = c.pos[1:]
+	}
+	if len(pos) != len(fields) {
+		fmt.Fprintf(stderr, "usage: keel %s [flags] %s   (keel help %s)\n", c.name, c.args, c.name)
 		return exitUsage
 	}
-	for i, field := range c.pos {
+	for i, field := range fields {
 		in[field] = pos[i]
 	}
+	write := *writeFlag
 	p, code := s.project()
 	if p == nil {
 		return code
