@@ -339,7 +339,7 @@ func TestHelpListsEveryCommand(t *testing.T) {
 	if code != 0 {
 		t.Fatal(code)
 	}
-	for _, w := range []string{"check", "outline", "inspect", "patch", "insert", "remove", "move", "write", "fmt", "render", "build", "schema", "call", "--root", "--format", "--trace"} {
+	for _, w := range []string{"check", "outline", "inspect", "patch", "insert", "remove", "move", "write", "fix", "fmt", "render", "build", "schema", "call", "--root", "--format", "--trace"} {
 		if !strings.Contains(out, w) {
 			t.Errorf("help lacks %s", w)
 		}
@@ -352,7 +352,7 @@ func TestEveryOpHasACommand(t *testing.T) {
 	if code != 0 {
 		t.Fatal(code)
 	}
-	for _, op := range []string{"check", "schema", "outline", "inspect", "patch", "insert", "remove", "move", "write", "fmt", "render", "build"} {
+	for _, op := range []string{"check", "schema", "outline", "inspect", "patch", "insert", "remove", "move", "write", "fix", "fmt", "render", "build"} {
 		if !strings.Contains(out, "  "+op) {
 			t.Errorf("op %s has no command", op)
 		}
@@ -471,5 +471,43 @@ func TestFmtCheck(t *testing.T) {
 	}
 	if b, _ := os.ReadFile(filepath.Join(dir, "loose.keel")); string(b) != `(App   (Text :text "y"))` {
 		t.Error("--check must not write")
+	}
+}
+
+func TestFix(t *testing.T) {
+	task, err := os.ReadFile("../../eval/tasks/fix-errors/start.keel")
+	if err != nil {
+		t.Fatal(err)
+	}
+	dir := project(t, map[string]string{"app.keel": string(task)})
+	// only one code: errors remain, nothing is written, the source is returned
+	code, out, _ := runRaw("", "fix", "--root", dir, "--code", "E0101")
+	if code != 1 || !strings.Contains(out, "fixed E0101") || !strings.Contains(out, "rejected, nothing written") || !strings.Contains(out, "source:") {
+		t.Errorf("one code: exit %d\n%s", code, out)
+	}
+	if b, _ := os.ReadFile(filepath.Join(dir, "app.keel")); string(b) != string(task) {
+		t.Error("the file changed although errors remain")
+	}
+	// repeated --code, dry run
+	code, out, _ = run("", "fix", "--root", dir, "--code", "E0101", "--code", "E0102", "--code", "E0202", "--code", "E0204", "--dry-run")
+	if m := decode(t, out); code != 0 || m["ok"] != true || m["applied"] != false || len(m["fixes"].([]any)) != 4 {
+		t.Errorf("dry run: exit %d %v", code, m)
+	}
+	// all of them: the file is repaired
+	code, out, _ = runRaw("", "fix", "--root", dir)
+	if code != 0 || !strings.Contains(out, "applied") {
+		t.Errorf("fix: exit %d\n%s", code, out)
+	}
+	if code, _, _ := runRaw("", "check", "--root", dir); code != 0 {
+		t.Errorf("the repaired file does not check: exit %d", code)
+	}
+	if code, out, _ := runRaw("", "fix", "--root", dir); code != 0 || !strings.HasPrefix(out, "no fix to apply") {
+		t.Errorf("a clean file: exit %d %q", code, out)
+	}
+	if code, _, _ := runRaw("", "help", "fix"); code != 0 {
+		t.Errorf("help fix: exit %d", code)
+	}
+	if _, out, _ := runRaw("", "help", "fix"); !strings.Contains(out, "--code") || !strings.Contains(out, "--path") || !strings.Contains(out, "--dry-run") {
+		t.Errorf("help:\n%s", out)
 	}
 }

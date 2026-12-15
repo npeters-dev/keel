@@ -34,7 +34,7 @@ var ops []Op
 func init() {
 	ops = []Op{
 		checkOp(), schemaOp(), outlineOp(), inspectOp(), patchOp(), insertOp(),
-		removeOp(), moveOp(), writeOp(), fmtOp(), renderOp(), buildOp(),
+		removeOp(), moveOp(), writeOp(), fixOp(), fmtOp(), renderOp(), buildOp(),
 	}
 }
 

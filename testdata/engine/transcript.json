@@ -526,7 +526,137 @@
   "outline": [],
   "diagnosticsOf": "result"
 }
-### 21 write {"file":"extra.keel","source":"(App (Text :text \"extra\"))"}
+### 21 fix {"file":"counter.keel"}
+{
+  "ok": true,
+  "sourceHash": "bf974cd3a7c4d2cf",
+  "diagnostics": [],
+  "applied": false,
+  "newHash": "bf974cd3a7c4d2cf",
+  "outline": [
+    {
+      "path": "keel",
+      "kind": "keel",
+      "summary": ":version 1"
+    },
+    {
+      "path": "App",
+      "kind": "App",
+      "summary": ":title \"Counter\""
+    },
+    {
+      "path": "state:count",
+      "kind": "state",
+      "type": "Int",
+      "summary": ":name count :type Int :init 0"
+    },
+    {
+      "path": "App/VStack[0]",
+      "kind": "VStack",
+      "summary": ":padding 6 :gap 4"
+    }
+  ],
+  "diagnosticsOf": "result",
+  "fixes": []
+}
+### 22 fix {"file":"broken.keel"}
+{
+  "ok": false,
+  "sourceHash": "fd4579e1f781df86",
+  "diagnostics": [
+    {
+      "code": "E0103",
+      "severity": "error",
+      "path": "App/VStack[0]/Button[0]",
+      "span": {
+        "start": 32,
+        "end": 39,
+        "line": 3,
+        "col": 14,
+        "endLine": 3,
+        "endCol": 21
+      },
+      "message": "Button requires :on-click (handler)",
+      "expected": ":on-click"
+    }
+  ],
+  "skipped": [
+    "types-partial"
+  ],
+  "applied": false,
+  "outline": [],
+  "source": "(keel :version 1)\n\n(App (VStack (Button :label \"x\")))\n",
+  "diagnosticsOf": "result",
+  "fixes": [
+    {
+      "round": 1,
+      "code": "E0101",
+      "path": "App/VStack[0]/Buton[0]",
+      "message": "did you mean Button?"
+    },
+    {
+      "round": 2,
+      "code": "E0102",
+      "path": "App/VStack[0]/Button[0]",
+      "message": "did you mean :label?"
+    }
+  ]
+}
+### 23 fix {"codes":["E0102"],"dryRun":true,"file":"broken.keel"}
+{
+  "ok": false,
+  "sourceHash": "fd4579e1f781df86",
+  "diagnostics": [
+    {
+      "code": "E0101",
+      "severity": "error",
+      "path": "App/VStack[0]/Buton[0]",
+      "span": {
+        "start": 32,
+        "end": 38,
+        "line": 3,
+        "col": 14,
+        "endLine": 3,
+        "endCol": 20
+      },
+      "message": "unknown kind \"Buton\" in slot \"child\" of VStack",
+      "found": "Buton",
+      "legal": [
+        "VStack",
+        "HStack",
+        "Text",
+        "Heading",
+        "Button",
+        "IconButton",
+        "Input",
+        "Checkbox",
+        "If",
+        "For"
+      ],
+      "fix": {
+        "kind": "rename",
+        "message": "did you mean Button?",
+        "suggestion": "Button",
+        "edits": [
+          {
+            "start": 33,
+            "end": 38,
+            "text": "Button"
+          }
+        ]
+      }
+    }
+  ],
+  "skipped": [
+    "types-partial"
+  ],
+  "applied": false,
+  "outline": [],
+  "source": "(keel :version 1)\n\n(App (VStack (Buton :labl \"x\")))\n",
+  "diagnosticsOf": "result",
+  "fixes": []
+}
+### 24 write {"file":"extra.keel","source":"(App (Text :text \"extra\"))"}
 {
   "ok": true,
   "diagnostics": [],
@@ -551,7 +681,7 @@
   ],
   "diagnosticsOf": "result"
 }
-### 22 write {"file":"extra.keel","source":"(App (Text :text \"again\"))"}
+### 25 write {"file":"extra.keel","source":"(App (Text :text \"again\"))"}
 {
   "error": {
     "code": "K0004",
@@ -561,7 +691,7 @@
     }
   }
 }
-### 23 nope {}
+### 26 nope {}
 {
   "error": {
     "code": "K0006",
@@ -577,6 +707,7 @@
         "remove",
         "move",
         "write",
+        "fix",
         "fmt",
         "render",
         "build"

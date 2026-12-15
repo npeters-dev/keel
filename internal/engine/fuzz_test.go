@@ -21,6 +21,8 @@ func FuzzMutations(f *testing.F) {
 	f.Add("move", "App/VStack[0]/HStack[1]", "App/VStack[0]/HStack[2]", "first")
 	f.Add("move", "state:todos", "", "last")
 	f.Add("write", "t.keel", "", `(App (Text :text "x"))`)
+	f.Add("fix", "", "", "")
+	f.Add("fix", "App/VStack[0]", "", "E0101")
 	f.Add("patch", "#nope", "", `(`)
 	f.Add("insert", "App", "before:App", `"atom"`)
 
@@ -47,6 +49,11 @@ func FuzzMutations(f *testing.F) {
 			in["path"], in["to"], in["position"] = path, extra, form
 		case "write":
 			in["file"], in["source"], in["overwrite"] = path, form, true
+		case "fix":
+			in["path"] = path
+			if form != "" {
+				in["codes"] = []string{form}
+			}
 		default:
 			t.Skip()
 		}
@@ -55,7 +62,15 @@ func FuzzMutations(f *testing.F) {
 		if e != nil {
 			return
 		}
-		m := res.(*engine.MutationResult)
+		var m *engine.MutationResult
+		switch r := res.(type) {
+		case *engine.MutationResult:
+			m = r
+		case *engine.FixResult:
+			m = &r.MutationResult
+		default:
+			t.Fatalf("unexpected result %T", res)
+		}
 		target := file
 		if op == "write" {
 			target = filepath.Join(dir, path)

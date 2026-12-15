@@ -71,6 +71,14 @@ var (
 			`"source":{"type":"string","description":"the would-be file, with dryRun"},`+
 			`"diagnosticsOf":{"type":"string","enum":["result","input","disk"],"description":"what the diagnostics describe: the file as it would be after the edit, the submitted text, or the file on disk"}`)
 
+	fixInputSchema = input(``, fileProp+`,"codes":{"type":"array","items":{"type":"string"},"description":"fix only diagnostics with these codes"},`+
+		`"path":{"type":"string","description":"fix only diagnostics at this node and below"},`+dryRunProp+`,`+ifHashProp)
+	fixOutputSchema = output(`,`+entryDef, `,"applied","outline","fixes"`,
+		`,"applied":{"type":"boolean"},"newHash":{"type":"string"},"outline":{"type":"array","items":{"$ref":"#/$defs/entry"}},`+
+			`"source":{"type":"string","description":"the file with the fixes applied, with dryRun or when errors remain"},`+
+			`"diagnosticsOf":{"type":"string","enum":["result","input","disk"]},`+
+			`"fixes":{"type":"array","items":{"type":"object","required":["round","code","message"],"properties":{"round":{"type":"integer"},"code":{"type":"string"},"path":{"type":"string"},"message":{"type":"string"}}}}`)
+
 	fmtInputSchema  = input(``, fileProp+`,"source":{"type":"string","description":"source text to format instead of a file"}`)
 	fmtOutputSchema = output(``, `,"changed"`, `,"source":{"type":"string"},"changed":{"type":"boolean"}`)
 

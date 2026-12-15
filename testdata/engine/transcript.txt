@@ -146,14 +146,44 @@ E0202 error App/VStack[0]/Button[1]/:on-click/$0 6:45  unknown name "count"
   found: count
 E0202 error App/VStack[0]/Button[1]/:on-click/+[0]/$0 6:54  unknown name "count"
   found: count
-### 21 write {"file":"extra.keel","source":"(App (Text :text \"extra\"))"}
+### 21 fix {"file":"counter.keel"}
+no fix to apply
+no change
+keel  :version 1
+App  :title "Counter"
+state:count  : Int  :name count :type Int :init 0
+App/VStack[0]  :padding 6 :gap 4
+### 22 fix {"file":"broken.keel"}
+fixed E0101 App/VStack[0]/Buton[0]  did you mean Button?
+fixed E0102 App/VStack[0]/Button[0]  did you mean :label?
+rejected, nothing written
+E0103 error App/VStack[0]/Button[0] 3:14  Button requires :on-click (handler)
+  expected: :on-click
+note: type checking skipped the parts with errors above; more errors may appear in them once they are fixed
+source:
+(keel :version 1)
+
+(App (VStack (Button :label "x")))
+### 23 fix {"codes":["E0102"],"dryRun":true,"file":"broken.keel"}
+no fix to apply
+rejected, nothing written
+E0101 error App/VStack[0]/Buton[0] 3:14  unknown kind "Buton" in slot "child" of VStack
+  found: Buton
+  legal: VStack HStack Text Heading Button IconButton Input Checkbox If For
+  fix: did you mean Button?
+note: type checking skipped the parts with errors above; more errors may appear in them once they are fixed
+source:
+(keel :version 1)
+
+(App (VStack (Buton :labl "x")))
+### 24 write {"file":"extra.keel","source":"(App (Text :text \"extra\"))"}
 created  72f7f25472890964
 keel  :version 1
 App
 App/Text[0]  :text "extra"
-### 22 write {"file":"extra.keel","source":"(App (Text :text \"again\"))"}
+### 25 write {"file":"extra.keel","source":"(App (Text :text \"again\"))"}
 K0004: "extra.keel" exists: pass ifHash (the hash you last read) or overwrite
   detail: {"currentHash":"72f7f25472890964"}
-### 23 nope {}
+### 26 nope {}
 K0006: unknown op "nope"
-  detail: {"ops":["check","schema","outline","inspect","patch","insert","remove","move","write","fmt","render","build"]}
+  detail: {"ops":["check","schema","outline","inspect","patch","insert","remove","move","write","fix","fmt","render","build"]}

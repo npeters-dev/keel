@@ -101,7 +101,7 @@ func parseSchema(t testing.TB, name, text string) map[string]any {
 }
 
 func TestRegistry(t *testing.T) {
-	want := []string{"check", "schema", "outline", "inspect", "patch", "insert", "remove", "move", "write", "fmt", "render", "build"}
+	want := []string{"check", "schema", "outline", "inspect", "patch", "insert", "remove", "move", "write", "fix", "fmt", "render", "build"}
 	var got []string
 	seen := map[string]bool{}
 	for _, op := range engine.Ops() {
@@ -128,7 +128,7 @@ func TestRegistry(t *testing.T) {
 	if strings.Join(got, " ") != strings.Join(want, " ") {
 		t.Errorf("ops %v, want %v", got, want)
 	}
-	mutating := map[string]bool{"patch": true, "insert": true, "remove": true, "move": true, "write": true}
+	mutating := map[string]bool{"patch": true, "insert": true, "remove": true, "move": true, "write": true, "fix": true}
 	for _, op := range engine.Ops() {
 		if op.Mutates != mutating[op.Name] {
 			t.Errorf("%s: Mutates = %v", op.Name, op.Mutates)
@@ -206,6 +206,8 @@ func TestSchemasDescribeRealPayloads(t *testing.T) {
 		{"insert", map[string]any{"file": "todo.keel", "parent": "App/VStack[0]", "position": "first", "form": `(Text :text "x")`, "dryRun": true}},
 		{"remove", map[string]any{"file": "todo.keel", "path": "App/VStack[0]/Heading[0]", "dryRun": true}},
 		{"move", map[string]any{"file": "todo.keel", "path": "App/VStack[0]/Heading[0]", "to": "App/VStack[0]", "position": "last", "dryRun": true}},
+		{"fix", map[string]any{"file": "bad.keel", "dryRun": true}},
+		{"fix", map[string]any{"file": "todo.keel", "codes": []string{"E0101"}, "path": "App", "ifHash": h}},
 		{"write", map[string]any{"file": "w.keel", "source": `(App (Text :text "x"))`, "dryRun": true}},
 		{"write", map[string]any{"file": "w.keel", "source": `(App (Text :text "x"))`, "overwrite": true, "ifHash": ""}},
 	}

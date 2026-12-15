@@ -45,6 +45,15 @@ func (f *flags) str(name, field, usage string) {
 	f.fs.Func(name, usage, func(s string) error { f.in[field] = s; return nil })
 }
 
+// strs is a flag that may be repeated; the values become a list.
+func (f *flags) strs(name, field, usage string) {
+	f.fs.Func(name, usage, func(s string) error {
+		list, _ := f.in[field].([]string)
+		f.in[field] = append(list, s)
+		return nil
+	})
+}
+
 func (f *flags) num(name, field, usage string) {
 	f.fs.Func(name, usage, func(s string) error {
 		n, err := strconv.Atoi(s)
@@ -102,7 +111,12 @@ var commands = []command{
 		mutating(f)
 		f.boolean("overwrite", "overwrite", "replace an existing file without --if-hash")
 	}},
-	{name: "fmt", op: "fmt", args: "[-w] [file|-]", pos: []string{"file"}},
+	{name: "fix", op: "fix", args: "[file]", pos: []string{"file"}, flags: func(f *flags) {
+		mutating(f)
+		f.strs("code", "codes", "fix only diagnostics with this code (repeatable)")
+		f.str("path", "path", "fix only diagnostics at this node and below")
+	}},
+	{name: "fmt", op: "fmt", args: "[-w | --check] [file|-]", pos: []string{"file"}},
 	{name: "render", op: "render", args: "[file]", pos: []string{"file"}, flags: func(f *flags) {
 		f.str("path", "path", "render this node only")
 	}},
