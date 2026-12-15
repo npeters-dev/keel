@@ -33,6 +33,9 @@ The engine is the one place that touches the file system and shapes responses fo
 - **Operations are data**, like the schema table: an op registry lists name, doc, whether it mutates, hand-written JSON Schemas for input and output, and the handler. One registry entry yields the CLI subcommand, the MCP tool and the HTTP endpoint, so the interfaces cannot drift apart. Adding an op is one entry. Schemas are hand-written, never derived by reflection.
 - Every response uses a common envelope with a `sourceHash`; mutating ops accept `ifHash` for optimistic concurrency, write atomically (temp file and rename), and never write a file that would contain errors.
 - Ops can be traced to a JSONL file for evals and debugging (`KEEL_TRACE`).
+- `Project.Call(op, json)` is the one entry point: it looks the op up, decodes the input strictly, serializes ops that write, runs the op and traces it. An op returns an `engine.Result` (an envelope with a JSON form and a compact `Text()` form) or an `*engine.Error`.
+- Mutations edit a clone of the tree (`treeedit.go`), print it canonically, analyze the printed text from scratch and write only if it is free of errors; see `mutate.go`.
+- Tests: golden transcripts of every op (JSON and text, `testdata/engine`), schema validation of real inputs and outputs, a fuzz target that asserts applied mutations leave a clean, canonical file, and a fault test for the atomic write. A mutation check (breaking the code in specific ways and requiring the tests to fail) was run by hand for the guarantees that matter: confinement, `ifHash`, rejecting errors, serialization.
 - The envelope, op table, error codes and mutation semantics are specified in [../agent-interface.md](../agent-interface.md).
 
 ## Compiler IR (internal)
@@ -72,7 +75,7 @@ The checker, formatter and codegen dispatch on the schema entry for each Kind (a
 ## Package layout (planned)
 
 ```
-cmd/keel/            subcommand dispatch
+cmd/keel/            main: calls internal/cli
 internal/diag/       Diagnostic type and the code catalogue
 internal/syntax/     tokens, lexer, parser (schema-agnostic)
 internal/ir/         Tree, Node, NodeID, Span, Source
@@ -83,7 +86,7 @@ internal/check/      structure pass, type/ref pass, hook registry
 internal/theme/      default.keel (embedded), loader, Scale interface
 internal/gen/        emitters
 internal/runtime/    embedded JS runtime
-internal/engine/     Project, op registry, envelope, op trace, atomic writes
+internal/engine/     Project, op registry, envelope, mutations, op trace, atomic writes, text forms (Result.Text)
 internal/archtest/   import-direction test
 internal/cli/        thin adapters: args -> engine op -> json/text
 internal/mcp/        (Tier 1) MCP server: tools from the op registry, resources

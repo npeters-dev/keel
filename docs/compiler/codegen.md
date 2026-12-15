@@ -9,7 +9,7 @@
 | `app.css` | The theme's custom properties, the base stylesheet for the primitives, then the atomic classes that are used, sorted by class name. |
 | `app.js` | The runtime, then state, derived values, actions, handlers and the view wiring, in one function scope. |
 
-`keel build [-o dir] <file>` writes them (default directory `dist`). Diagnostics are printed as for `keel check` and nothing is written if there are errors. A program the checker accepts but the generator cannot compile yet fails with a message listing the unsupported nodes and their paths (see "Not supported yet").
+`keel build [-o dir] <file>` (the `build` op) writes them (default directory `dist`). The diagnostics are returned as for `check` and nothing is written if there are errors. A program the checker accepts but the generator cannot compile yet fails with a message listing the unsupported nodes and their paths (see "Not supported yet").
 
 ## HTML
 - The page is built on the client from templates. A template holds the static markup of one view with no whitespace between nodes, so the script reaches a node by its child-index path (`r0.childNodes[0].childNodes[1]`). Literal text is baked into the template; dynamic values are bound after mounting.

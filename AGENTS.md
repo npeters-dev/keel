@@ -2,7 +2,7 @@
 
 Keel is an AI-first, strictly typed UI intermediate representation. `.keel` source (S-expression nodes, no syntactic sugar) compiles to vanilla HTML, atomic CSS and reactive JS. It is a proof of concept: the goal is to show that an agent can read, write and patch UIs more reliably through one uniform, strictly typed representation with structured diagnostics.
 
-Status: Tier 0 steps 1-6 done (lexer, parser, canonical formatter, schema table, structure pass, theme loader, type checker, full code generation: the Counter and the Todo run; `keel fmt`, `keel check`, `keel build`, `keel schema`, `keel parse`); step 7 (the engine layer and the op CLI) is next. Update this line as the roadmap advances.
+Status: Tier 0 steps 1-7 done (lexer, parser, canonical formatter, schema table, structure pass, theme loader, type checker, full code generation, and the engine layer: ops `check schema outline inspect patch insert remove move write fmt render build` with the `keel` command line as a thin adapter); step 8 (mini eval) is next. Update this line as the roadmap advances.
 
 ## Read first
 1. [docs/README.md](docs/README.md) (index and reading order)
@@ -27,7 +27,7 @@ Founding rule: no sugar. The language is written for agents, not humans; it need
 ## Repo map
 - `docs/`: design and specs (source of truth; see the index).
 - `examples/`: `counter.keel`, `todo.keel` (the milestones; also golden-test inputs).
-- Planned Go layout (module `github.com/npeters-dev/keel`): `cmd/keel`, `cmd/keel-eval` (Tier 1), `internal/{diag,syntax,ir,format,schema,path,check,theme,gen,runtime,engine,archtest,cli}` plus `mcp`, `dev`, `spec` (Tier 1), and `eval/` for eval tasks. Pipeline packages never import `engine`; `cli`, `mcp` and `dev` import only `engine`. See [docs/compiler/architecture.md](docs/compiler/architecture.md).
+- Planned Go layout (module `github.com/npeters-dev/keel`): `cmd/keel`, `cmd/keel-eval` (Tier 1), `internal/{diag,syntax,ir,format,schema,path,check,theme,gen,runtime,engine,archtest,cli}` plus `mcp`, `dev`, `spec` (Tier 1), and `eval/` for eval tasks. Pipeline packages never import `engine`; `cli`, `mcp` and `dev` import only `engine` (enforced by `internal/archtest`). See [docs/compiler/architecture.md](docs/compiler/architecture.md).
 
 ## Commands
 ```

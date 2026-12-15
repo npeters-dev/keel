@@ -14,4 +14,4 @@
 - **Integers** are written in decimal.
 
 ## Errors
-Formatting needs a parsed tree. `keel fmt` refuses a file that has parse errors and prints the diagnostics instead, with one exception: a prop after a child (E0008) is fixed by formatting itself, because props are always printed before children.
+Formatting needs a parsed tree. `keel fmt` refuses a file that has parse errors and prints the diagnostics instead, with one exception: a prop after a child (E0008) is fixed by formatting itself, because props are always printed before children. `keel fmt` only prints; `keel fmt -w` rewrites the file through the `write` op, so it also refuses a file that has other errors.

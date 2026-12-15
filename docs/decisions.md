@@ -70,5 +70,13 @@
 | Mutation-checked scenarios | A table of 16 deliberate breakages must each make a scenario fail. | 2026-12-15 |
 | Committing artifacts | Left to the user: Keel neither requires nor forbids it. This repo ignores `dist/`. Keel provides deterministic output, and (planned) a drift check and readable output for teams that commit it. | 2026-12-15 |
 | Dev and prod modes | Direction, not built: a readable multi-file dev build and a minified, tree-shaken prod build from one set of generator chunks. See [future/build-modes.md](future/build-modes.md). | 2026-12-15 |
+| Op API | Every op is a registry entry (name, doc, mutates, hand-written input and output JSON Schemas, typed handler); `Project.Call` is the only entry point, so the command line, MCP and HTTP cannot drift. Inputs decode strictly (unknown field = `K0004` listing the legal ones). | 2026-12-15 |
+| Mutation checking | Only the new source counts: the edited tree is printed, re-parsed and checked from scratch, and written only if it has no errors. Errors the file had before do not block a patch that fixes it. A file with parse errors cannot be edited. | 2026-12-15 |
+| `patch` adds props | A path to a prop that is not set adds it, and `remove` deletes a prop; `insert` adds children, `move` moves children and roots. | 2026-12-15 |
+| `diagnosticsOf` | A mutation result says what its diagnostics describe (`result`, `input` or `disk`), since the would-be file is not the file on disk. | 2026-12-15 |
+| `fmt -w` | The command line composes `fmt` and `write`; the `fmt` op never writes. | 2026-12-15 |
+| `keel parse` | Removed; `outline` with a large depth replaces it. | 2026-12-15 |
+| CLI confinement | Paths are confined to `--root` for every interface; only `build -o` of the command line may write elsewhere. | 2026-12-15 |
+| Import direction | Enforced by `internal/archtest` (every package must be classified). | 2026-12-15 |
 | Golden updates | `KEEL_UPDATE_GOLDEN=1 go test ./...` (an environment variable, not a flag). | 2026-12-15 |
 | Concurrency | Optimistic via `ifHash` and `sourceHash`; atomic writes. | 2026-12-15 |
