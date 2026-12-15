@@ -60,9 +60,9 @@ func (c *checker) pathCheck(id ir.NodeID, sc *scope, writable bool) Type {
 // requireWritable reports E0401 or E0402 unless the path can be written.
 func (c *checker) requireWritable(id ir.NodeID, info pathInfo) {
 	n := c.node(id)
-	what := "the path"
-	if n.Kind == ir.Ident {
-		what = n.Text
+	what := c.src.Slice(n.Span)
+	if len(what) > 40 {
+		what = what[:37] + "..."
 	}
 	span := c.label(id)
 	switch {

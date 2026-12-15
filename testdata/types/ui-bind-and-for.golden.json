@@ -1,0 +1,243 @@
+[
+  {
+    "code": "E0208",
+    "severity": "error",
+    "path": "derived:sized/list[0]",
+    "span": {
+      "start": 382,
+      "end": 387,
+      "line": 10,
+      "col": 24,
+      "endLine": 10,
+      "endCol": 29
+    },
+    "message": "an empty list needs an expected type: use it where a list type is known, such as a state initializer or a typed field"
+  },
+  {
+    "code": "E0201",
+    "severity": "error",
+    "path": "App/VStack[0]/Input[0]/:bind",
+    "span": {
+      "start": 455,
+      "end": 461,
+      "line": 13,
+      "col": 29,
+      "endLine": 13,
+      "endCol": 35
+    },
+    "message": "type mismatch: expected Str, found Int",
+    "expected": "Str",
+    "found": "Int"
+  },
+  {
+    "code": "E0401",
+    "severity": "error",
+    "path": "App/VStack[0]/Input[0]/:bind",
+    "span": {
+      "start": 455,
+      "end": 461,
+      "line": 13,
+      "col": 29,
+      "endLine": 13,
+      "endCol": 35
+    },
+    "message": "nameOf is not writable: nameOf is derived, so it is read-only; write the state it is computed from",
+    "found": "nameOf"
+  },
+  {
+    "code": "E0202",
+    "severity": "error",
+    "path": "App/VStack[0]/Checkbox[1]/:bind/$0",
+    "span": {
+      "start": 507,
+      "end": 508,
+      "line": 14,
+      "col": 45,
+      "endLine": 14,
+      "endCol": 46
+    },
+    "message": "unknown name \"t\"",
+    "found": "t",
+    "legal": [
+      "counted",
+      "flag",
+      "mixed",
+      "n",
+      "nameOf",
+      "other",
+      "sized",
+      "todos"
+    ]
+  },
+  {
+    "code": "E0401",
+    "severity": "error",
+    "path": "App/VStack[0]/For[4]/Checkbox[0]/:bind",
+    "span": {
+      "start": 819,
+      "end": 825,
+      "line": 20,
+      "col": 48,
+      "endLine": 20,
+      "endCol": 54
+    },
+    "message": "(field t done) is not writable: the branches of the if come from different lists (todos and other)",
+    "found": "(field t done)"
+  },
+  {
+    "code": "E0201",
+    "severity": "error",
+    "path": "App/VStack[0]/For[5]/Checkbox[0]/:bind",
+    "span": {
+      "start": 922,
+      "end": 928,
+      "line": 22,
+      "col": 42,
+      "endLine": 22,
+      "endCol": 48
+    },
+    "message": "type mismatch: expected Bool, found Int",
+    "expected": "Bool",
+    "found": "Int"
+  },
+  {
+    "code": "E0402",
+    "severity": "error",
+    "path": "App/VStack[0]/For[5]/Checkbox[0]/:bind",
+    "span": {
+      "start": 922,
+      "end": 928,
+      "line": 22,
+      "col": 42,
+      "endLine": 22,
+      "endCol": 48
+    },
+    "message": "field \"id\" identifies the row (it is the For :key) and cannot be written"
+  },
+  {
+    "code": "E0201",
+    "severity": "error",
+    "path": "App/VStack[0]/For[6]/Checkbox[0]/:bind",
+    "span": {
+      "start": 1024,
+      "end": 1030,
+      "line": 24,
+      "col": 41,
+      "endLine": 24,
+      "endCol": 47
+    },
+    "message": "type mismatch: expected Bool, found Str",
+    "expected": "Bool",
+    "found": "Str"
+  },
+  {
+    "code": "E0402",
+    "severity": "error",
+    "path": "App/VStack[0]/For[6]/Checkbox[0]/:bind",
+    "span": {
+      "start": 1024,
+      "end": 1030,
+      "line": 24,
+      "col": 41,
+      "endLine": 24,
+      "endCol": 47
+    },
+    "message": "field \"text\" identifies the row (it is the For :key) and cannot be written"
+  },
+  {
+    "code": "E0403",
+    "severity": "error",
+    "path": "App/VStack[0]/For[7]/:key",
+    "span": {
+      "start": 1073,
+      "end": 1074,
+      "line": 25,
+      "col": 33,
+      "endLine": 25,
+      "endCol": 34
+    },
+    "message": "For :key must be a plain field path of the row, such as (field t id)",
+    "expected": "(field t \u003cname\u003e)"
+  },
+  {
+    "code": "E0204",
+    "severity": "error",
+    "path": "App/VStack[0]/For[8]/:key/$1",
+    "span": {
+      "start": 1134,
+      "end": 1138,
+      "line": 26,
+      "col": 42,
+      "endLine": 26,
+      "endCol": 46
+    },
+    "message": "Todo has no field \"nope\"",
+    "found": "nope",
+    "legal": [
+      "id",
+      "text",
+      "done"
+    ]
+  },
+  {
+    "code": "E0406",
+    "severity": "error",
+    "path": "App/VStack[0]/For[9]/:key",
+    "span": {
+      "start": 1190,
+      "end": 1196,
+      "line": 27,
+      "col": 33,
+      "endLine": 27,
+      "endCol": 39
+    },
+    "message": "Todo needs a field \"done\" (a For key identifies the row for write-back; it must be an Int or Str field)",
+    "expected": "done"
+  },
+  {
+    "code": "E0403",
+    "severity": "error",
+    "path": "App/VStack[0]/For[10]/:key",
+    "span": {
+      "start": 1255,
+      "end": 1257,
+      "line": 28,
+      "col": 33,
+      "endLine": 28,
+      "endCol": 35
+    },
+    "message": "For :key must be a plain field path of the row, such as (field t id)",
+    "expected": "(field t \u003cname\u003e)"
+  },
+  {
+    "code": "E0201",
+    "severity": "error",
+    "path": "App/VStack[0]/For[11]/:each",
+    "span": {
+      "start": 1296,
+      "end": 1297,
+      "line": 29,
+      "col": 16,
+      "endLine": 29,
+      "endCol": 17
+    },
+    "message": "type mismatch: expected a list, found Int",
+    "expected": "a list",
+    "found": "Int"
+  },
+  {
+    "code": "E0401",
+    "severity": "error",
+    "path": "App/VStack[0]/For[12]/HStack[0]/Button[1]/:on-click/$0",
+    "span": {
+      "start": 1528,
+      "end": 1529,
+      "line": 33,
+      "col": 51,
+      "endLine": 33,
+      "endCol": 52
+    },
+    "message": "t is not writable: a row can only be written field by field",
+    "found": "t"
+  }
+]

@@ -70,6 +70,7 @@ type checker struct {
 	deps map[string]bool
 
 	forSources map[ir.NodeID]*forVar
+	derivedSrc map[string]sourceResult
 }
 
 // TypeCheck runs the type pass. The tree must be structurally valid
@@ -82,6 +83,7 @@ func TypeCheck(t *ir.Tree, sc Scale) (*Typed, []diag.Diagnostic) {
 		derivedDeps: map[string]map[string]bool{},
 		calls:       map[string]map[string]ir.NodeID{},
 		forSources:  map[ir.NodeID]*forVar{},
+		derivedSrc:  map[string]sourceResult{},
 		out: &Typed{
 			Tree:       t,
 			Types:      make([]Type, len(t.Nodes)),

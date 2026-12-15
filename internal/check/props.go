@@ -82,7 +82,7 @@ func (c *checker) checkProp(id ir.NodeID, k *schema.KindDef, p ir.Prop, env *ten
 		return
 	}
 	run := func() { c.propValue(k, pd, pt, p, env, sc) }
-	if root {
+	if _, isHandler := pt.(schema.Handler); root && !isHandler {
 		c.withDeps(p.Value, run)
 	} else {
 		run()
@@ -105,11 +105,18 @@ func (c *checker) propValue(k *schema.KindDef, pd schema.PropDef, pt schema.Prop
 	where := fmt.Sprintf("prop :%s of %s", p.Key, k.Head)
 	switch t := pt.(type) {
 	case schema.Value:
-		ty := c.checkSpec(p.Value, t.T, env, sc)
-		env.props[p.Key] = ty
-		if t.Const {
-			c.requireConst(p.Value, where)
+		if t.Const && !c.isConst(p.Value) {
+			// "must be a literal" is the useful message; a type mismatch on
+			// top of it would only repeat the mistake.
+			env.props[p.Key] = c.expr(p.Value, nil, sc)
+			expected := "a literal"
+			if ty := env.resolve(t.T); ty != nil {
+				expected = "a " + ty.String() + " literal"
+			}
+			c.requireConstOf(p.Value, where, expected)
+			return
 		}
+		env.props[p.Key] = c.checkSpec(p.Value, t.T, env, sc)
 	case schema.Name:
 		// a declared name, nothing to resolve
 	case schema.TypeExpr:

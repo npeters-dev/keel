@@ -211,3 +211,137 @@ func FuzzCheck(f *testing.F) {
 		}
 	})
 }
+
+const ui = `(type :name Todo (Record :id Int :text Str :done Bool))
+(App (state :name todos :type (List Todo) :init (list))
+     (state :name n :type Int :init 0)
+     (state :name s :type Str :init "")
+     (state :name mode :type (Enum a b) :init (sym a))
+     (derived :name open (where :in todos :as t (not (field t done))))
+     (derived :name pick (match mode (case (sym a) todos) (case (sym b) open)))
+     (derived :name size (count todos))
+`
+
+func uiApp(root string) string { return ui + root + ")" }
+
+func TestUIRules(t *testing.T) {
+	cases := []struct{ name, src, want string }{
+		// clean
+		{"text with tokens", uiApp(`(VStack :gap 4 :padding 6 (Text :text "x" :size 5 :weight (sym bold) :tone (sym muted)))`), ""},
+		{"w with a step and with a keyword", uiApp(`(VStack :w 4 (Text :text "x" :w (sym full)))`), ""},
+		{"handler is an action", uiApp(`(Button :label "go" :on-click (set n 1))`), ""},
+		{"bind to state", uiApp(`(Input :label "i" :bind s)`), ""},
+		{"for over state", uiApp(`(For :each todos :as t :key (field t id) (Checkbox :label (field t text) :bind (field t done)))`), ""},
+		{"for over where of state", uiApp(`(For :each open :as t :key (field t id) (Checkbox :label "x" :bind (field t done)))`), ""},
+		{"for over match of states and where", uiApp(`(For :each pick :as t :key (field t id) (Checkbox :label "x" :bind (field t done)))`), ""},
+		{"for over derived by name, delete a row", uiApp(`(For :each open :as t :key (field t id) (IconButton :label "d" :icon (sym trash) :on-click (remove todos t)))`), ""},
+		{"for directly in a branch", uiApp(`(VStack (If :test (= size 0) (then (Text :text "none")) (else (For :each todos :as t :key (field t id) (Text :text (field t text))))))`), ""},
+		{"if as a for body", uiApp(`(For :each todos :as t :key (field t id) (If :test true (then (Text :text "x"))))`), "E0104"},
+		{"for in a stack in an if", uiApp(`(If :test (= size 0) (then (Text :text "none")) (else (VStack (For :each todos :as t :key (field t id) (Text :text (field t text))))))`), ""},
+
+		// tokens
+		{"token key not in scale", uiApp(`(Text :text "x" :size 20)`), "E0301"},
+		{"symbol token not in scale", uiApp(`(Text :text "x" :tone (sym mutd))`), "E0301"},
+		{"symbol where int expected", uiApp(`(VStack :gap (sym wide) (Text :text "x"))`), "E0302"},
+		{"int where symbol expected", uiApp(`(Text :text "x" :weight 700)`), "E0302"},
+		{"bare name for a symbol", uiApp(`(Text :text "x" :tone muted)`), "E0302"},
+		{"bare name that is not a key", uiApp(`(Text :text "x" :tone n)`), "E0207"},
+		{"computed token", uiApp(`(VStack :gap (+ 1 2) (Text :text "x"))`), "E0207"},
+		{"closed symbol set", uiApp(`(VStack :align (sym middle) (Text :text "x"))`), "E0206"},
+		{"closed symbol set bare", uiApp(`(IconButton :label "d" :icon trash :on-click (set n 1))`), "E0302"},
+		{"int range", uiApp(`(Heading :level 7 :text "x")`), "E0201"},
+		{"int range dynamic", uiApp(`(Heading :level n :text "x")`), "E0207"},
+
+		// values and handlers
+		{"text must be Str", uiApp(`(Text :text n)`), "E0201"},
+		{"handler must be an action", uiApp(`(Button :label "x" :on-click (+ n 1))`), "E0201"},
+		{"handler literal", uiApp(`(Button :label "x" :on-click 5)`), "E0201"},
+		{"if test must be Bool", uiApp(`(If :test n (then (Text :text "x")))`), "E0201"},
+		{"const prop not literal", uiApp(`(HStack :wrap n (Text :text "x"))`), "E0207"},
+		{"unknown name in prop", uiApp(`(Text :text nope)`), "E0202"},
+
+		// bind
+		{"bind type", uiApp(`(Input :label "i" :bind n)`), "E0201"},
+		{"bind to derived", uiApp(`(Input :label "i" :bind size)`), "E0201 E0401"},
+		{"bind outside for", uiApp(`(Checkbox :label "x" :bind (field t done))`), "E0202"},
+		{"bind to the key field", uiApp(`(For :each todos :as t :key (field t id) (Checkbox :label "x" :bind (field t id)))`), "E0201 E0402"},
+		{"bind through a nested list", uiApp(`(state :name cfg :type (Record :items (List Todo)) :init (record :items (list))) (VStack (For :each (field cfg items) :as t :key (field t id) (Checkbox :label "x" :bind (field t done))))`), "E0401"},
+		{"untyped empty list as source", uiApp(`(For :each (list) :as t :key (field t id) (Text :text "x"))`), "E0208"},
+		{"bind through count", uiApp(`(For :each size :as t :key (field t id) (Text :text "x"))`), "E0201"},
+		{"set whole row", uiApp(`(For :each todos :as t :key (field t id) (Button :label "x" :on-click (set t t)))`), "E0401"},
+
+		// for key
+		{"key is not a field path", uiApp(`(For :each todos :as t :key t (Text :text "x"))`), "E0403"},
+		{"key is an expression", uiApp(`(For :each todos :as t :key (+ 1 2) (Text :text "x"))`), "E0403"},
+		{"key of another variable", uiApp(`(For :each todos :as t :key (field n id) (Text :text "x"))`), "E0403 E0203"},
+		{"key field missing", uiApp(`(For :each todos :as t :key (field t nope) (Text :text "x"))`), "E0204"},
+		{"key field has the wrong type", uiApp(`(For :each todos :as t :key (field t done) (Text :text "x"))`), "E0406"},
+		{"for over a non list", uiApp(`(For :each n :as t :key (field t id) (Text :text "x"))`), "E0201"},
+	}
+	for _, c := range cases {
+		_, ds := typeCheck(t, c.name, c.src)
+		if got := codes(ds); got != c.want {
+			t.Errorf("%s:\n  got  %q\n  want %q\n  %v", c.name, got, c.want, ds)
+		}
+	}
+}
+
+func TestForSourcesAndDeps(t *testing.T) {
+	typed, ds := typeCheck(t, "t", uiApp(`(VStack
+	  (For :each pick :as t :key (field t id) (Text :text (field t text)))
+	  (For :each (where :in todos :as x (not (field x done))) :as t :key (field t text) (Text :text "a"))
+	  (For :each size :as t :key (field t id) (Text :text "b")))`))
+	_ = ds // the last For is an error on purpose
+	var got []check.ForSource
+	var ids []int
+	for id := range typed.ForSources {
+		ids = append(ids, int(id))
+	}
+	sortInts(ids)
+	for _, id := range ids {
+		got = append(got, typed.ForSources[ir.NodeID(id)])
+	}
+	if len(got) != 3 {
+		t.Fatalf("for sources = %+v", got)
+	}
+	if got[0].State != "todos" || got[0].Key != "id" {
+		t.Errorf("pick: %+v", got[0])
+	}
+	if got[1].State != "todos" || got[1].Key != "text" {
+		t.Errorf("inline where: %+v", got[1])
+	}
+	if got[2].State != "" || got[2].Reason == "" {
+		t.Errorf("count: %+v", got[2])
+	}
+}
+
+func sortInts(a []int) {
+	for i := 1; i < len(a); i++ {
+		for j := i; j > 0 && a[j] < a[j-1]; j-- {
+			a[j], a[j-1] = a[j-1], a[j]
+		}
+	}
+}
+
+func TestPropDepsAreRecordedPerRoot(t *testing.T) {
+	typed, ds := typeCheck(t, "t", uiApp(`(VStack (Text :text (fmt "{} {}" s n)) (Button :label "x" :on-click (set n size)))`))
+	if len(ds) != 0 {
+		t.Fatal(ds)
+	}
+	var fmtDeps []string
+	var handlerHasDeps bool
+	typed.Tree.WalkAll(func(n *ir.Node) {
+		if n.Kind == ir.List && n.Head == "fmt" {
+			fmtDeps = typed.Deps[n.ID]
+		}
+		if n.Kind == ir.List && n.Head == "set" {
+			_, handlerHasDeps = typed.Deps[n.ID]
+		}
+	})
+	if strings.Join(fmtDeps, " ") != "n s" {
+		t.Errorf("fmt deps = %v", fmtDeps)
+	}
+	if handlerHasDeps {
+		t.Error("handlers read state at event time and have no reactive deps")
+	}
+}

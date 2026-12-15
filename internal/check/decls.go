@@ -272,9 +272,13 @@ func (c *checker) checkActions() {
 // requireConst reports E0207 unless the expression is a constant: an
 // atom, or a list, record or symbol built only from constants.
 func (c *checker) requireConst(id ir.NodeID, what string) {
+	c.requireConstOf(id, what, "a literal, (list ...), (record ...) or (sym ...) of literals")
+}
+
+// requireConstOf is requireConst with a description of the expected literal.
+func (c *checker) requireConstOf(id ir.NodeID, what, expected string) {
 	if !c.isConst(id) {
-		c.report(id, diag.E0207LiteralRequired(c.src, c.label(id), what,
-			"a literal, (list ...), (record ...) or (sym ...) of literals"))
+		c.report(id, diag.E0207LiteralRequired(c.src, c.label(id), what, expected))
 	}
 }
 

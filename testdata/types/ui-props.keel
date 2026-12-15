@@ -1,0 +1,18 @@
+(App :title n
+  (state :name n :type Int :init 0)
+  (state :name text :type Str :init "")
+  (state :name done :type Bool :init false)
+  (VStack
+    (Heading :level 7 :text "high")
+    (Heading :level n :text "dynamic")
+    (Heading :level 2 :text 5)
+    (Text :text n)
+    (Button :label "a" :on-click 5)
+    (Button :label "b" :disabled "yes" :on-click (+ n 1))
+    (IconButton :label "c" :icon trash :on-click (set n 1))
+    (IconButton :label "d" :icon (sym tras) :on-click (set n 1))
+    (HStack :wrap n (Text :text "x"))
+    (If :test n (then (Text :text "x")))
+    (Input :label "i" :bind n)
+    (Checkbox :label "k" :bind text)
+    (Checkbox :label "k" :bind (field done x))))

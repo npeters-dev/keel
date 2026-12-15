@@ -1,0 +1,9 @@
+(App
+  (state :name n :type Int :init 0)
+  (VStack :gap 4 :padding 99 :margin (sym wide) :bg primary :w (sym full) :h 5
+    (Text :text "ok" :size 5 :weight (sym bold) :tone (sym muted))
+    (Text :text "bad" :size 20 :weight bold :tone (sym mutd) :bg (sym surface))
+    (Text :text "form" :size (sym large) :tone 3 :weight 700)
+    (Text :text "dynamic" :size n :tone (if true (sym text) (sym muted)))
+    (HStack :gap (sym wide) :align (sym middle) :justify (sym between) :w full :radius 9 :elevation 2
+      (Text :text "x"))))

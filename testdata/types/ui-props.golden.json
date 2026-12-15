@@ -1,0 +1,268 @@
+[
+  {
+    "code": "E0207",
+    "severity": "error",
+    "path": "App/:title",
+    "span": {
+      "start": 12,
+      "end": 13,
+      "line": 1,
+      "col": 13,
+      "endLine": 1,
+      "endCol": 14
+    },
+    "message": "prop :title of App must be a literal: a Str literal",
+    "expected": "a Str literal"
+  },
+  {
+    "code": "E0201",
+    "severity": "error",
+    "path": "App/VStack[0]/Heading[0]/:level",
+    "span": {
+      "start": 164,
+      "end": 165,
+      "line": 6,
+      "col": 21,
+      "endLine": 6,
+      "endCol": 22
+    },
+    "message": "type mismatch: expected an integer from 1 to 6, found 7",
+    "expected": "an integer from 1 to 6",
+    "found": "7"
+  },
+  {
+    "code": "E0207",
+    "severity": "error",
+    "path": "App/VStack[0]/Heading[1]/:level",
+    "span": {
+      "start": 200,
+      "end": 201,
+      "line": 7,
+      "col": 21,
+      "endLine": 7,
+      "endCol": 22
+    },
+    "message": "prop :level of Heading must be a literal: an integer from 1 to 6",
+    "expected": "an integer from 1 to 6"
+  },
+  {
+    "code": "E0201",
+    "severity": "error",
+    "path": "App/VStack[0]/Heading[2]/:text",
+    "span": {
+      "start": 247,
+      "end": 248,
+      "line": 8,
+      "col": 29,
+      "endLine": 8,
+      "endCol": 30
+    },
+    "message": "type mismatch: expected Str, found Int",
+    "expected": "Str",
+    "found": "Int"
+  },
+  {
+    "code": "E0201",
+    "severity": "error",
+    "path": "App/VStack[0]/Text[3]/:text",
+    "span": {
+      "start": 266,
+      "end": 267,
+      "line": 9,
+      "col": 17,
+      "endLine": 9,
+      "endCol": 18
+    },
+    "message": "type mismatch: expected Str, found Int",
+    "expected": "Str",
+    "found": "Int"
+  },
+  {
+    "code": "E0201",
+    "severity": "error",
+    "path": "App/VStack[0]/Button[4]/:on-click",
+    "span": {
+      "start": 302,
+      "end": 303,
+      "line": 10,
+      "col": 34,
+      "endLine": 10,
+      "endCol": 35
+    },
+    "message": "type mismatch: expected Action, found Int (this position runs an action: use set, push, remove, toggle, do or when, or call a declared action)",
+    "expected": "Action",
+    "found": "Int"
+  },
+  {
+    "code": "E0201",
+    "severity": "error",
+    "path": "App/VStack[0]/Button[5]/:disabled",
+    "span": {
+      "start": 338,
+      "end": 343,
+      "line": 11,
+      "col": 34,
+      "endLine": 11,
+      "endCol": 39
+    },
+    "message": "type mismatch: expected Bool, found Str",
+    "expected": "Bool",
+    "found": "Str"
+  },
+  {
+    "code": "E0201",
+    "severity": "error",
+    "path": "App/VStack[0]/Button[5]/:on-click",
+    "span": {
+      "start": 354,
+      "end": 356,
+      "line": 11,
+      "col": 50,
+      "endLine": 11,
+      "endCol": 52
+    },
+    "message": "type mismatch: expected Action, found Int (this position runs an action: use set, push, remove, toggle, do or when, or call a declared action)",
+    "expected": "Action",
+    "found": "Int"
+  },
+  {
+    "code": "E0302",
+    "severity": "error",
+    "path": "App/VStack[0]/IconButton[6]/:icon",
+    "span": {
+      "start": 396,
+      "end": 401,
+      "line": 12,
+      "col": 34,
+      "endLine": 12,
+      "endCol": 39
+    },
+    "message": "prop :icon of IconButton takes a symbol: write (sym trash); a bare name is a reference",
+    "expected": "(sym trash)",
+    "found": "trash",
+    "fix": {
+      "kind": "replace",
+      "message": "write it as a symbol",
+      "suggestion": "(sym trash)",
+      "edits": [
+        {
+          "start": 396,
+          "end": 401,
+          "text": "(sym trash)"
+        }
+      ]
+    }
+  },
+  {
+    "code": "E0206",
+    "severity": "error",
+    "path": "App/VStack[0]/IconButton[7]/:icon/$0",
+    "span": {
+      "start": 461,
+      "end": 465,
+      "line": 13,
+      "col": 39,
+      "endLine": 13,
+      "endCol": 43
+    },
+    "message": "prop :icon of IconButton has no variant \"tras\"",
+    "found": "tras",
+    "legal": [
+      "trash",
+      "plus",
+      "check",
+      "close"
+    ],
+    "fix": {
+      "kind": "rename",
+      "message": "did you mean trash?",
+      "suggestion": "trash",
+      "edits": [
+        {
+          "start": 461,
+          "end": 465,
+          "text": "trash"
+        }
+      ]
+    }
+  },
+  {
+    "code": "E0207",
+    "severity": "error",
+    "path": "App/VStack[0]/HStack[8]/:wrap",
+    "span": {
+      "start": 506,
+      "end": 507,
+      "line": 14,
+      "col": 19,
+      "endLine": 14,
+      "endCol": 20
+    },
+    "message": "prop :wrap of HStack must be a literal: a Bool literal",
+    "expected": "a Bool literal"
+  },
+  {
+    "code": "E0201",
+    "severity": "error",
+    "path": "App/VStack[0]/If[9]/:test",
+    "span": {
+      "start": 540,
+      "end": 541,
+      "line": 15,
+      "col": 15,
+      "endLine": 15,
+      "endCol": 16
+    },
+    "message": "type mismatch: expected Bool, found Int",
+    "expected": "Bool",
+    "found": "Int"
+  },
+  {
+    "code": "E0201",
+    "severity": "error",
+    "path": "App/VStack[0]/Input[10]/:bind",
+    "span": {
+      "start": 595,
+      "end": 596,
+      "line": 16,
+      "col": 29,
+      "endLine": 16,
+      "endCol": 30
+    },
+    "message": "type mismatch: expected Str, found Int",
+    "expected": "Str",
+    "found": "Int"
+  },
+  {
+    "code": "E0201",
+    "severity": "error",
+    "path": "App/VStack[0]/Checkbox[11]/:bind",
+    "span": {
+      "start": 629,
+      "end": 633,
+      "line": 17,
+      "col": 32,
+      "endLine": 17,
+      "endCol": 36
+    },
+    "message": "type mismatch: expected Bool, found Str",
+    "expected": "Bool",
+    "found": "Str"
+  },
+  {
+    "code": "E0203",
+    "severity": "error",
+    "path": "App/VStack[0]/Checkbox[12]/:bind/$0",
+    "span": {
+      "start": 673,
+      "end": 677,
+      "line": 18,
+      "col": 39,
+      "endLine": 18,
+      "endCol": 43
+    },
+    "message": "field access needs a record, found Bool",
+    "expected": "record",
+    "found": "Bool"
+  }
+]

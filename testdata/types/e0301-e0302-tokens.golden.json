@@ -1,0 +1,334 @@
+[
+  {
+    "code": "E0301",
+    "severity": "error",
+    "path": "App/VStack[0]/:padding",
+    "span": {
+      "start": 67,
+      "end": 69,
+      "line": 3,
+      "col": 27,
+      "endLine": 3,
+      "endCol": 29
+    },
+    "message": "99 is not in the theme's space scale",
+    "found": "99",
+    "legal": [
+      "0",
+      "1",
+      "2",
+      "3",
+      "4",
+      "5",
+      "6",
+      "7",
+      "8",
+      "9",
+      "10",
+      "11",
+      "12"
+    ]
+  },
+  {
+    "code": "E0302",
+    "severity": "error",
+    "path": "App/VStack[0]/:margin",
+    "span": {
+      "start": 78,
+      "end": 82,
+      "line": 3,
+      "col": 38,
+      "endLine": 3,
+      "endCol": 42
+    },
+    "message": "prop :margin of VStack takes an Int step, found a symbol",
+    "expected": "an Int step",
+    "found": "a symbol"
+  },
+  {
+    "code": "E0302",
+    "severity": "error",
+    "path": "App/VStack[0]/:bg",
+    "span": {
+      "start": 93,
+      "end": 100,
+      "line": 3,
+      "col": 53,
+      "endLine": 3,
+      "endCol": 60
+    },
+    "message": "prop :bg of VStack takes a symbol: write (sym primary); a bare name is a reference",
+    "expected": "(sym primary)",
+    "found": "primary",
+    "fix": {
+      "kind": "replace",
+      "message": "write it as a symbol",
+      "suggestion": "(sym primary)",
+      "edits": [
+        {
+          "start": 93,
+          "end": 100,
+          "text": "(sym primary)"
+        }
+      ]
+    }
+  },
+  {
+    "code": "E0301",
+    "severity": "error",
+    "path": "App/VStack[0]/Text[1]/:size",
+    "span": {
+      "start": 215,
+      "end": 217,
+      "line": 5,
+      "col": 29,
+      "endLine": 5,
+      "endCol": 31
+    },
+    "message": "20 is not in the theme's text scale",
+    "found": "20",
+    "legal": [
+      "1",
+      "2",
+      "3",
+      "4",
+      "5",
+      "6",
+      "7",
+      "8",
+      "9"
+    ]
+  },
+  {
+    "code": "E0302",
+    "severity": "error",
+    "path": "App/VStack[0]/Text[1]/:weight",
+    "span": {
+      "start": 226,
+      "end": 230,
+      "line": 5,
+      "col": 40,
+      "endLine": 5,
+      "endCol": 44
+    },
+    "message": "prop :weight of Text takes a symbol: write (sym bold); a bare name is a reference",
+    "expected": "(sym bold)",
+    "found": "bold",
+    "fix": {
+      "kind": "replace",
+      "message": "write it as a symbol",
+      "suggestion": "(sym bold)",
+      "edits": [
+        {
+          "start": 226,
+          "end": 230,
+          "text": "(sym bold)"
+        }
+      ]
+    }
+  },
+  {
+    "code": "E0301",
+    "severity": "error",
+    "path": "App/VStack[0]/Text[1]/:tone/$0",
+    "span": {
+      "start": 237,
+      "end": 247,
+      "line": 5,
+      "col": 51,
+      "endLine": 5,
+      "endCol": 61
+    },
+    "message": "(sym mutd) is not in the theme's color scale",
+    "found": "(sym mutd)",
+    "legal": [
+      "(sym surface)",
+      "(sym surface-alt)",
+      "(sym text)",
+      "(sym muted)",
+      "(sym primary)",
+      "(sym on-primary)",
+      "(sym danger)",
+      "(sym on-danger)",
+      "(sym border)",
+      "(sym focus)"
+    ],
+    "fix": {
+      "kind": "rename",
+      "message": "did you mean (sym muted)?",
+      "suggestion": "(sym muted)",
+      "edits": [
+        {
+          "start": 237,
+          "end": 247,
+          "text": "(sym muted)"
+        }
+      ]
+    }
+  },
+  {
+    "code": "E0302",
+    "severity": "error",
+    "path": "App/VStack[0]/Text[2]/:size",
+    "span": {
+      "start": 296,
+      "end": 300,
+      "line": 6,
+      "col": 30,
+      "endLine": 6,
+      "endCol": 34
+    },
+    "message": "prop :size of Text takes an Int step, found a symbol",
+    "expected": "an Int step",
+    "found": "a symbol"
+  },
+  {
+    "code": "E0302",
+    "severity": "error",
+    "path": "App/VStack[0]/Text[2]/:tone",
+    "span": {
+      "start": 314,
+      "end": 315,
+      "line": 6,
+      "col": 48,
+      "endLine": 6,
+      "endCol": 49
+    },
+    "message": "prop :tone of Text takes a symbol such as (sym name), found the Int 3",
+    "expected": "a symbol such as (sym name)",
+    "found": "the Int 3"
+  },
+  {
+    "code": "E0302",
+    "severity": "error",
+    "path": "App/VStack[0]/Text[2]/:weight",
+    "span": {
+      "start": 324,
+      "end": 327,
+      "line": 6,
+      "col": 58,
+      "endLine": 6,
+      "endCol": 61
+    },
+    "message": "prop :weight of Text takes a symbol such as (sym name), found the Int 700",
+    "expected": "a symbol such as (sym name)",
+    "found": "the Int 700"
+  },
+  {
+    "code": "E0207",
+    "severity": "error",
+    "path": "App/VStack[0]/Text[3]/:size",
+    "span": {
+      "start": 361,
+      "end": 362,
+      "line": 7,
+      "col": 33,
+      "endLine": 7,
+      "endCol": 34
+    },
+    "message": "prop :size of Text must be a literal: an Int step or (sym name)",
+    "expected": "an Int step or (sym name)"
+  },
+  {
+    "code": "E0207",
+    "severity": "error",
+    "path": "App/VStack[0]/Text[3]/:tone",
+    "span": {
+      "start": 369,
+      "end": 372,
+      "line": 7,
+      "col": 41,
+      "endLine": 7,
+      "endCol": 44
+    },
+    "message": "prop :tone of Text must be a literal: an Int step or (sym name); style values are literals",
+    "expected": "an Int step or (sym name); style values are literals"
+  },
+  {
+    "code": "E0302",
+    "severity": "error",
+    "path": "App/VStack[0]/HStack[4]/:gap",
+    "span": {
+      "start": 420,
+      "end": 424,
+      "line": 8,
+      "col": 18,
+      "endLine": 8,
+      "endCol": 22
+    },
+    "message": "prop :gap of HStack takes an Int step, found a symbol",
+    "expected": "an Int step",
+    "found": "a symbol"
+  },
+  {
+    "code": "E0206",
+    "severity": "error",
+    "path": "App/VStack[0]/HStack[4]/:align/$0",
+    "span": {
+      "start": 443,
+      "end": 449,
+      "line": 8,
+      "col": 41,
+      "endLine": 8,
+      "endCol": 47
+    },
+    "message": "prop :align of HStack has no variant \"middle\"",
+    "found": "middle",
+    "legal": [
+      "start",
+      "center",
+      "end",
+      "stretch"
+    ]
+  },
+  {
+    "code": "E0302",
+    "severity": "error",
+    "path": "App/VStack[0]/HStack[4]/:w",
+    "span": {
+      "start": 477,
+      "end": 481,
+      "line": 8,
+      "col": 75,
+      "endLine": 8,
+      "endCol": 79
+    },
+    "message": "prop :w of HStack takes a symbol: write (sym full); a bare name is a reference",
+    "expected": "(sym full)",
+    "found": "full",
+    "fix": {
+      "kind": "replace",
+      "message": "write it as a symbol",
+      "suggestion": "(sym full)",
+      "edits": [
+        {
+          "start": 477,
+          "end": 481,
+          "text": "(sym full)"
+        }
+      ]
+    }
+  },
+  {
+    "code": "E0301",
+    "severity": "error",
+    "path": "App/VStack[0]/HStack[4]/:radius",
+    "span": {
+      "start": 490,
+      "end": 491,
+      "line": 8,
+      "col": 88,
+      "endLine": 8,
+      "endCol": 89
+    },
+    "message": "9 is not in the theme's radius scale",
+    "found": "9",
+    "legal": [
+      "0",
+      "1",
+      "2",
+      "3",
+      "4"
+    ]
+  }
+]
