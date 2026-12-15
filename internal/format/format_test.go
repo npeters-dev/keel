@@ -62,6 +62,20 @@ func TestBreaksAtWidth(t *testing.T) {
 	}
 }
 
+func TestLeadingAtomChildrenStayOnTheHeadLine(t *testing.T) {
+	got := fmtText(t, `(match filter (case (sym all) todos) (case (sym done) todos))`, format.Options{Width: 30})
+	want := "(match filter\n  (case (sym all) todos)\n  (case (sym done) todos))\n"
+	if got != want {
+		t.Errorf("got\n%s\nwant\n%s", got, want)
+	}
+	// a list child first: everything goes on its own line
+	got = fmtText(t, `(when (!= (trim draft) "") (do (set a 1) (set b 2)))`, format.Options{Width: 30})
+	want = "(when\n  (!= (trim draft) \"\")\n  (do (set a 1) (set b 2)))\n"
+	if got != want {
+		t.Errorf("got\n%s\nwant\n%s", got, want)
+	}
+}
+
 func TestPropsMoveToTheirOwnLineWhenTheyDoNotFit(t *testing.T) {
 	got := fmtText(t, `(Button :label "Add" :on-click (do (push todos x) (set draft "")))`, format.Options{Width: 40})
 	want := "(Button :label \"Add\"\n  :on-click (do\n    (push todos x)\n    (set draft \"\")))\n"

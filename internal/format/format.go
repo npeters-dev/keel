@@ -164,17 +164,32 @@ func (p *printer) emit(id ir.NodeID, indent int) (multiline bool) {
 
 	p.write("(" + n.Head)
 	afterBroken := false
+	wrapped := false
 	for _, pr := range p.props(n) {
 		pf := ":" + pr.Key + " " + p.flat(pr.Value)
 		if !afterBroken && p.col+1+utf8.RuneCountInString(pf) <= p.width {
 			p.write(" " + pf)
 			continue
 		}
+		wrapped = true
 		p.newline(indent + 2)
 		p.write(":" + pr.Key + " ")
 		afterBroken = p.emit(pr.Value, indent+2)
 	}
-	for _, c := range n.Children {
+	rest := n.Children
+	if !wrapped {
+		// Leading atom children, like the scrutinee of `match`, stay on the
+		// head line while they fit.
+		for len(rest) > 0 && p.t.Node(rest[0]).Kind != ir.List {
+			a := p.flat(rest[0])
+			if p.col+1+utf8.RuneCountInString(a) > p.width {
+				break
+			}
+			p.write(" " + a)
+			rest = rest[1:]
+		}
+	}
+	for _, c := range rest {
 		p.newline(indent + 2)
 		p.emit(c, indent+2)
 	}
