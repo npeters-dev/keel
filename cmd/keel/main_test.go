@@ -115,3 +115,99 @@ func TestUsageErrors(t *testing.T) {
 		t.Errorf("help: exit %d", code)
 	}
 }
+
+func TestCheckCleanFile(t *testing.T) {
+	for _, f := range []string{"counter", "todo"} {
+		code, out, errs := runCLI("check", "../../examples/"+f+".keel")
+		if code != 0 || strings.TrimSpace(out) != "[]" {
+			t.Errorf("%s: exit %d out %q err %q", f, code, out, errs)
+		}
+	}
+}
+
+func TestCheckReportsParseAndStructureErrors(t *testing.T) {
+	p := tempFile(t, "(App (Buton :label \"x\" :on-click (set n 1))\n")
+	code, out, _ := runCLI("check", p)
+	if code != 1 {
+		t.Fatalf("exit %d", code)
+	}
+	var ds []diag.Diagnostic
+	if err := json.Unmarshal([]byte(out), &ds); err != nil {
+		t.Fatal(err)
+	}
+	var got []string
+	for _, d := range ds {
+		got = append(got, d.Code)
+	}
+	if strings.Join(got, " ") != "E0004 E0101" {
+		t.Errorf("codes = %v", got)
+	}
+}
+
+func TestCheckUsage(t *testing.T) {
+	if code, _, _ := runCLI("check"); code != 2 {
+		t.Errorf("exit %d", code)
+	}
+	if code, _, _ := runCLI("check", "/no/such/file.keel"); code != 2 {
+		t.Errorf("exit %d", code)
+	}
+}
+
+func TestSchemaCommand(t *testing.T) {
+	code, out, _ := runCLI("schema")
+	if code != 0 {
+		t.Fatalf("exit %d", code)
+	}
+	var s struct {
+		Version int `json:"version"`
+		Kinds   []struct {
+			Head string `json:"head"`
+		} `json:"kinds"`
+	}
+	if err := json.Unmarshal([]byte(out), &s); err != nil || s.Version != 1 || len(s.Kinds) != 56 {
+		t.Errorf("version %d kinds %d err %v", s.Version, len(s.Kinds), err)
+	}
+
+	code, out, _ = runCLI("schema", "--kind", "Button")
+	if code != 0 || !strings.Contains(out, `"head": "Button"`) || strings.Contains(out, `"head": "Text"`) {
+		t.Errorf("--kind Button: exit %d", code)
+	}
+	if code, _, errs := runCLI("schema", "--kind", "Nope"); code != 2 || !strings.Contains(errs, "unknown kind") {
+		t.Errorf("unknown kind: exit %d %q", code, errs)
+	}
+
+	code, out, _ = runCLI("schema", "--diagnostics")
+	if code != 0 || !strings.Contains(out, `"code": "E0101"`) || !strings.Contains(out, `"code": "A0101"`) {
+		t.Errorf("--diagnostics: exit %d", code)
+	}
+	if code, _, _ := runCLI("schema", "extra"); code != 2 {
+		t.Errorf("extra arg: exit %d", code)
+	}
+}
+
+func TestFmtUsesCanonicalPropOrder(t *testing.T) {
+	p := tempFile(t, `(App (Text :note "n" :tone (sym muted) :text "t" :id "x"))`)
+	code, out, _ := runCLI("fmt", p)
+	want := "(keel :version 1)\n\n(App (Text :id \"x\" :text \"t\" :tone (sym muted) :note \"n\"))\n"
+	if code != 0 || out != want {
+		t.Errorf("exit %d\n got %q\nwant %q", code, out, want)
+	}
+}
+
+// The examples are committed in canonical form: fmt must not change them.
+func TestExamplesAreCanonical(t *testing.T) {
+	for _, f := range []string{"counter", "todo"} {
+		path := "../../examples/" + f + ".keel"
+		want, err := os.ReadFile(path)
+		if err != nil {
+			t.Fatal(err)
+		}
+		code, out, errs := runCLI("fmt", path)
+		if code != 0 {
+			t.Fatalf("%s: exit %d %s", f, code, errs)
+		}
+		if out != string(want) {
+			t.Errorf("%s is not canonical; run: go run ./cmd/keel fmt -w examples/%s.keel", f, f)
+		}
+	}
+}

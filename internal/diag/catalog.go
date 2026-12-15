@@ -40,6 +40,25 @@ func Lookup(code string) (Entry, bool) {
 	return e, ok
 }
 
+// CatalogEntry is one row of the dumped catalogue.
+type CatalogEntry struct {
+	Code     string   `json:"code"`
+	Severity Severity `json:"severity"`
+	Title    string   `json:"title"`
+}
+
+// Catalog returns every code with its default severity and title, in
+// ascending code order.
+func Catalog() []CatalogEntry {
+	codes := Codes()
+	out := make([]CatalogEntry, len(codes))
+	for i, c := range codes {
+		e := catalog[c]
+		out[i] = CatalogEntry{Code: c, Severity: e.Severity, Title: e.Title}
+	}
+	return out
+}
+
 // Codes returns every known code in ascending order.
 func Codes() []string {
 	out := make([]string, 0, len(catalog))

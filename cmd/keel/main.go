@@ -11,9 +11,11 @@ import (
 	"os"
 	"path/filepath"
 
+	"github.com/npeters-dev/keel/internal/check"
 	"github.com/npeters-dev/keel/internal/diag"
 	"github.com/npeters-dev/keel/internal/format"
 	"github.com/npeters-dev/keel/internal/ir"
+	"github.com/npeters-dev/keel/internal/schema"
 	"github.com/npeters-dev/keel/internal/syntax"
 )
 
@@ -31,8 +33,11 @@ func main() {
 const usage = `usage: keel <command> [args]
 
 commands:
-  fmt [-w] <file>   print the canonical form of a file (-w rewrites it)
-  parse <file>      dump the parsed tree (debugging aid)
+  check <file>              parse and check a file against the schema
+  fmt [-w] <file>           print the canonical form of a file (-w rewrites it)
+  schema [--kind K]         print the language schema as JSON
+  schema --diagnostics      print the diagnostic code catalogue as JSON
+  parse <file>              dump the parsed tree (debugging aid)
 
 Diagnostics are printed as a JSON array on stdout; the exit code is 1 if
 there are errors.
@@ -44,6 +49,10 @@ func run(args []string, stdout, stderr io.Writer) int {
 		return exitUsage
 	}
 	switch args[0] {
+	case "check":
+		return runCheck(args[1:], stdout, stderr)
+	case "schema":
+		return runSchema(args[1:], stdout, stderr)
 	case "fmt":
 		return runFmt(args[1:], stdout, stderr)
 	case "parse":
@@ -100,7 +109,7 @@ func runFmt(args []string, stdout, stderr io.Writer) int {
 			return exitDiag
 		}
 	}
-	out := format.Format(tree, format.Options{EnsureVersion: true})
+	out := format.Format(tree, format.Options{Order: schema.CanonicalPropOrder, EnsureVersion: true})
 	if !*write {
 		_, _ = stdout.Write(out)
 		return exitOK
@@ -112,6 +121,60 @@ func runFmt(args []string, stdout, stderr io.Writer) int {
 		fmt.Fprintf(stderr, "keel: %v\n", err)
 		return exitUsage
 	}
+	return exitOK
+}
+
+func runCheck(args []string, stdout, stderr io.Writer) int {
+	if len(args) != 1 {
+		fmt.Fprint(stderr, "usage: keel check <file>\n")
+		return exitUsage
+	}
+	src, err := load(args[0])
+	if err != nil {
+		fmt.Fprintf(stderr, "keel: %v\n", err)
+		return exitUsage
+	}
+	tree, ds := syntax.Parse(src)
+	ds = append(ds, check.Structure(tree)...)
+	diag.Sort(ds)
+	if len(ds) > diag.Limit {
+		ds = ds[:diag.Limit]
+	}
+	if ds == nil {
+		ds = []diag.Diagnostic{}
+	}
+	writeDiagnostics(stdout, ds)
+	if diag.HasErrors(ds) {
+		return exitDiag
+	}
+	return exitOK
+}
+
+func runSchema(args []string, stdout, stderr io.Writer) int {
+	fs := flag.NewFlagSet("schema", flag.ContinueOnError)
+	fs.SetOutput(stderr)
+	kind := fs.String("kind", "", "print only this kind (or \"file\")")
+	diags := fs.Bool("diagnostics", false, "print the diagnostic code catalogue")
+	if err := fs.Parse(args); err != nil || fs.NArg() != 0 {
+		fmt.Fprint(stderr, "usage: keel schema [--kind K | --diagnostics]\n")
+		return exitUsage
+	}
+	var out []byte
+	var err error
+	switch {
+	case *diags:
+		out, err = json.MarshalIndent(diag.Catalog(), "", "  ")
+		out = append(out, '\n')
+	case *kind != "":
+		out, err = schema.ExportKind(*kind)
+	default:
+		out, err = schema.Export()
+	}
+	if err != nil {
+		fmt.Fprintf(stderr, "keel: %v\n", err)
+		return exitUsage
+	}
+	_, _ = stdout.Write(out)
 	return exitOK
 }
 

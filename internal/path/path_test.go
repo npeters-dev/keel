@@ -140,7 +140,7 @@ func TestNotFound(t *testing.T) {
 	if nf.Resolved != "App/VStack[0]" {
 		t.Errorf("resolved = %q", nf.Resolved)
 	}
-	want := []string{"App/VStack[0]/:gap", "App/VStack[0]/:padding", "App/VStack[0]/Text[0]", "App/VStack[0]/Button[1]"}
+	want := []string{"App/VStack[0]/:padding", "App/VStack[0]/:gap", "App/VStack[0]/Text[0]", "App/VStack[0]/Button[1]"}
 	if strings.Join(nf.Candidates, " ") != strings.Join(want, " ") {
 		t.Errorf("candidates = %v", nf.Candidates)
 	}

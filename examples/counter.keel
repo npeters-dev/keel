@@ -1,5 +1,7 @@
+(keel :version 1)
+
 (App :title "Counter"
   (state :name count :type Int :init 0)
-  (VStack :gap 4 :padding 6
-    (Text :size 5 :text (fmt "Count: {}" count))
+  (VStack :padding 6 :gap 4
+    (Text :text (fmt "Count: {}" count) :size 5)
     (Button :label "Increment" :on-click (set count (+ count 1)))))
